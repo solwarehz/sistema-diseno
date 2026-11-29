@@ -1038,7 +1038,7 @@ el espacio (posición de cada punto, tope y marcas del eje).
 
 ## Vista previa de correo
 
-<!-- pruebas: vista-previa-correo.test.tsx -->
+<!-- pruebas: vista-previa-correo.test.tsx, vista-previa-correo-catalogo.test.tsx -->
 
 Un correo ya armado tal como lo recibe quien lo lee: remitente, asunto y el
 cuerpo sobre papel blanco, al lado del formulario que lo edita. El servidor
@@ -1055,7 +1055,7 @@ lo muestra.
 | **6** | **Obligatorio.** (R172, v1.154.0) **Se lee entero**: el alto del marco es el atributo `height`, no un estilo, y se mide sobre el `body` del correo al cargar, al cambiar su tamaño, al cambiar la ventana y al llegar una imagen. Antes de medir vale 320. |
 | **7** | **Obligatorio.** (R172, v1.154.0) **Móvil primero**: ancho máximo de 600 px y, por debajo, el que haya. A 360 px nada obliga a deslizar en horizontal: el remitente y el asunto envuelven (`overflow-wrap: anywhere`), y dentro del correo imágenes y tablas no pasan del papel y las palabras largas se parten. |
 | **8** | **Obligatorio.** (R172, v1.154.0) **`estado` `'cargando'` o `'error'` muestra `EstadoPantalla` en el lugar del papel**, nunca un hueco en blanco; el remitente y el asunto siguen. El error ofrece «Reintentar» solo con `onReintentar`; sin él, la línea dice qué hacer. Sin `estado`, `'listo'`. |
-| **9** | **Obligatorio.** (R172, v1.154.0) **El catálogo repite `documentoCorreo`** porque el generador no importa TSX; una prueba compara el `srcdoc` del catálogo con el del componente. |
+| **9** | **Obligatorio.** (R172, v1.154.0) **Entrega = promesa: el catálogo enseña lo que el componente emite.** Sus tres ejemplos estáticos («Listo», «Cargando», «No se pudo armar») se comparan nodo por nodo con el componente renderizado con los mismos datos, que se leen del generador. La única diferencia admitida es el **valor** de `height` del marco, que el componente mide y el estático no puede. El catálogo repite `documentoCorreo` porque el generador no importa TSX, y el `srcdoc` también se compara. La hoja la cubre `verificar-promesa`, que recorre ese marcado estático. |
 | **10** | **Obligatorio.** (R172, v1.154.0) **`index.ts` exporta `VistaPreviaCorreo`, `documentoCorreo`, `frenarEnlace`, `ALTO_INICIAL_CORREO` y los tipos `EstadoVistaCorreo` y `VistaPreviaCorreoProps`.** |
 | **11** | **Del proyecto.** (R172) **El HTML llega saneado**: la pieza no sanea. Lo que el servidor deje pasar es lo que se ve, igual que lo que recibirá la familia. |
 
