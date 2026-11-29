@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.153.1";
+export const VERSION = "1.154.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,26 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.154.0', fecha: '2026-11-28',
+    que: 'VistaPreviaCorreo: un correo ya armado tal como lo recibe la familia, aislado en un iframe (R172)',
+    porque:
+      'R172 (Admision, pantallas «Plantillas de correo» y «Pie de los correos»): el producto necesitaba mostrar '
+      + 'el correo que arma el servidor al lado del formulario que lo edita, y no podia hacerlo sin CSS propio ni '
+      + 'sin aislar HTML ajeno. La pieza recibe `de`, `asunto`, `html` (ya saneado por el servidor) y `estado`, '
+      + 'y no arma ni sanea nada. El cuerpo va en un iframe con `srcdoc` y `sandbox="allow-same-origin"`, SIN '
+      + '`allow-scripts`, y con una CSP `default-src \'none\'`: el correo no ejecuta nada. El mismo origen es lo '
+      + 'que deja a la pantalla medir el alto del correo (para leerlo entero sin un segundo desplazamiento dentro '
+      + 'de la pagina; el alto es el atributo `height`, no un estilo) y cancelar los clics en enlaces. Si un clic '
+      + 'llega antes, `<base target="_blank">` pide una ventana que el sandbox no abre. El papel es blanco tambien '
+      + 'en modo oscuro: dentro del marco no cruzan las variables de la pantalla, asi que el documento usa '
+      + '`color-scheme: light` con `Canvas` y `CanvasText`, los colores por omision de un cliente de correo, y '
+      + 'no se escribe ningun color. La cabecera (De, Asunto) sigue el tema con tokens existentes. Ancho maximo de '
+      + '600 px; cargando y error se muestran con `EstadoPantalla`. Sin tokens nuevos ni cambio en las cifras de '
+      + 'contraste.',
+    tokens: { alta: [], baja: [] },
+    rompe: [],
+  },
   {
     v: '1.153.1', fecha: '2026-11-02',
     que: 'GraficoTendencia: la etiqueta de la referencia ya no se solapa con el trazo ni con los puntos (parche, sin requerimiento nuevo)',

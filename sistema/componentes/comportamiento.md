@@ -1036,6 +1036,31 @@ el espacio (posición de cada punto, tope y marcas del eje).
 
 ---
 
+## Vista previa de correo
+
+<!-- pruebas: vista-previa-correo.test.tsx -->
+
+Un correo ya armado tal como lo recibe quien lo lee: remitente, asunto y el
+cuerpo sobre papel blanco, al lado del formulario que lo edita. El servidor
+arma y sanea el HTML con el mismo código que la cola de envío; la pieza solo
+lo muestra.
+
+| | Regla |
+|---|---|
+| **1** | **Obligatorio.** (R172, v1.154.0) **Es una `section` con un rótulo visible (`h3`, «Así lo recibe la familia» por omisión) que le da el nombre accesible**, y una cabecera `dl` con «De» y «Asunto» escritos como texto. |
+| **2** | **Obligatorio.** (R172, v1.154.0) **El cuerpo va en un `iframe` con `srcdoc`**: los estilos del correo no tocan la pantalla ni los de la pantalla el correo. El marco lleva `title` («Cuerpo del correo: …») para que el lector lo nombre y lo recorra. |
+| **3** | **Obligatorio.** (R172, v1.154.0) **`sandbox="allow-same-origin"` y nunca `allow-scripts`**, más una CSP en el documento con `default-src 'none'`: el correo no ejecuta nada. El mismo origen hace falta para medir el alto y frenar los enlaces desde la pantalla; con `allow-scripts` al lado, el correo podría quitarse el `sandbox`. Sin `allow-popups`, `allow-forms` ni `allow-top-navigation`. |
+| **4** | **Obligatorio.** (R172, v1.154.0) **Los enlaces no navegan**: la pantalla cancela `click` y `auxclick` sobre `a[href]` dentro del correo, y el documento lleva `<base target="_blank">`, que el `sandbox` no deja abrir si el clic llegara antes del enganche. Se ven como enlaces, con cursor normal. |
+| **5** | **Obligatorio.** (R172, v1.154.0) **El papel es blanco también en modo oscuro**: el documento declara `color-scheme: light` y pinta `Canvas` y `CanvasText`, los colores por omisión de un cliente de correo. Las variables de la pantalla no cruzan al marco, así que no hay token que usar dentro. La cabecera sí sigue el tema (`fondo-encabezado`, `texto-secundario`, `texto-principal`). |
+| **6** | **Obligatorio.** (R172, v1.154.0) **Se lee entero**: el alto del marco es el atributo `height`, no un estilo, y se mide sobre el `body` del correo al cargar, al cambiar su tamaño, al cambiar la ventana y al llegar una imagen. Antes de medir vale 320. |
+| **7** | **Obligatorio.** (R172, v1.154.0) **Móvil primero**: ancho máximo de 600 px y, por debajo, el que haya. A 360 px nada obliga a deslizar en horizontal: el remitente y el asunto envuelven (`overflow-wrap: anywhere`), y dentro del correo imágenes y tablas no pasan del papel y las palabras largas se parten. |
+| **8** | **Obligatorio.** (R172, v1.154.0) **`estado` `'cargando'` o `'error'` muestra `EstadoPantalla` en el lugar del papel**, nunca un hueco en blanco; el remitente y el asunto siguen. El error ofrece «Reintentar» solo con `onReintentar`; sin él, la línea dice qué hacer. Sin `estado`, `'listo'`. |
+| **9** | **Obligatorio.** (R172, v1.154.0) **El catálogo repite `documentoCorreo`** porque el generador no importa TSX; una prueba compara el `srcdoc` del catálogo con el del componente. |
+| **10** | **Obligatorio.** (R172, v1.154.0) **`index.ts` exporta `VistaPreviaCorreo`, `documentoCorreo`, `frenarEnlace`, `ALTO_INICIAL_CORREO` y los tipos `EstadoVistaCorreo` y `VistaPreviaCorreoProps`.** |
+| **11** | **Del proyecto.** (R172) **El HTML llega saneado**: la pieza no sanea. Lo que el servidor deje pasar es lo que se ve, igual que lo que recibirá la familia. |
+
+---
+
 ## Color de identidad · Horario y Chip
 
 <!-- pruebas: identidad-tono.test.ts, distancia.test.ts, Avatar.test.tsx -->

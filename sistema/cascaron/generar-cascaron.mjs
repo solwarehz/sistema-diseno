@@ -4363,7 +4363,7 @@ const cajaEstado = (e) =>
       </div>`
     : `<div class="ep">
         <div class="ep-ico ep-ico-${e.k}">${e.ico}</div>
-        <h4 class="ep-titulo">${e.titulo}</h4>
+        <p class="ep-titulo">${e.titulo}</p>
         <p class="ep-linea">${e.linea}</p>
         ${e.accion ? `<button class="btn btn-1">${e.accion}</button>` : ''}
       </div>`;
@@ -9910,6 +9910,130 @@ vieja.</div>
   </div>`).join('')}</div>
 `;
 
+// ── Elemento: Vista previa de correo (R172) ─────────────────────────────────
+
+// El mismo documento que arma `documentoCorreo` en el componente. Se repite
+// aquí porque el generador no importa TSX; una prueba compara los dos.
+const CORREO_CSP = "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; font-src https: data:";
+const CORREO_HOJA = [
+  ':root{color-scheme:light}',
+  'html{background:Canvas;color:CanvasText}',
+  'body{margin:0;padding:16px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:anywhere}',
+  'img{max-width:100%;height:auto}',
+  'table{max-width:100%}',
+  'a{cursor:default}',
+  '@media (min-width:480px){body{padding:24px}}',
+].join('');
+const correoEsc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const correoDoc = (html, asunto) => '<!doctype html><html lang="es"><head><meta charset="utf-8">'
+  + `<meta http-equiv="Content-Security-Policy" content="${CORREO_CSP}">`
+  + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+  + '<base target="_blank">'
+  + `<title>${correoEsc(asunto)}</title>`
+  + `<style>${CORREO_HOJA}</style>`
+  + `</head><body>${html}</body></html>`;
+const correoAttr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Ejemplo inventado para el catálogo: ni el dominio ni la persona son reales.
+const CORREO_DE = 'Admisión Colegio Albert Einstein <admision@ejemplo.edu.pe>';
+const CORREO_ASUNTO = '¿Te enviamos la información de la Admisión 2027 por correo?';
+const CORREO_HTML = '<p>Hola, María Guadalupe:</p>'
+  + '<p>Gracias por registrarte en el formulario de <strong>Admisión 2027</strong>. Antes de enviarte la información del proceso, necesitamos tu permiso para hacerlo por este medio.</p>'
+  + '<p><a href="https://ejemplo.edu.pe/admision/permiso?r=si">Sí, envíenmela por correo</a></p>'
+  + '<p><a href="https://ejemplo.edu.pe/admision/permiso?r=no">No, gracias</a></p>'
+  + '<p>Esta etapa es informativa y <em>no compromete</em> a la familia ni al colegio.</p>'
+  + '<p>Colegio Albert Einstein, Huaraz<br><a href="https://ejemplo.edu.pe/privacidad">Política de privacidad</a></p>';
+
+const correoEj = ({ id, estado = 'listo', alto = 320, reintentar = false }) => {
+  const cab = `<dl class="correo-cab"><dt>De</dt><dd>${correoEsc(CORREO_DE)}</dd><dt>Asunto</dt><dd class="correo-asunto">${correoEsc(CORREO_ASUNTO)}</dd></dl>`;
+  let cuerpo;
+  if (estado === 'listo') {
+    cuerpo = `<iframe class="correo-papel" title="Cuerpo del correo: ${correoAttr(CORREO_ASUNTO)}" sandbox="allow-same-origin" referrerpolicy="no-referrer" srcdoc="${correoAttr(correoDoc(CORREO_HTML, CORREO_ASUNTO))}" height="${alto}"></iframe>`;
+  } else if (estado === 'cargando') {
+    cuerpo = `<div class="correo-estado"><div class="ep ep-cargando" role="status" aria-live="polite" aria-busy="true"><div class="esqueleto" style="width:38%"></div><div class="esqueleto" style="width:64%"></div><div class="esqueleto" style="width:52%"></div><div class="esqueleto" style="width:70%"></div><span class="sr-solo">Cargando</span></div></div>`;
+  } else {
+    cuerpo = `<div class="correo-estado"><div class="ep ep-error" role="status" aria-live="polite" aria-busy="false"><div class="ep-ico ep-ico-error">${ICO_AVERIA}</div><p class="ep-titulo">No se pudo armar la vista previa</p><p class="ep-linea">El servidor no devolvió el correo armado. ${reintentar ? 'Vuelve a intentarlo.' : 'Revisa la plantilla y vuelve a abrir la vista previa.'}</p>${reintentar ? '<button type="button" class="btn btn-1 btn-mini">Reintentar</button>' : ''}</div></div>`;
+  }
+  return `<section class="correo" aria-labelledby="${id}"><h3 class="correo-rotulo" id="${id}">Así lo recibe la familia</h3><div class="correo-sobre">${cab}${cuerpo}</div></section>`;
+};
+
+const pagVistaPreviaCorreo = `
+<p class="pag-intro">Un <strong>correo ya armado, tal como lo recibe quien lo lee</strong>: el remitente, el
+asunto y el cuerpo sobre papel blanco. Va al lado del formulario que lo edita. El servidor arma y sanea el HTML
+con el mismo código que la cola de envío, y la pieza solo lo muestra.</p>
+
+<h3 class="sub-seccion">En vivo</h3>
+<p class="seccion-sub">El componente real. El alto se ajusta al correo, así que se lee entero sin desplazarse
+dentro del marco, y los enlaces no llevan a ninguna parte. Prueba en modo oscuro: el papel sigue blanco, como en
+el programa de correo de la familia.</p>
+<div class="bloque"><div id="correo-vivo"></div></div>
+
+<h3 class="sub-seccion">Listo</h3>
+<p class="seccion-sub">El mismo correo en marcado estático. Aquí el alto es fijo porque la página no lo mide.</p>
+<div class="bloque">
+  ${correoEj({ id: 'correo-ej-1', alto: 440 })}
+</div>
+
+<h3 class="sub-seccion">Cargando</h3>
+<p class="seccion-sub">Mientras el servidor arma el correo, el esqueleto de <code>EstadoPantalla</code> ocupa el
+papel. El remitente y el asunto ya se ven.</p>
+<div class="bloque">
+  ${correoEj({ id: 'correo-ej-2', estado: 'cargando' })}
+</div>
+
+<h3 class="sub-seccion">No se pudo armar</h3>
+<p class="seccion-sub">Con <code>onReintentar</code> ofrece «Reintentar»; sin él, la línea dice qué hacer.</p>
+<div class="bloque">
+  ${correoEj({ id: 'correo-ej-3', estado: 'error', reintentar: true })}
+</div>
+
+<h3 class="sub-seccion">Reglas</h3>
+<table class="tabla-simple">
+  <tbody>
+    <tr><td class="num">1</td><td><strong>El cuerpo va aislado</strong> en un <code>iframe</code> con <code>srcdoc</code>: sus estilos no tocan la pantalla y los de la pantalla no lo tocan.</td></tr>
+    <tr><td class="num">2</td><td><strong>No ejecuta nada:</strong> <code>sandbox="allow-same-origin"</code> sin <code>allow-scripts</code>, y una CSP que no admite scripts. Las dos banderas juntas anularían el aislamiento.</td></tr>
+    <tr><td class="num">3</td><td><strong>Los enlaces no navegan:</strong> el clic se cancela, y si llegara antes, <code>&lt;base target="_blank"&gt;</code> pide una ventana que el sandbox no abre.</td></tr>
+    <tr><td class="num">4</td><td><strong>El papel es blanco también en modo oscuro.</strong> El remitente y el asunto siguen el tema de la pantalla.</td></tr>
+    <tr><td class="num">5</td><td><strong>Se lee entero:</strong> el alto se mide y se ajusta, también al cambiar el ancho o al llegar una imagen.</td></tr>
+    <tr><td class="num">6</td><td><strong>Móvil primero:</strong> a 360&nbsp;px nada obliga a deslizar en horizontal; el ancho máximo es de 600&nbsp;px, como un correo.</td></tr>
+    <tr><td class="num">7</td><td><strong>Cargando y error</strong> se muestran con <code>EstadoPantalla</code>, nunca con el papel en blanco.</td></tr>
+    <tr><td class="num">8</td><td><strong>Accesible:</strong> una sección con su rótulo visible, y un marco con nombre que el lector recorre.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-seccion">Cómo se usa</h3>
+<p class="seccion-sub">Lo que se copia es la importación y las props. El HTML llega del servidor ya armado.</p>
+${verCodigo(
+  'Uso de VistaPreviaCorreo',
+  `import { VistaPreviaCorreo } from 'sistema-diseno-ae/componentes';
+
+export function VistaPlantilla({ vista, reintentar }) {
+  return (
+    <VistaPreviaCorreo
+      de={vista.de}
+      asunto={vista.asunto}
+      html={vista.html}
+      estado={vista.estado}
+      onReintentar={reintentar}
+    />
+  );
+}`
+)}
+
+<h3 class="sub-seccion">Cómo se configura</h3>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>de</code><br><span class="seccion-sub">string</span></td><td>El remitente tal como se lee. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>asunto</code><br><span class="seccion-sub">string</span></td><td>El asunto. Envuelve si es largo. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>html</code><br><span class="seccion-sub">string</span></td><td>El cuerpo ya armado y saneado por el servidor. Solo se usa con <code>estado="listo"</code>.</td></tr>
+    <tr><td><code>estado</code><br><span class="seccion-sub">'listo' | 'cargando' | 'error'</span></td><td><code>'listo'</code> por omisión.</td></tr>
+    <tr><td><code>rotulo</code><br><span class="seccion-sub">string</span></td><td>El rótulo visible. «Así lo recibe la familia» por omisión.</td></tr>
+    <tr><td><code>onReintentar</code><br><span class="seccion-sub">() =&gt; void</span></td><td>Con él, el error ofrece «Reintentar».</td></tr>
+  </tbody>
+</table>`;
+
+
 const CATALOGO = [
   {
     grupo: 'Inicio',
@@ -9951,12 +10075,13 @@ const CATALOGO = [
       // +1 en los dos cortes de detras al entrar «Franja de cifras» (SPEC 07).
       // +2 al entrar «Mapa de calor» y «Lista de ranking» (SPEC 07).
       // +1 en los dos cortes de detras al entrar «Gráfico de tendencia» (SPEC 07).
-      { t: 'Datos', desde: 13, hasta: 23 },
-      { t: 'Respuesta', desde: 23, hasta: 29 },
+      // +1 en los dos cortes de detras al entrar «Vista previa de correo» (R172).
+      { t: 'Datos', desde: 13, hasta: 24 },
+      { t: 'Respuesta', desde: 24, hasta: 30 },
       // `Infinity` y no un numero: el ULTIMO tramo llega siempre al final, asi
       // que meter un elemento al final deja de tener trampa. Los cortes de en
       // medio siguen siendo indices, y por eso existe `comprobarTramos`.
-      { t: 'Marco y navegación', desde: 29, hasta: Infinity },
+      { t: 'Marco y navegación', desde: 30, hasta: Infinity },
     ],
     items: [
       { id: 'boton', t: 'Botón', estado: 'listo', c: pagBoton },
@@ -9984,6 +10109,7 @@ const CATALOGO = [
       { id: 'mapacalor', t: 'Mapa de calor', estado: 'listo', c: pagMapaCalor },
       { id: 'listaranking', t: 'Lista de ranking', estado: 'listo', c: pagListaRanking },
       { id: 'graficotendencia', t: 'Gráfico de tendencia', estado: 'listo', c: pagGraficoTendencia },
+      { id: 'vistacorreo', t: 'Vista previa de correo', estado: 'listo', c: pagVistaPreviaCorreo },
       { id: 'tabla', t: 'Tabla de datos', estado: 'listo', c: pagTabla },
       { id: 'paginacion', t: 'Paginación', estado: 'listo', c: pagPaginacion },
       { id: 'progreso', t: 'Barra de progreso', estado: 'listo', c: pagProgreso },
@@ -12155,6 +12281,24 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
 .ranking-barra-relleno { fill: var(--barra-relleno); }
 .ranking-valor { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ranking-vacio { margin: 12px 0 0; font-size: 15px; color: var(--texto-secundario); }
+/* ───────────────────────────────────────────────────────────────────────────
+   VISTA PREVIA DE CORREO · clases .correo*  (R172)
+   El rotulo, la cabecera del sobre (De y Asunto, que siguen el tema) y el
+   papel: un iframe cuyo documento pinta su propio blanco con color-scheme
+   light, asi que en modo oscuro sigue blanco como en un cliente de correo.
+   Ancho maximo de un correo, 600 px; por debajo, el ancho que haya. El alto
+   del papel es un atributo que el componente mide, no un estilo.
+   ─────────────────────────────────────────────────────────────────────────── */
+.correo { min-width: 0; max-width: 600px; }
+.correo-rotulo { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.correo-sobre { border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; background: var(--fondo-tarjeta); }
+.correo-cab { margin: 0; padding: 12px 16px; display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px; align-items: baseline; background: var(--fondo-encabezado); border-bottom: 1px solid var(--borde); }
+.correo-cab dt { font-size: 13px; color: var(--texto-secundario); }
+.correo-cab dd { margin: 0; min-width: 0; font-size: 15px; color: var(--texto-principal); overflow-wrap: anywhere; }
+.correo-cab .correo-asunto { font-weight: 600; }
+.correo-papel { display: block; width: 100%; border: 0; }
+.correo-estado { display: flex; min-height: 240px; padding: 16px; }
 /* ───────────────────────────────────────────────────────────────────────────
    GRAFICO DE TENDENCIA · clases .graf*  (SPEC 07, R169)
    Panel con tokens --grafico-* (indigo suave en claro, marino en oscuro: el
