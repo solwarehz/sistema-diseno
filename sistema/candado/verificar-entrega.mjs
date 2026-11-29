@@ -139,6 +139,7 @@ const PAGINA_DE = new Map([
   ['FranjaCifras', 'Franja de cifras'], ['CifraConDiferencia', 'Franja de cifras'],
   ['MapaCalor', 'Mapa de calor'], ['ListaRanking', 'Lista de ranking'],
   ['GraficoTendencia', 'Gráfico de tendencia'],
+  ['VistaPreviaCorreo', 'Vista previa de correo'],
   ['TablaDatos', 'Tabla de datos'], ['Paginacion', 'Paginación'],
   ['Progreso', 'Barra de progreso'], ['Aviso', 'Aviso temporal'],
   // La zona se demuestra CON los avisos: es donde viven, y por separado no se

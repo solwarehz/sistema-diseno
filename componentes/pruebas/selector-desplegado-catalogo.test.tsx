@@ -30,11 +30,17 @@
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { SelectorBusqueda } from '../src/SelectorBusqueda';
+
+/* Cada prueba monta el catálogo ENTERO (3 MB, con sus guiones) en jsdom: unos
+   9 s en una máquina cargada, contra los 5 s que vitest da por omisión. Aquí
+   nada mide velocidad: el límite solo evita que la carga ajena se lea como un
+   fallo. Lo que de verdad acelera es montar una vez por archivo (pendiente). */
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 /* `import.meta.url` en Vite devuelve una ruta `/@fs/...` que `readFileSync` no
    abre. La raíz del proyecto es el padre de `componentes/`, que es el cwd. */

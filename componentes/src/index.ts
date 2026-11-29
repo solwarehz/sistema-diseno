@@ -51,6 +51,10 @@ export {
   ANCHO_VALORES, SEPARACION_EJE,
   type PuntoTendencia, type GraficoTendenciaProps, type EscalaEje, type GeometriaGrafico, type PuntoGeo, type TextosPunto, type PosicionEtiqueta,
 } from './GraficoTendencia';
+export {
+  VistaPreviaCorreo, documentoCorreo, frenarEnlace, ALTO_INICIAL_CORREO,
+  type EstadoVistaCorreo, type VistaPreviaCorreoProps,
+} from './VistaPreviaCorreo';
 export { Paginacion, type PaginacionProps } from './Paginacion';
 export { Interruptor, SeleccionMultiple, type Opcion, type InterruptorProps, type SeleccionMultipleProps } from './Interruptor';
 export { Segmentado, type OpcionSegmento, type SegmentadoProps } from './Segmentado';

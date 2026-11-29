@@ -12,6 +12,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { TablaDatos, type Columna } from '../src/TablaDatos';
 
+/* Varias pruebas teclean y pulsan decenas de veces con user-event: 5-6 s en una
+   máquina cargada, al filo de los 5 s por omisión. Nada mide velocidad aquí. */
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 type Persona = { id: string; nombre: string; cargo: string; horas: number };
 
 const PERSONAS: Persona[] = [

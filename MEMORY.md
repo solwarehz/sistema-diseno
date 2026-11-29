@@ -3,7 +3,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 
-## Estado actual (2026-11-02)
+## Estado actual (2026-11-28)
 
 - **v1.152.0 PUBLICADA** (2026-11-02, etiqueta + release con ZIP; `main` = `14d3acf`) lleva la SPEC 06 (`PanelPrivilegios`
   plegable). La v1.151.0 tenía el mismo código; etiquetas y releases no se tocan.
@@ -15,6 +15,10 @@ aporte.
   de `GraficoTendencia` ya no se solapa con trazo, puntos ni valores (`posicionEtiquetaReferencia`, regla 16; ancho de glifo 7 px
   medido en navegador; el catálogo la repite y una prueba compara ambos a 280-520 px).
   - Pendiente del responsable: iconos de «Dar alta» y «Desactivar» del panel de privilegios (sin icono hoy).
+- **v1.154.0 en PR #15, NO PUBLICADA** (R172; sobre la 1.153.1, ya publicada): `VistaPreviaCorreo`. Con la máquina cargada, las pruebas que montan el catálogo pasan de 5 s (límite 30 s en dos archivos) y a veces muere el worker de `marco-catalogo`: se cuentan los archivos, no el código de salida.
+  iframe `srcdoc` + `sandbox="allow-same-origin"` SIN `allow-scripts` (el mismo origen solo para medir el alto y frenar
+  enlaces); papel blanco con `color-scheme: light` + `Canvas` (dentro del marco no hay tokens). Se saldó la deuda
+  `ep-titulo` de `verificar-elemento` (el catálogo de Estados pintaba `<h4>`; ahora `<p>`, como el componente).
 - `verificar-color` salta lo que git ignora; `/imagenes` está en `.gitignore` (maquetas de otros equipos: referencia, no sistema).
 - La skill `/spec` pide en toda spec el criterio «entrega = promesa» (modificación local de una skill externa de
   `Klerith/fernando-skills`; una actualización desde su origen la sobrescribiría). El `computedHash` del lock no se tocó.
@@ -37,6 +41,8 @@ aporte.
   Nunca se trabaja en `main`. `/spec` no crea rama. Falta el hook `pre-commit` de CLAUDE.md §19.1: no está instalado.
 - No acuñar números R###: el registro es del equipo.
 - La extensión de Chrome puede no estar conectada: `playwright-cli` + `servir.mjs` (loopback) sirve.
+- Radios permitidos en la hoja: 3, 6 y 999 px (`auditar-cascaron`); 8 px falla.
+- `playwright-cli goto` sobre un marco con sandbox sin scripts deja «Blocked script execution»: es la herramienta, no el correo.
 - Los backticks dentro de comentarios CSS de la plantilla de `generar-cascaron.mjs` rompen el build (pasó en SPEC 06).
 - Para comparar marcado entre dos versiones, normalizar `useId` (`:r0:`): su contador es global y todo sale distinto.
 - `.claude/skills/spec` es un enlace a `.agents/skills/spec`: se edita el destino. Un `cp -R` del enlace sale roto.

@@ -32,6 +32,7 @@ import { TablaDatos } from '../../componentes/src/TablaDatos';
 import { PanelPrivilegios, type ModuloPrivilegios, type ValorPrivilegios,
   type ColumnaPrivilegios } from '../../componentes/src/PanelPrivilegios';
 import { Chip } from '../../componentes/src/Chip';
+import { VistaPreviaCorreo } from '../../componentes/src/VistaPreviaCorreo';
 
 /** La misma navegación que enseña la maqueta de al lado, para comparar. */
 const NAV: GrupoNav[] = [
@@ -686,3 +687,21 @@ const enMovilEstados = document.getElementById('movil-estados-viva');
 if (enMovilEstados) createRoot(enMovilEstados).render(<MovilEstadosViva />);
 const enPlegable = document.getElementById('plegable-viva');
 if (enPlegable) createRoot(enPlegable).render(<PlegableViva />);
+
+/* R172 · La vista previa de correo, viva: es la única forma de ver que el alto
+   se mide y que los enlaces no navegan. El estático de la página tiene alto fijo. */
+const CORREO_VIVO_HTML = '<p>Hola, María Guadalupe:</p>'
+  + '<p>Gracias por registrarte en el formulario de <strong>Admisión 2027</strong>. Antes de enviarte la información del proceso, necesitamos tu permiso para hacerlo por este medio.</p>'
+  + '<p><a href="https://ejemplo.edu.pe/admision/permiso?r=si">Sí, envíenmela por correo</a></p>'
+  + '<p><a href="https://ejemplo.edu.pe/admision/permiso?r=no">No, gracias</a></p>'
+  + '<ul><li>Fechas del proceso</li><li>Requisitos por nivel</li><li>Costos y becas</li></ul>'
+  + '<p>Esta etapa es informativa y <em>no compromete</em> a la familia ni al colegio.</p>'
+  + '<p>Colegio Albert Einstein, Huaraz<br><a href="https://ejemplo.edu.pe/privacidad">Política de privacidad</a></p>';
+const enCorreo = document.getElementById('correo-vivo');
+if (enCorreo) createRoot(enCorreo).render(
+  <VistaPreviaCorreo
+    de="Admisión Colegio Albert Einstein <admision@ejemplo.edu.pe>"
+    asunto="¿Te enviamos la información de la Admisión 2027 por correo?"
+    html={CORREO_VIVO_HTML}
+  />,
+);
