@@ -289,7 +289,7 @@ export function CargaPdf({
   }
 
   async function tomar(archivos: FileList | File[] | null) {
-    const entrantes = archivos ? [...archivos] : [];
+    const entrantes = archivos ? Array.from(archivos) : [];
     setPropio(null);
     if (!entrantes.length) return;
 

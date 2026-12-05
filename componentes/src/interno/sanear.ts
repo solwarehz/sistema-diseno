@@ -187,7 +187,7 @@ function sanearNodo(
   // Se traduce ANTES de mirar la lista: la lista es el contrato, y `<b>` es lo
   // que el navegador emite para decir «negrita».
   const tag = IGUALES[crudo] ?? crudo;
-  const hijos = [...el.childNodes]
+  const hijos = Array.from(el.childNodes)
     .map((h) => sanearNodo(h, permitidas, huecos, fuera, permitidas.has(tag) ? [...dentroDe, tag] : dentroDe))
     .join('');
 
@@ -257,7 +257,7 @@ export function sanear(
   const tope = Math.max(2, Math.ceil(html.length / 8) + 2);
   for (let vuelta = 0; vuelta < tope; vuelta += 1) {
     const raiz = opciones.parse(salida);
-    const paso = [...raiz.childNodes]
+    const paso = Array.from(raiz.childNodes)
       .map((n) => sanearNodo(n, permitidas, huecos, fuera, []))
       .join('');
     if (paso === salida) break;

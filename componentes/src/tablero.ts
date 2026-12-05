@@ -16,6 +16,13 @@ import {
   type RefObject,
 } from 'react';
 
+/* `process.env.NODE_ENV` se deja LITERAL: Vite y Next lo sustituyen al compilar y
+   el aviso de desarrollo no llega a producción. Se declara aquí, con alcance
+   de módulo, porque el módulo que nos instala compila este archivo con SU
+   tsconfig y puede no cargar @types/node (TypeScript 7 no lo carga sin
+   `types`). Una declaración global chocaría con la de @types/node. */
+declare const process: { env: { NODE_ENV?: string } };
+
 /** El suelo de la celda, y es el mismo que declara `.tn-densa` en la hoja. */
 export const ANCHO_CELDA_TABLERO = 84;
 /**

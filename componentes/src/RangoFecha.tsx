@@ -19,6 +19,13 @@ import { usarDesplegable } from './interno/desplegable';
 import { Boton } from './Boton';
 import { Icono } from './Icono';
 
+/* `process.env.NODE_ENV` se deja LITERAL: Vite y Next lo sustituyen al compilar y
+   el aviso de desarrollo no llega a producción. Se declara aquí, con alcance
+   de módulo, porque el módulo que nos instala compila este archivo con SU
+   tsconfig y puede no cargar @types/node (TypeScript 7 no lo carga sin
+   `types`). Una declaración global chocaría con la de @types/node. */
+declare const process: { env: { NODE_ENV?: string } };
+
 export type RangoFechaProps = {
   /** Etiqueta del conjunto. Obligatoria: dos campos sin nombre común no se
    *  entienden al navegar por formulario. */
@@ -379,7 +386,7 @@ export function RangoFecha({
    * el foco— se queda aqui. Lo de ser una capa que se abre y se cierra, no.
    */
   const {
-    abierto, setAbierto, abrir: abrirCapa, caja: zona, disparador,
+    abierto, abrir: abrirCapa, caja: zona, disparador,
     cerrarYDevolverFoco, cerrarPorClicFuera,
   } = usarDesplegable({ alCerrar: () => setSobre(null) });
   /* APAGAR CON LA CAPA ABIERTA LA CIERRA. Sin esto, `deshabilitado` solo

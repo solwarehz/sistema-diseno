@@ -182,6 +182,26 @@ if (!lintOk) {
     + "docker-compose exec -T ds sh -c 'cd /trabajo && sh sistema/candado/probar-con-eslint.sh'");
 }
 
+/* Y EL PAQUETE COMPILADO COMO LO COMPILA UN MÓDULO (v1.154.1).
+ *
+ * Se entrega TypeScript sin compilar, y cada módulo lo comprueba con SU
+ * tsconfig. La v1.154.0 salió con los veinticinco pasos en verde y no compilaba
+ * con la plantilla oficial de Vite: nuestro `tsc` usa la configuración más
+ * cómoda y no lo veía. Va en el contenedor por lo mismo que ESLint. */
+process.stdout.write('  compilar como un módulo… ');
+let moduloOk = false;
+try {
+  execFileSync('docker-compose',
+    ['exec', '-T', 'ds', 'sh', '-c', 'cd /trabajo && sh sistema/candado/compilar-como-modulo.sh'],
+    { cwd: RAIZ, stdio: 'ignore' });
+  moduloOk = true;
+} catch { moduloOk = false; }
+console.log(moduloOk ? 'TypeScript 5 y 7 limpios' : 'EN ROJO');
+if (!moduloOk) {
+  problemas.push('el paquete no compila como un módulo — córrelo y mira qué dice: '
+    + "docker-compose exec -T ds sh -c 'cd /trabajo && sh sistema/candado/compilar-como-modulo.sh'");
+}
+
 /* LAS PRUEBAS TAMBIÉN, y no «acordándose». `CLAUDE.md` §8 exige los diecisiete
  * pasos en verde **y las pruebas pasando**, y lo segundo era el único requisito
  * de esta lista que dependía de que alguien se acordara — que es exactamente lo
