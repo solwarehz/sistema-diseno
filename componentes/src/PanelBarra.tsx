@@ -57,7 +57,7 @@ export function PanelBarra({
   onVerTodos,
   textoVerTodos = 'Ver todos',
 }: PanelBarraProps) {
-  const { abierto, setAbierto, alternar, caja, disparador, cerrarYDevolverFoco } = usarDesplegable();
+  const { abierto, alternar, caja, disparador, cerrarYDevolverFoco } = usarDesplegable();
   const sinLeer = items.filter((i) => i.sinLeer).length;
   const idPanel = `panel-${icono}`;
 

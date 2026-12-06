@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.154.0";
+export const VERSION = "1.154.1";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,26 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.154.1', fecha: '2026-12-05',
+    que: 'El paquete compila con el tsconfig de un modulo nuevo (plantilla oficial de Vite), con TypeScript 5 y 7, sin pedirle nada (parche, sin requerimiento nuevo)',
+    porque:
+      'PARCHE SOBRE LA 1.154.0, SIN REQUERIMIENTO NUEVO. El paquete entrega TypeScript sin compilar y cada '
+      + 'modulo lo comprueba con SU tsconfig. Instalada desde su etiqueta y compilada con la configuracion de '
+      + '`create-vite/template-react-ts` (lib ES2023+DOM, sin tipos de Node, noUnusedLocals y '
+      + 'noUnusedParameters), la v1.154.0 daba 20 errores con TypeScript 5.9.3 y 17 con 7.0.2: 15 TS2591 por '
+      + '`process.env.NODE_ENV` sin @types/node, 3 TS2488 por `[...NodeList]` sin DOM.Iterable y 2 TS6133 por '
+      + '`setAbierto` sin usar en PanelBarra y RangoFecha. El manual lo pedia al modulo desde septiembre (anadir '
+      + '`types: ["node"]` y DOM.Iterable): era trabajar el defecto en tres sitios en vez de en uno. Ahora '
+      + 'los ocho archivos que leen `process.env.NODE_ENV` lo declaran con alcance de modulo (no global: '
+      + 'chocaria con @types/node) y lo dejan LITERAL, que es lo que Vite y Next sustituyen al compilar; '
+      + '`Array.from` en lugar de `[...x]`; y fuera las dos variables sin usar. Sin cambio de comportamiento, '
+      + 'de HTML ni de CSS. NACE EL CANDADO `compilar-como-modulo.sh` (paso 26, dentro del contenedor y en el '
+      + 'publicador): compila `componentes/src` con esa configuracion en TypeScript 5 y 7, y antes comprueba '
+      + 'que un archivo con los tres defectos NO compila. Visto en rojo quitando la declaracion de Boton.tsx.',
+    tokens: { alta: [], baja: [] },
+    rompe: [],
+  },
   {
     v: '1.154.0', fecha: '2026-11-28',
     que: 'VistaPreviaCorreo: un correo ya armado tal como lo recibe la familia, aislado en un iframe (R172)',

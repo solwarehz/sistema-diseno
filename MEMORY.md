@@ -15,7 +15,7 @@ aporte.
   de `GraficoTendencia` ya no se solapa con trazo, puntos ni valores (`posicionEtiquetaReferencia`, regla 16; ancho de glifo 7 px
   medido en navegador; el catálogo la repite y una prueba compara ambos a 280-520 px).
   - Pendiente del responsable: iconos de «Dar alta» y «Desactivar» del panel de privilegios (sin icono hoy).
-- **v1.154.0 en PR #15, NO PUBLICADA** (R172; sobre la 1.153.1, ya publicada): `VistaPreviaCorreo`. Con la máquina cargada, las pruebas que montan el catálogo pasan de 5 s (límite 30 s en dos archivos) y a veces muere el worker de `marco-catalogo`: se cuentan los archivos, no el código de salida.
+- **v1.154.1 PREPARADA, NO PUBLICADA** (parche sobre la 1.154.0 publicada): el paquete compila con el tsconfig de la plantilla de Vite en TS 5 y 7. Los módulos (tesorería, admisión, asistencia) los desarrolla el mismo agente: un requisito que el paquete impone al módulo es un defecto del paquete, no un aviso. Candado `compilar-como-modulo.sh` (paso 26). Con la máquina cargada, las pruebas que montan el catálogo pasan de 5 s (límite 30 s en dos archivos) y a veces muere el worker de `marco-catalogo`: se cuentan los archivos, no el código de salida.
   iframe `srcdoc` + `sandbox="allow-same-origin"` SIN `allow-scripts` (el mismo origen solo para medir el alto y frenar
   enlaces); papel blanco con `color-scheme: light` + `Canvas` (dentro del marco no hay tokens). Se saldó la deuda
   `ep-titulo` de `verificar-elemento` (el catálogo de Estados pintaba `<h4>`; ahora `<p>`, como el componente).

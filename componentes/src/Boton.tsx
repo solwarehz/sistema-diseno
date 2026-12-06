@@ -9,6 +9,13 @@
 
 import { forwardRef, Fragment, isValidElement, useMemo, useState, useRef, useEffect } from 'react';
 
+/* `process.env.NODE_ENV` se deja LITERAL: Vite y Next lo sustituyen al compilar y
+   el aviso de desarrollo no llega a producción. Se declara aquí, con alcance
+   de módulo, porque el módulo que nos instala compila este archivo con SU
+   tsconfig y puede no cargar @types/node (TypeScript 7 no lo carga sin
+   `types`). Una declaración global chocaría con la de @types/node. */
+declare const process: { env: { NODE_ENV?: string } };
+
 export type VarianteBoton =
   /** La acción de la pantalla. Una sola. Guardar, Matricular, Registrar. */
   | 'principal'

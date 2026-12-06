@@ -1,4 +1,4 @@
-# Actualizar al sistema de diseño v1.154.0
+# Actualizar al sistema de diseño v1.154.1
 
 Para el área de sistemas. Esto es todo lo que cambia y todo lo que hay que
 hacer, vengas de la **v1.7.0** —la que se entregó en su momento— o de la
@@ -9,7 +9,7 @@ hacer, vengas de la **v1.7.0** —la que se entregó en su momento— o de la
 ## 1 · Instalar
 
 ```bash
-npm install "github:solwarehz/sistema-diseno#v1.154.0"
+npm install "github:solwarehz/sistema-diseno#v1.154.1"
 ```
 
 **Usa la etiqueta.** Sin ella npm instala `main`, que hoy tiene esta misma
@@ -46,7 +46,7 @@ rm -rf node_modules/sistema-diseno-ae
 npm cache clean --force
 
 # 2 · y ahora sí
-npm install "github:solwarehz/sistema-diseno#v1.154.0"
+npm install "github:solwarehz/sistema-diseno#v1.154.1"
 ```
 
 **Y después comprueben, no confíen** — son dos preguntas distintas y hacen falta
@@ -90,7 +90,7 @@ está en marcha tiene el código viejo en memoria, y su caché de compilación n
 se entera de que cambió algo dentro de `node_modules`.
 
 ```bash
-npm install "github:solwarehz/sistema-diseno#v1.154.0"
+npm install "github:solwarehz/sistema-diseno#v1.154.1"
 # y ENTONCES, sin excepción:
 docker compose restart <su-servicio>     # o el reinicio que usen
 # si aun así ven lo de antes, tiren la caché de compilación —y reinicien OTRA
@@ -154,12 +154,12 @@ familia entera de ese defecto.
 
 Cada versión se publica también como ZIP, adjunto a su publicación en GitHub:
 
-**<https://github.com/solwarehz/sistema-diseno/releases/tag/v1.154.0>**
+**<https://github.com/solwarehz/sistema-diseno/releases/tag/v1.154.1>**
 
 O desde la línea de órdenes:
 
 ```bash
-gh release download v1.154.0 --repo solwarehz/sistema-diseno
+gh release download v1.154.1 --repo solwarehz/sistema-diseno
 ```
 
 Son **66 archivos**: tokens, hoja de estilos, los **49 módulos de componente**
@@ -334,23 +334,20 @@ este paquete:
 { test: /\.tsx?$/, include: [/src/, /node_modules\/sistema-diseno-ae/], use: 'ts-loader' }
 ```
 
-**Y dos cosas que el `tsconfig` tiene que traer**, medidas una a una con `tsc`
-sobre el paquete instalado el 2026-09-18. **No estaban documentadas**, y no lo
-habían notado porque Next las trae por omisión; un proyecto Vite o con
-configuración propia sí choca:
+**El `tsconfig` del proyecto no necesita nada especial** desde la v1.154.1. Hasta
+la v1.154.0 esta sección pedía añadir `@types/node` (por los avisos de desarrollo
+que leen `process.env.NODE_ENV`) y `"DOM.Iterable"` en `lib`. Era un defecto del
+paquete cargado al proyecto: la plantilla oficial de Vite no trae ninguno de los
+dos, y con `noUnusedLocals` salían además dos TS6133. Ahora el paquete compila
+limpio con la configuración de `create-vite/template-react-ts`, en TypeScript 5 y
+en 7, y un candado lo comprueba antes de cada publicación.
 
-| Falta | Qué pasa |
-|---|---|
-| `@types/node` | **9 errores `TS2580: Cannot find name 'process'`** en `Boton.tsx`, `MarcaMenu.tsx`, `RangoFecha.tsx`, `SelectorBusqueda.tsx` y `TablaDatos.tsx` — los avisos de desarrollo del sistema leen `process.env.NODE_ENV` |
-| `"DOM.Iterable"` en `lib` | **3 errores `TS2488`** en `CargaPdf.tsx` e `interno/sanear.ts` |
-
-```jsonc
-// tsconfig.json
-{ "compilerOptions": { "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["node"] } }
-```
+Si ya añadiste `"types": ["node"]` o `DOM.Iterable` por esto, puedes dejarlos o
+quitarlos: el paquete compila igual con ellos y sin ellos.
 
 Es el mismo género que lo de arriba: el paquete entrega `.tsx` sin compilar, así
-que **su compilación es la del proyecto** y lo que él necesita hay que decirlo.
+que **su compilación es la del proyecto**, y por eso tiene que compilar con la
+configuración que un proyecto trae por omisión.
 
 Si tu proyecto no compila TypeScript, usa `componentes.css` con el marcado de
 `comportamiento.md`.

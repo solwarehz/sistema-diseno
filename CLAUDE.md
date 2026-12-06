@@ -12,7 +12,7 @@ La implementación ejecutable de `SISTEMA-DE-DISENO.md` (**MMI-DS**), el sistema
 Colegio Albert Einstein, Huaraz. El documento es la **especificación**; esto es el **código**. Si
 discrepan, gana el de versión más alta y se corrige el otro en el mismo commit.
 
-**Estado actual: v1.154.0** — R172: `VistaPreviaCorreo`, un correo ya armado tal como lo recibe la familia, aislado en un iframe sin scripts; sobre la v1.153.1 (parche de la etiqueta de `GraficoTendencia`).
+**Estado actual: v1.154.1** — parche: el paquete compila con el `tsconfig` de un módulo nuevo (plantilla de Vite, TypeScript 5 y 7) sin pedirle nada, y nace el candado `compilar-como-modulo.sh`; sobre la v1.154.0 (R172, `VistaPreviaCorreo`).
 El detalle vive en [`memoria/01-estado.md`](memoria/01-estado.md); **este número es lo único que se toca aquí**.
 
 ## 2 · Lo primero al abrir sesión
@@ -129,7 +129,7 @@ pasa por el token, el candado no lo protege. `app/diseno/**` está exento: exhib
 - Se **commitea y se hace push al avanzar** —a `work` o sus ramas temporales—, sin esperar a que se
   pida. Commits atómicos, con mensaje que explique el **porqué**. **Antes de cada commit revisa el
   diff**: si aparece `.env`, una clave o una credencial, **aborta**. No metas lo de `.gitignore`.
-- Para abrir el PR, **los veinticinco pasos en verde** y las pruebas pasando. **Son exactamente los de
+- Para abrir el PR, **los veintiséis pasos en verde** y las pruebas pasando. **Son exactamente los de
   `sistema/paquete/publicar.mjs` y en su orden** (una lista incompleta es un candado abierto):
 
   ```bash
@@ -141,8 +141,9 @@ pasa por el token, el candado no lo protege. `app/diseno/**` está exento: exhib
     verificar-elemento verificar-atributo verificar-empate verificar-forma verificar-omision \
     verificar-iconos verificar-promesa-muerta verificar-copia verificar-muerta verificar-ciegas \
     verificar-citas; do node sistema/candado/$c.mjs || break; done
-  # el 25, DENTRO del contenedor (node_modules no vive aquí), y las pruebas:
+  # el 25 y el 26, DENTRO del contenedor (node_modules no vive aquí), y las pruebas:
   docker-compose exec -T ds sh -c 'cd /trabajo && sh sistema/candado/probar-con-eslint.sh'
+  docker-compose exec -T ds sh -c 'cd /trabajo && sh sistema/candado/compilar-como-modulo.sh'
   docker-compose exec -T ds sh -c "ulimit -c 0; cd componentes && npx vitest run --no-file-parallelism && npx tsc --noEmit"
   git push origin work && gh pr create --base main --head work
   ```
