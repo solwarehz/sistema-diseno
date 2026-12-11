@@ -1346,6 +1346,57 @@ describe('R176 · `abrirGrupos="clic"`: los grupos se abren cuando se pide', () 
     expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(0);
   });
 
+  it('[15] el ACENTO se queda en la pantalla en curso: abrir otro grupo no lo mueve', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, activa: 'notas' });
+    await u.click(screen.getByRole('button', { name: 'Tesorería' }));
+    const aca = grupoDe(container, 'Académico');
+    expect(aca.classList.contains('abierto')).toBe(false);
+    expect(aca.classList.contains('fijo'), 'el acento dejó la pantalla en curso').toBe(true);
+    expect(grupoDe(container, 'Tesorería').classList.contains('fijo'), 'el acento se fue al grupo abierto').toBe(false);
+  });
+
+  it('[15] el grupo de la pantalla en curso también se cierra con un clic', async () => {
+    const u = userEvent.setup();
+    montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, activa: 'notas' });
+    const aca = screen.getByRole('button', { name: 'Académico' });
+    await u.click(aca);
+    expect(aca).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('[15] un grupo a la vez CONTANDO los del pie', async () => {
+    const u = userEvent.setup();
+    const conPie: GrupoNav[] = [...DOS_GRUPOS, {
+      clave: 'config', texto: 'Configuración', alPie: true,
+      hijos: [{ clave: 'general', texto: 'General', href: '/general' }],
+    }];
+    const { container } = montar({ abrirGrupos: 'clic', navegacion: conPie, activa: 'notas' });
+    await u.click(screen.getByRole('button', { name: 'Configuración' }));
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Configuración' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('[15] desplegar abre el grupo de la pantalla en curso, no el último que se abrió', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, activa: 'notas' });
+    await u.click(screen.getByRole('button', { name: 'Tesorería' }));
+    await u.click(screen.getByRole('button', { name: 'Plegar menú' }));
+    expect(container.querySelectorAll('.nav-grupo.abierto'), 'plegar no lo cerró todo').toHaveLength(0);
+    await u.click(screen.getByRole('button', { name: 'Desplegar menú' }));
+    expect(screen.getByRole('button', { name: 'Académico' })).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(1);
+  });
+
+  it('[15] plegado, llegar a una pantalla NO abre su panel', () => {
+    const { container, rerender } = montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, plegado: true, activa: 'notas' });
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(0);
+    rerender(
+      <MarcoApp titulo="Colegio Albert Einstein" hrefInicio="/" navegacion={DOS_GRUPOS} usuario={USUARIO}
+        abrirGrupos="clic" plegado activa="pagos"><p>Contenido</p></MarcoApp>,
+    );
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(0);
+  });
+
   it('[15] sin la opción, el cursor sigue abriendo: los demás productos no cambian', () => {
     const { container } = montar({ activa: 'inicio' });
     const aca = grupoDe(container, 'Académico');

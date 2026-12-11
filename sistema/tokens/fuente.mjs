@@ -78,7 +78,9 @@ export const CAMBIOS = [
       + 'parte de la pantalla, los grupos se abrian y se cerraban solos y el menu se movia sin que nadie lo pidiera. '
       + 'Nueva prop `abrirGrupos` (cursor o clic), por omision cursor: sin ella nada cambia para ningun producto. '
       + 'Con clic, ni el cursor ni el foco abren; el titulo (boton con aria-expanded) abre y cierra con clic, Intro '
-      + 'o Espacio, un grupo a la vez, y el de la pantalla en curso llega abierto. Plegado, el clic en el icono abre '
+      + 'o Espacio, un grupo a la vez (tambien los del pie), y el de la pantalla en curso llega abierto. El acento '
+      + '(.fijo) se queda en la pantalla en curso aunque se abra otro grupo. Plegar cierra todo y desplegar abre el '
+      + 'grupo de la pantalla en curso; plegado no se abre nada al llegar. Plegado, el clic en el icono abre '
       + 'el panel flotante, que se cierra al elegir, con un clic fuera, con Escape (el foco vuelve al icono y el menu '
       + 'no se pliega) o al sacar el foco con el tabulador. Escape con el menu extendido sigue plegandolo. Ramas del '
       + 'tercer nivel, cajon y aspecto sin cambios. Sin HTML ni CSS nuevos (regla 15 del marco).',
