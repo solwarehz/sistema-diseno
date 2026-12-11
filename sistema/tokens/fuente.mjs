@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.154.1";
+export const VERSION = "1.155.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,21 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.155.0', fecha: '2026-12-11',
+    que: 'MarcoApp acepta abrirGrupos="clic": los grupos del menu lateral se abren y se cierran con clic, no al pasar el raton (R176)',
+    porque:
+      'R176 (Control Administrativos V2.0, SPEC Configuraciones 01): al cruzar el menu con el raton para ir a otra '
+      + 'parte de la pantalla, los grupos se abrian y se cerraban solos y el menu se movia sin que nadie lo pidiera. '
+      + 'Nueva prop `abrirGrupos` (cursor o clic), por omision cursor: sin ella nada cambia para ningun producto. '
+      + 'Con clic, ni el cursor ni el foco abren; el titulo (boton con aria-expanded) abre y cierra con clic, Intro '
+      + 'o Espacio, un grupo a la vez, y el de la pantalla en curso llega abierto. Plegado, el clic en el icono abre '
+      + 'el panel flotante, que se cierra al elegir, con un clic fuera, con Escape (el foco vuelve al icono y el menu '
+      + 'no se pliega) o al sacar el foco con el tabulador. Escape con el menu extendido sigue plegandolo. Ramas del '
+      + 'tercer nivel, cajon y aspecto sin cambios. Sin HTML ni CSS nuevos (regla 15 del marco).',
+    tokens: { alta: [], baja: [] },
+    rompe: [],
+  },
   {
     v: '1.154.1', fecha: '2026-12-05',
     que: 'El paquete compila con el tsconfig de un modulo nuevo (plantilla oficial de Vite), con TypeScript 5 y 7, sin pedirle nada (parche, sin requerimiento nuevo)',

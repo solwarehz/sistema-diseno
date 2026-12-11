@@ -3,7 +3,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 
-## Estado actual (2026-11-28)
+## Estado actual (2026-12-11)
 
 - **v1.152.0 PUBLICADA** (2026-11-02, etiqueta + release con ZIP; `main` = `14d3acf`) lleva la SPEC 06 (`PanelPrivilegios`
   plegable). La v1.151.0 tenía el mismo código; etiquetas y releases no se tocan.
@@ -15,7 +15,8 @@ aporte.
   de `GraficoTendencia` ya no se solapa con trazo, puntos ni valores (`posicionEtiquetaReferencia`, regla 16; ancho de glifo 7 px
   medido en navegador; el catálogo la repite y una prueba compara ambos a 280-520 px).
   - Pendiente del responsable: iconos de «Dar alta» y «Desactivar» del panel de privilegios (sin icono hoy).
-- **v1.154.1 PREPARADA, NO PUBLICADA** (parche sobre la 1.154.0 publicada): el paquete compila con el tsconfig de la plantilla de Vite en TS 5 y 7. Los módulos (tesorería, admisión, asistencia) los desarrolla el mismo agente: un requisito que el paquete impone al módulo es un defecto del paquete, no un aviso. Candado `compilar-como-modulo.sh` (paso 26). Con la máquina cargada, las pruebas que montan el catálogo pasan de 5 s (límite 30 s en dos archivos) y a veces muere el worker de `marco-catalogo`: se cuentan los archivos, no el código de salida.
+- **v1.155.0 PREPARADA, NO PUBLICADA** (R176, rama `work`): `MarcoApp` acepta `abrirGrupos="clic"` (por omisión `'cursor'`, nada cambia); regla 15 del marco. Donde R176 no decía, se eligió lo que menos cambia: Escape extendido sigue plegando el menú; plegado, Escape cierra solo el flotante y el foco vuelve al icono; sacar el foco con Tab cierra el flotante. El equipo avisó que corrige R176: contrastar con la versión corregida antes de mergear. El catálogo no demuestra el modo clic (su barra es la del cursor); no probado en navegador, solo jsdom.
+- **v1.154.1 PUBLICADA** (mergeada en `main` por PR #16; parche sobre la 1.154.0): el paquete compila con el tsconfig de la plantilla de Vite en TS 5 y 7. Los módulos (tesorería, admisión, asistencia) los desarrolla el mismo agente: un requisito que el paquete impone al módulo es un defecto del paquete, no un aviso. Candado `compilar-como-modulo.sh` (paso 26). Con la máquina cargada, las pruebas que montan el catálogo pasan de 5 s (límite 30 s en dos archivos) y a veces muere el worker de `marco-catalogo`: se cuentan los archivos, no el código de salida.
   iframe `srcdoc` + `sandbox="allow-same-origin"` SIN `allow-scripts` (el mismo origen solo para medir el alto y frenar
   enlaces); papel blanco con `color-scheme: light` + `Canvas` (dentro del marco no hay tokens). Se saldó la deuda
   `ep-titulo` de `verificar-elemento` (el catálogo de Estados pintaba `<h4>`; ahora `<p>`, como el componente).

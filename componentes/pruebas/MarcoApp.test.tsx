@@ -1209,3 +1209,147 @@ describe('R42a · el tercer nivel del menú por fin se emite', () => {
     expect(ir).toHaveBeenCalledWith('cargos', '/catalogos/cargos');
   });
 });
+
+describe('R176 · `abrirGrupos="clic"`: los grupos se abren cuando se pide', () => {
+  /* Lo pidió Control Administrativos V2.0 tras recorrer el menú con el ratón:
+     al cruzarlo para ir a otra parte, los grupos se abrían y se cerraban solos.
+     Con la opción, el cursor y el foco NO abren; el clic (o Intro/Espacio)
+     sí. Sin la opción, todo lo de las reglas 5 y 9 sigue igual. */
+  const DOS_GRUPOS: GrupoNav[] = [
+    ...NAV,
+    {
+      clave: 'tesoreria', texto: 'Tesorería',
+      hijos: [{ clave: 'pagos', texto: 'Pagos', href: '/pagos' }],
+    },
+  ];
+  const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const grupoDe = (c: HTMLElement, texto: string) =>
+    screen.getByRole('button', { name: texto }).closest('.nav-grupo') as HTMLElement;
+
+  it('[15] extendido, el cursor NO abre ni cierra nada', async () => {
+    const { container } = montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, activa: 'notas' });
+    const tes = grupoDe(container, 'Tesorería');
+    const aca = grupoDe(container, 'Académico');
+    fireEvent.mouseEnter(tes);
+    expect(tes.classList.contains('abierto'), 'el cursor abrió un grupo').toBe(false);
+    fireEvent.mouseEnter(aca);
+    fireEvent.mouseLeave(aca);
+    await esperar(300);
+    expect(aca.classList.contains('abierto'), 'el cursor cerró el de la pantalla en curso').toBe(true);
+  });
+
+  it('[15] enfocar un título NO abre: el teclado abre con Intro o Espacio', async () => {
+    const u = userEvent.setup();
+    montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, activa: 'notas' });
+    const tit = screen.getByRole('button', { name: 'Tesorería' });
+    tit.focus();
+    fireEvent.focus(tit);
+    expect(tit).toHaveAttribute('aria-expanded', 'false');
+    await u.keyboard('{Enter}');
+    expect(tit).toHaveAttribute('aria-expanded', 'true');
+    await u.keyboard(' ');
+    expect(tit).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('[15] un clic abre, otro cierra, y abrir uno cierra el que estaba abierto', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, activa: 'notas' });
+    const aca = screen.getByRole('button', { name: 'Académico' });
+    const tes = screen.getByRole('button', { name: 'Tesorería' });
+    expect(aca, 'el de la pantalla en curso llega abierto').toHaveAttribute('aria-expanded', 'true');
+    expect(grupoDe(container, 'Académico').classList.contains('fijo')).toBe(true);
+    await u.click(tes);
+    expect(tes).toHaveAttribute('aria-expanded', 'true');
+    expect(aca, 'quedaron dos abiertos').toHaveAttribute('aria-expanded', 'false');
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(1);
+    await u.click(tes);
+    expect(tes).toHaveAttribute('aria-expanded', 'false');
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(0);
+  });
+
+  it('[15] al navegar a otra pantalla se abre el grupo de la nueva', () => {
+    const { container, rerender } = montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, activa: 'notas' });
+    rerender(
+      <MarcoApp titulo="Colegio Albert Einstein" hrefInicio="/" navegacion={DOS_GRUPOS} usuario={USUARIO}
+        abrirGrupos="clic" activa="pagos"><p>Contenido</p></MarcoApp>,
+    );
+    expect(screen.getByRole('button', { name: 'Tesorería' })).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(1);
+  });
+
+  it('[15] plegado, el icono abre su panel con clic y el cursor no hace nada', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', navegacion: DOS_GRUPOS, plegado: true, activa: 'inicio' });
+    const aca = grupoDe(container, 'Académico');
+    fireEvent.mouseEnter(aca);
+    expect(aca.classList.contains('abierto'), 'el cursor abrió el panel flotante').toBe(false);
+    await u.click(screen.getByRole('button', { name: 'Académico' }));
+    expect(aca.classList.contains('abierto')).toBe(true);
+    fireEvent.mouseLeave(aca);
+    await esperar(300);
+    expect(aca.classList.contains('abierto'), 'sacar el ratón cerró el panel').toBe(true);
+    await u.click(screen.getByRole('button', { name: 'Académico' }));
+    expect(aca.classList.contains('abierto'), 'el segundo clic no lo cerró').toBe(false);
+  });
+
+  it('[15] plegado, el panel se cierra al elegir una opción', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', plegado: true, onNavegar: () => {} });
+    const aca = grupoDe(container, 'Académico');
+    await u.click(screen.getByRole('button', { name: 'Académico' }));
+    await u.click(within(aca).getByRole('link', { name: 'Notas' }));
+    expect(aca.classList.contains('abierto')).toBe(false);
+  });
+
+  it('[15] plegado, un clic FUERA cierra el panel; dentro, no', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', plegado: true });
+    const aca = grupoDe(container, 'Académico');
+    await u.click(screen.getByRole('button', { name: 'Académico' }));
+    fireEvent.pointerDown(aca.querySelector('.nav-flot-tit')!);
+    expect(aca.classList.contains('abierto'), 'un clic dentro del panel lo cerró').toBe(true);
+    fireEvent.pointerDown(screen.getByText('Contenido'));
+    expect(aca.classList.contains('abierto')).toBe(false);
+  });
+
+  it('[15] plegado, Escape cierra SOLO el panel y devuelve el foco al icono', async () => {
+    const u = userEvent.setup();
+    const plegar = vi.fn();
+    const { container } = montar({ abrirGrupos: 'clic', plegado: true, onPlegar: plegar });
+    const aca = grupoDe(container, 'Académico');
+    const tit = screen.getByRole('button', { name: 'Académico' });
+    await u.click(tit);
+    within(aca).getByRole('link', { name: 'Notas' }).focus();
+    await u.keyboard('{Escape}');
+    expect(aca.classList.contains('abierto')).toBe(false);
+    expect(document.activeElement).toBe(tit);
+    expect(plegar, 'Escape tocó el plegado del menú').not.toHaveBeenCalled();
+  });
+
+  it('[15] plegado, sacar el foco del panel con el tabulador lo cierra, como hoy', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', plegado: true });
+    const aca = grupoDe(container, 'Académico');
+    await u.click(screen.getByRole('button', { name: 'Académico' }));
+    fireEvent.blur(aca.querySelector('.nav-grupo-tit')!, { relatedTarget: screen.getByRole('button', { name: 'Desplegar menú' }) });
+    expect(aca.classList.contains('abierto')).toBe(false);
+  });
+
+  it('[15] plegar o desplegar no deja un panel flotante abierto', async () => {
+    const u = userEvent.setup();
+    const { container } = montar({ abrirGrupos: 'clic', activa: 'inicio' });
+    await u.click(screen.getByRole('button', { name: 'Plegar menú' }));
+    await u.click(screen.getByRole('button', { name: 'Académico' }));
+    expect(grupoDe(container, 'Académico').classList.contains('abierto')).toBe(true);
+    await u.click(screen.getByRole('button', { name: 'Desplegar menú' }));
+    await u.click(screen.getByRole('button', { name: 'Plegar menú' }));
+    expect(container.querySelectorAll('.nav-grupo.abierto')).toHaveLength(0);
+  });
+
+  it('[15] sin la opción, el cursor sigue abriendo: los demás productos no cambian', () => {
+    const { container } = montar({ activa: 'inicio' });
+    const aca = grupoDe(container, 'Académico');
+    fireEvent.mouseEnter(aca);
+    expect(aca.classList.contains('abierto')).toBe(true);
+  });
+});
