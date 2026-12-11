@@ -72,24 +72,24 @@ export const correcciones = [
 export const CAMBIOS = [
   {
     v: '1.155.0', fecha: '2026-12-11',
-    que: 'MarcoApp acepta abrirGrupos="clic": los grupos del menu lateral se abren y se cierran con clic, no al pasar el raton (R176)',
+    que: 'Los grupos del menu lateral se muestran y se ocultan SOLO con un clic, y se quedan asi hasta el siguiente; pueden estar varios abiertos (R176). Por omision; abrirGrupos="cursor" conserva el gesto anterior',
     porque:
-      'R176 (Control Administrativos V2.0, SPEC Configuraciones 01): al cruzar el menu con el raton para ir a otra '
-      + 'parte de la pantalla, los grupos se abrian y se cerraban solos y el menu se movia sin que nadie lo pidiera. '
-      + 'Nueva prop `abrirGrupos` (cursor o clic), por omision cursor: sin ella nada cambia para ningun producto. '
-      + 'Con clic, ni el cursor ni el foco abren; el titulo (boton con aria-expanded) abre y cierra con clic, Intro '
-      + 'o Espacio, un grupo a la vez (tambien los del pie), y el de la pantalla en curso llega abierto. El acento '
-      + '(.fijo) se queda en la pantalla en curso aunque se abra otro grupo. Plegar cierra todo y desplegar abre el '
-      + 'grupo de la pantalla en curso; plegado no se abre nada al llegar. Plegado, el clic en el icono abre '
-      + 'el panel flotante, que se cierra al elegir, con un clic fuera, con Escape (el foco vuelve al icono y el menu '
-      + 'no se pliega) o al sacar el foco con el tabulador. Escape con el menu extendido sigue plegandolo. Ramas del '
-      + 'tercer nivel, cajon y aspecto sin cambios. Cerrar no deja el foco dentro del panel oculto (va al titulo '
-      + 'del grupo), y un blur hacia ninguna parte no cierra: lo encontro una verificacion con dos revisores '
-      + 'independientes antes de publicar. Sin HTML ni CSS nuevos (regla 15 del marco). El marco vivo del '
-      + 'catalogo (Maquetas) tiene un selector para probar los dos gestos; medido ahi en Chromium, no en Safari ni '
-      + 'en Firefox.',
+      'R176 (Control Administrativos V2.0): al cruzar el menu con el raton para ir a otra parte de la pantalla, '
+      + 'los grupos se abrian y se cerraban solos. El responsable lo cerro el 2026-12-11: el hover no hace nada a '
+      + 'los menus, solo el clic los muestra o los oculta, permanecen asi hasta el nuevo clic y pueden estar dos '
+      + 'desplegados. MarcoApp acepta `abrirGrupos` (clic o cursor) y por omision es clic. Un clic en el titulo '
+      + '(boton con aria-expanded; tambien Intro y Espacio) abre o cierra SU grupo sin tocar los demas. Nada mas '
+      + 'los mueve: ni cursor, ni foco, ni elegir, ni cambiar de pantalla, ni pulsar fuera, ni Escape. Al cargar '
+      + 'llega abierto el de la pantalla en curso; el acento (.fijo) marca siempre la pantalla en curso. Plegar '
+      + 'cierra los paneles flotantes y desplegar devuelve lo que estaba abierto. Escape con el riel extendido '
+      + 'sigue plegandolo. La barra del propio catalogo sigue la misma regla. Sin HTML ni CSS nuevos (regla 15 del '
+      + 'marco). Medido en Chromium, no en Safari ni en Firefox.',
     tokens: { alta: [], baja: [] },
-    rompe: [],
+    rompe: [
+      'Cambia el GESTO por omision sin cambiar ninguna API: un producto que no pase `abrirGrupos` deja de abrir '
+      + 'los grupos al pasar el raton o al enfocar, y los grupos que abra la persona se quedan abiertos (varios a '
+      + 'la vez) hasta que ella los cierre. Quien quiera el gesto anterior pasa `abrirGrupos="cursor"`.',
+    ],
   },
   {
     v: '1.154.1', fecha: '2026-12-05',

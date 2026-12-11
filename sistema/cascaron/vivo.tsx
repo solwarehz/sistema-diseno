@@ -72,12 +72,8 @@ const NAV: GrupoNav[] = [
 function MarcoVivo() {
   const [activa, setActiva] = useState('fichas');
   const [plegado, setPlegado] = useState(false);
-  /* R176 · el catálogo enseña los DOS gestos de `abrirGrupos`, montados de
-     verdad: sin esto, el modo clic solo existía en las pruebas de jsdom. */
-  const [abrir, setAbrir] = useState<'cursor' | 'clic'>('cursor');
   return (
     <MarcoApp
-      abrirGrupos={abrir}
       titulo="Colegio Albert Einstein"
       hrefInicio="#"
       navegacion={NAV}
@@ -98,15 +94,6 @@ function MarcoVivo() {
           la hoja que viaja. Lo que hagas aquí con el ratón es lo que hará en tu producto.
         </p>
         <p className="seccion-sub">Pantalla en curso: <strong>{activa}</strong>.</p>
-        <Segmentado
-          etiqueta="Cómo se abren los grupos del menú"
-          opciones={[
-            { valor: 'cursor', texto: 'Al pasar el ratón' },
-            { valor: 'clic', texto: 'Con un clic' },
-          ]}
-          valor={abrir}
-          onCambio={(x) => setAbrir(x as 'cursor' | 'clic')}
-        />
       </div>
     </MarcoApp>
   );

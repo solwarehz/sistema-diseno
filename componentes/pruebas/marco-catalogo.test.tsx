@@ -284,74 +284,56 @@ describe('[12] la barra del catálogo cumple la regla 12 que el catálogo public
     }
   });
 
-  it('[9] el cursor REVELA otro grupo sin desbancar al fijado', () => {
+  /* v1.155.0 · LA BARRA DEL CATÁLOGO, COMO LA ENTREGA: SOLO EL CLIC. Abría al
+     pasar el ratón desde el principio, y el responsable lo vio el 2026-12-11:
+     «cuando se mueve el mouse se deslizan los menús». Las cuatro pruebas de
+     cursor que había aquí describían ese gesto y se fueron con él. Los
+     booleanos se comparan sueltos: un `toHaveClass` que falla sobre este árbol
+     imprime 2,8 MB y tumba el worker. */
+  const estado = (lat: HTMLElement) => [...lat.querySelectorAll('.nav-grupo')]
+    .map((g) => (g.classList.contains('abierto') ? 'A' : '-') + (g.classList.contains('fijo') ? 'F' : '')).join(' ');
+
+  it('[15] el cursor y el foco NO abren ni cierran nada en la barra', () => {
+    const d = catalogoVivo();
+    const lat = d.getElementById('lateral')!;
+    const antes = estado(lat);
+    const otro = [...lat.querySelectorAll('.nav-grupo')].find((g) => !g.classList.contains('fijo'))!;
+    otro.dispatchEvent(new d.defaultView!.MouseEvent('mouseenter'));
+    (otro.querySelector('.nav-grupo-tit') as HTMLElement).focus();
+    const fijado = lat.querySelector('.nav-grupo.fijo')!;
+    fijado.dispatchEvent(new d.defaultView!.MouseEvent('mouseleave'));
+    expect(estado(lat), 'el cursor o el foco movieron el menú').toBe(antes);
+  });
+
+  it('[15] el clic abre y cierra SU grupo; pueden estar varios y el acento no se mueve', () => {
     const d = catalogoVivo();
     const lat = d.getElementById('lateral')!;
     const grupos = [...lat.querySelectorAll('.nav-grupo')];
     const fijado = grupos.find((g) => g.classList.contains('fijo'))!;
     const otro = grupos.find((g) => !g.classList.contains('fijo'))!;
-    otro.dispatchEvent(new d.defaultView!.MouseEvent('mouseenter'));
-    expect(otro.classList.contains('abierto'), 'el cursor no reveló el grupo').toBe(true);
-    expect(fijado.classList.contains('abierto'), 'revelar otro cerró el fijado').toBe(true);
-    expect(
-      grupos.filter((g) => g.classList.contains('fijo')).length,
-      'revelar con el cursor movió el acento',
-    ).toBe(1);
-  });
-
-  it('[9] SOLTAR a mano cierra el grupo, con el cursor todavía encima', () => {
-    /* Aquí divergían: `MarcoApp` apaga el revelado al soltar y esta barra se
-       dejaba `data-cursor` puesto, así que el mismo gesto dejaba el grupo
-       cerrado en la entrega y abierto en el catálogo. */
-    const d = catalogoVivo();
-    const lat = d.getElementById('lateral')!;
-    const g = [...lat.querySelectorAll('.nav-grupo')].find((x) => !x.classList.contains('fijo'))!;
-    const tit = g.querySelector('.nav-grupo-tit') as HTMLElement;
-    g.dispatchEvent(new d.defaultView!.MouseEvent('mouseenter'));
-    tit.click();                                   // fija
-    expect(g.classList.contains('fijo')).toBe(true);
-    tit.click();                                   // suelta, sin mover el ratón
-    expect(g.classList.contains('fijo')).toBe(false);
-    expect(g.classList.contains('abierto'), 'soltar dejó el grupo abierto: el mando no hace nada').toBe(false);
+    const tit = otro.querySelector('.nav-grupo-tit') as HTMLElement;
+    tit.click();
+    expect(otro.classList.contains('abierto'), 'el clic no abrió el grupo').toBe(true);
+    expect(fijado.classList.contains('abierto'), 'abrir otro cerró el de la página en curso').toBe(true);
+    expect(otro.classList.contains('fijo'), 'el acento se fue al grupo abierto').toBe(false);
+    expect(tit.getAttribute('aria-expanded')).toBe('true');
+    tit.click();
+    expect(otro.classList.contains('abierto'), 'el segundo clic no lo cerró').toBe(false);
     expect(tit.getAttribute('aria-expanded')).toBe('false');
+    expect(otro.querySelector('.nav-hijos')!.hasAttribute('hidden')).toBe(true);
   });
 
-  it('[9] el RATÓN no cierra el panel donde está el FOCO — también en la barra', () => {
-    /* El componente se corrigió y ESTA BARRA NO: llevaba un solo señalizador,
-       puesto y quitado por el ratón Y por el foco, así que pasar el cursor por
-       encima cerraba el panel donde vivía el foco de alguien. El mismo gesto,
-       dos resultados, sobre el punto exacto que define esta versión. Lo midió
-       la tercera auditoría del 2026-09-15 ejecutando las dos hojas. */
+  it('[15] plegar cierra los paneles y desplegar devuelve lo que estaba abierto', () => {
     const d = catalogoVivo();
     const lat = d.getElementById('lateral')!;
-    const grupos = [...lat.querySelectorAll('.nav-grupo')];
-    const uno = grupos.find((g) => !g.classList.contains('fijo'))!;
-    const otro = grupos.find((g) => g !== uno && !g.classList.contains('fijo'))!;
-
-    // El foco entra en el primer grupo.
-    (uno.querySelector('.nav-grupo-tit') as HTMLElement).focus();
-    expect(uno.classList.contains('abierto'), 'enfocar no reveló el grupo').toBe(true);
-
-    // Y el ratón se pasea por otro. El foco no se ha movido.
-    otro.dispatchEvent(new d.defaultView!.MouseEvent('mouseenter'));
-    expect(uno.classList.contains('abierto'), 'el ratón cerró el panel donde está el foco').toBe(true);
-    expect(uno.querySelector('.nav-grupo-tit')!.getAttribute('aria-expanded'),
-      'aria-expanded miente sobre el grupo enfocado').toBe('true');
-    expect(uno.querySelector('.nav-hijos')!.hasAttribute('hidden')).toBe(false);
-    expect(otro.classList.contains('abierto'), 'el cursor no reveló el suyo').toBe(true);
-  });
-
-  it('[9] y al revés: que el foco salga no cierra el grupo que tiene el ratón', () => {
-    const d = catalogoVivo();
-    const lat = d.getElementById('lateral')!;
-    const g = [...lat.querySelectorAll('.nav-grupo')].find((x) => !x.classList.contains('fijo'))!;
-    const tit = g.querySelector('.nav-grupo-tit') as HTMLElement;
-    g.dispatchEvent(new d.defaultView!.MouseEvent('mouseenter'));
-    tit.focus();
-    expect(g.classList.contains('abierto')).toBe(true);
-    // El foco se va fuera del grupo; el ratón sigue encima.
-    (d.getElementById('plegar-cat') as HTMLElement).focus();
-    expect(g.classList.contains('abierto'), 'salir con el foco cerró lo que el ratón tenía abierto').toBe(true);
+    const boton = d.getElementById('plegar-cat') as HTMLElement;
+    const otro = [...lat.querySelectorAll('.nav-grupo')].find((g) => !g.classList.contains('fijo'))!;
+    (otro.querySelector('.nav-grupo-tit') as HTMLElement).click();
+    const antes = estado(lat);
+    boton.click();
+    expect(lat.querySelectorAll('.nav-grupo.abierto').length, 'plegada quedó un panel abierto').toBe(0);
+    boton.click();
+    expect(estado(lat), 'al desplegar no volvió lo que estaba abierto').toBe(antes);
   });
 
   it('[9] la barra marca la página en curso con `aria-current`, no solo con color', () => {

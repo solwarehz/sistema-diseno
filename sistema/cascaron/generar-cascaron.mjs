@@ -15654,8 +15654,12 @@ ${COMPRESOR_PDF}
        4.1.2. Es el mismo defecto que el componente acababa de cerrar, vivo en
        la barra que la gente recorre. Lo midio la tercera auditoria del
        2026-09-15 ejecutando el mismo gesto en las dos. */
-    var abierto = (!plegada && g.classList.contains('fijo'))
-      || g.hasAttribute('data-cursor') || g.hasAttribute('data-foco');
+    /* v1.155.0 · SOLO EL CLIC, como MarcoApp por omision: abierto es lo que la
+       persona abrio (data-abierto) en el estado en que esta el riel —plegada,
+       data-flotante—, y se queda asi hasta su siguiente clic en el titulo. El
+       cursor y el foco no abren ni cierran nada. Pueden estar varios abiertos.
+       plegada sigue leyendose para elegir el conjunto. */
+    var abierto = plegada ? g.hasAttribute('data-flotante') : g.hasAttribute('data-abierto');
     g.classList.toggle('abierto', abierto);
     g.querySelector('.nav-grupo-tit').setAttribute('aria-expanded', String(abierto));
     /* Y EL ATRIBUTO DE OCULTAR, que esta funcion no tocaba: los ocho grupos
@@ -15666,45 +15670,12 @@ ${COMPRESOR_PDF}
     g.querySelector('.nav-hijos').toggleAttribute('hidden', !abierto);
   }
 
-  grupos.forEach(function (g) {
-    // Retardo al salir: plegada, el cursor tiene que recorrer los 56px del
-    // carril hasta el panel flotante. Sin margen, el panel se cierra por el
-    // camino y no hay forma de llegar a elegir.
-    var salida = null;
-    /* SOLO PLEGADA. Desplegada, el componente NO abre los grupos al pasar el
-       cursor: se gobiernan con el clic, y esta pagina lo demostraba al reves.
-       Quien pasaba el raton por el menu desplegado del catalogo veia los grupos
-       abrirse solos y recibia otra cosa en su producto. Lo midio el responsable
-       el 2026-09-14 pasando el raton, que es como se cazan estas. */
-    /* EL CURSOR REVELA EN LOS DOS ESTADOS, que es como esta barra funcionó
-       siempre. La v1.114.0 le puso un guard para que solo revelara plegada —
-       cumplía la regla 9 de entonces, que decía que desplegado el cursor no
-       abre—, y con eso ESTA PAGINA DEJO DE HACER lo que el responsable venía a
-       ver. Lo noto el 2026-09-15 mirandola. La regla 9 cambia de signo en la
-       v1.117.0 y el guard se va: el componente hace ahora lo que esta barra
-       lleva haciendo desde el principio. */
-    g.addEventListener('mouseenter', function () {
-      clearTimeout(salida);
-      g.setAttribute('data-cursor', '');
-      sincronizarGrupo(g);
-    });
-    g.addEventListener('mouseleave', function () {
-      clearTimeout(salida);
-      salida = setTimeout(function () {
-        g.removeAttribute('data-cursor');
-        sincronizarGrupo(g);
-      }, 220);
-    });
-    /* Con teclado no hay raton: al enfocar dentro, se abre igual — y con SU
-       propio senalizador. Sin margen de gracia: los 220 ms existen porque el
-       raton tiene que cruzar los 56px del carril, y el foco salta al destino
-       sin recorrer nada. */
-    g.addEventListener('focusin', function () { g.setAttribute('data-foco', ''); sincronizarGrupo(g); });
-    g.addEventListener('focusout', function (e) {
-      if (!g.contains(e.relatedTarget)) { g.removeAttribute('data-foco'); sincronizarGrupo(g); }
-    });
-    sincronizarGrupo(g);
-  });
+  /* v1.155.0 · SIN ESCUCHADORES DE CURSOR NI DE FOCO. Esta barra abria al pasar
+     el raton desde el principio, y el responsable lo vio el 2026-12-11: «cuando
+     se mueve el mouse se deslizan los menus». Ahora los grupos solo cambian con
+     un clic en su titulo, igual que la entrega. Llega abierto el grupo de la
+     pagina en curso (lo marca abrir(), mas abajo, solo al cargar). */
+  grupos.forEach(function (g) { sincronizarGrupo(g); });
 
   // Las ramas de segundo nivel se despliegan al pulsar su título.
   document.querySelectorAll('[data-abrir-rama]').forEach(function (b) {
@@ -15722,18 +15693,10 @@ ${COMPRESOR_PDF}
   // sin tener el cursor encima.
   document.querySelectorAll('[data-desplegar]').forEach(function (b) {
     b.addEventListener('click', function () {
+      // Abre o cierra SU grupo y nada mas: ni los otros ni el acento (.fijo).
       var g = b.closest('.nav-grupo');
-      var yaFijo = g.classList.contains('fijo');
-      grupos.forEach(function (o) { o.classList.remove('fijo'); sincronizarGrupo(o); });
-      if (!yaFijo) g.classList.add('fijo');
-      /* SOLTAR APAGA TAMBIEN EL REVELADO, como hace MarcoApp. Esta barra se
-         dejaba data-cursor puesto, asi que soltar con el raton encima la
-         dejaba ABIERTA y el componente la dejaba CERRADA: el mismo gesto, dos
-         resultados. Es la divergencia carton/entrega de siempre, y ningun
-         candado la ve —el de la promesa resuelve la cascada sobre el mismo
-         marcado, el del elemento compara etiquetas—. La cazo una auditoria
-         el 2026-09-15 ejecutando las dos. */
-      else { g.removeAttribute('data-cursor'); g.removeAttribute('data-foco'); }
+      var plegada = document.getElementById('lateral').classList.contains('colapsado');
+      g.toggleAttribute(plegada ? 'data-flotante' : 'data-abierto');
       sincronizarGrupo(g);
     });
   });
@@ -15777,9 +15740,10 @@ ${COMPRESOR_PDF}
        queda a la vista. Igual que MarcoApp. */
     var dentro = document.activeElement;
     if (dentro && dentro.closest && dentro.closest('#lateral .nav-hijos')) boton.focus();
+    // Los paneles flotantes no sobreviven a plegar ni a desplegar; lo abierto
+    // en extendido (data-abierto) se conserva y vuelve al desplegar.
     document.getElementById('lateral').querySelectorAll('.nav-grupo').forEach(function (g) {
-      g.removeAttribute('data-cursor');
-      g.removeAttribute('data-foco');
+      g.removeAttribute('data-flotante');
       sincronizarGrupo(g);
     });
     /* REGLA 12 · PLEGADO, LAS RAMAS DEL PANEL FLOTANTE LLEGAN ABIERTAS.
@@ -15806,6 +15770,7 @@ ${COMPRESOR_PDF}
     if (document.documentElement.getAttribute('data-vista') === 'movil') velo(!plegado);
   });
 
+  var menuIniciado = false;
   function abrir(id) {
     var hay = false;
     paginas.forEach(function (p) {
@@ -15841,9 +15806,14 @@ ${COMPRESOR_PDF}
       }
     });
     lat.querySelectorAll('.nav-grupo').forEach(function (g) {
-      g.classList.toggle('fijo', !!activo && g.contains(activo));
+      var aqui = !!activo && g.contains(activo);
+      g.classList.toggle('fijo', aqui);
+      // Solo al CARGAR llega abierto el de la pagina en curso; despues, cambiar
+      // de pagina mueve el acento y no abre ni cierra nada.
+      if (!menuIniciado && aqui) g.setAttribute('data-abierto', '');
       sincronizarGrupo(g);   // y no a mano: se dejaba fuera el atributo de ocultar
     });
+    menuIniciado = true;
     if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     document.querySelector('.cat-cuerpo').scrollTop = 0;
     window.scrollTo(0, 0);
@@ -15854,24 +15824,15 @@ ${COMPRESOR_PDF}
     if (!a) return;
     e.preventDefault();
     abrir(a.getAttribute('data-ir'));
-    // Con la lateral plegada, elegir cierra el panel flotante y la lateral
-    // sigue plegada: quien la plegó quiere que siga así.
-    // En móvil, elegir cierra la lateral: ocupa media pantalla.
+    // En móvil, elegir cierra el CAJÓN (la lateral entera, no sus grupos):
+    // ocupa media pantalla.
     if (document.documentElement.getAttribute('data-vista') === 'movil' && a.closest('.lat')) {
       plegarLateral(true);
       var v = document.querySelector('.velo');
       if (v) v.remove();
     }
-    var g = a.closest('.nav-grupo');
-    if (g && document.getElementById('lateral').classList.contains('colapsado')) {
-      // Se quita el hover a mano: el cursor sigue encima tras el clic, así que
-      // no habrá mouseleave hasta que la persona lo mueva.
-      document.getElementById('lateral').querySelectorAll('.nav-grupo').forEach(function (o) {
-        o.removeAttribute('data-cursor');
-        o.removeAttribute('data-foco');
-        sincronizarGrupo(o);
-      });
-    }
+    // Con la lateral plegada, elegir NO cierra el panel flotante: solo el clic
+    // en su icono lo hace (v1.155.0).
   });
 
   window.addEventListener('hashchange', function () {
