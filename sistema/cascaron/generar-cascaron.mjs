@@ -15696,7 +15696,12 @@ ${COMPRESOR_PDF}
       // Abre o cierra SU grupo y nada mas: ni los otros ni el acento (.fijo).
       var g = b.closest('.nav-grupo');
       var plegada = document.getElementById('lateral').classList.contains('colapsado');
-      g.toggleAttribute(plegada ? 'data-flotante' : 'data-abierto');
+      if (plegada) {
+        // Plegada, un panel flotante a la vez: el segundo taparia al primero.
+        var ya = g.hasAttribute('data-flotante');
+        grupos.forEach(function (o) { o.removeAttribute('data-flotante'); sincronizarGrupo(o); });
+        g.toggleAttribute('data-flotante', !ya);
+      } else g.toggleAttribute('data-abierto');
       sincronizarGrupo(g);
     });
   });

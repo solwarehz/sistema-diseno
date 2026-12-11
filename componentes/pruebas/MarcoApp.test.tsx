@@ -1326,6 +1326,14 @@ describe('R176 · con clic (por omisión), los menús cambian SOLO con un clic',
     expect(abiertos(container)).toEqual([]);
   });
 
+  it('[15] plegado, UN panel a la vez: abrir otro icono reemplaza al anterior (se taparían)', async () => {
+    const u = userEvent.setup();
+    const { container } = montarClic({ plegado: true });
+    await u.click(screen.getByRole('button', { name: 'Académico' }));
+    await u.click(screen.getByRole('button', { name: 'Tesorería' }));
+    expect(abiertos(container)).toEqual(['Tesorería']);
+  });
+
   it('[15] plegado no abre nada al llegar, y elegir no cierra el panel', async () => {
     const u = userEvent.setup();
     const { container } = montarClic({ plegado: true, activa: 'notas', onNavegar: () => {} });

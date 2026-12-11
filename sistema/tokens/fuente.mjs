@@ -80,7 +80,8 @@ export const CAMBIOS = [
       + 'desplegados. MarcoApp acepta `abrirGrupos` (clic o cursor) y por omision es clic. Un clic en el titulo '
       + '(boton con aria-expanded; tambien Intro y Espacio) abre o cierra SU grupo sin tocar los demas. Nada mas '
       + 'los mueve: ni cursor, ni foco, ni elegir, ni cambiar de pantalla, ni pulsar fuera, ni Escape. Al cargar '
-      + 'llega abierto el de la pantalla en curso; el acento (.fijo) marca siempre la pantalla en curso. Plegar '
+      + 'llega abierto el de la pantalla en curso; el acento (.fijo) marca siempre la pantalla en curso. Plegado, '
+      + 'un panel flotante a la vez, porque se taparian. Plegar '
       + 'cierra los paneles flotantes y desplegar devuelve lo que estaba abierto. Escape con el riel extendido '
       + 'sigue plegandolo. La barra del propio catalogo sigue la misma regla. Sin HTML ni CSS nuevos (regla 15 del '
       + 'marco). Medido en Chromium, no en Safari ni en Firefox.',

@@ -323,6 +323,17 @@ describe('[12] la barra del catálogo cumple la regla 12 que el catálogo public
     expect(otro.querySelector('.nav-hijos')!.hasAttribute('hidden')).toBe(true);
   });
 
+  it('[15] plegada, un panel flotante a la vez: abrir otro reemplaza al anterior', () => {
+    const d = catalogoVivo();
+    const lat = d.getElementById('lateral')!;
+    (d.getElementById('plegar-cat') as HTMLElement).click();
+    const [uno, otro] = [...lat.querySelectorAll('.nav-grupo')];
+    (uno.querySelector('.nav-grupo-tit') as HTMLElement).click();
+    (otro.querySelector('.nav-grupo-tit') as HTMLElement).click();
+    expect(uno.classList.contains('abierto'), 'quedaron dos paneles flotantes, uno encima del otro').toBe(false);
+    expect(otro.classList.contains('abierto')).toBe(true);
+  });
+
   it('[15] plegar cierra los paneles y desplegar devuelve lo que estaba abierto', () => {
     const d = catalogoVivo();
     const lat = d.getElementById('lateral')!;

@@ -156,7 +156,9 @@ export type MarcoAppProps = {
    * elegir una opción, pulsar fuera, Escape o cambiar de pantalla no abren ni
    * cierran nada. Abrir un grupo cierra el que estaba abierto (uno a la vez).
    * El botón de plegar sí los reordena, porque también es un clic: plegar
-   * cierra todo y desplegar abre el de la pantalla en curso. El acento
+   * cierra los paneles flotantes y desplegar devuelve lo que estaba abierto.
+   * Plegado, un panel flotante a la vez: abrir otro icono reemplaza al
+   * anterior, porque se taparían. El acento
    * (`.fijo`) marca siempre la pantalla en curso, abierto o cerrado.
    *
    * `'cursor'` es el gesto anterior (reglas 5 y 9): revela al pasar el ratón o
@@ -343,7 +345,7 @@ export function MarcoApp({
      Escape. Lo pidió el responsable el 2026-12-11: «solo el clic los contrae».
 
      Dos conjuntos, uno por estado del riel: extendido, los grupos abiertos;
-     plegado, los paneles flotantes. Plegar no borra lo extendido —al desplegar
+     plegado, los paneles flotantes —ahí uno a la vez, porque se tapan—. Plegar no borra lo extendido —al desplegar
      vuelve exactamente lo que había— y los flotantes no sobreviven a plegar ni
      a desplegar, porque son paneles encima del contenido.
 
@@ -528,7 +530,10 @@ export function MarcoApp({
     /* Con clic, el título abre y cierra SU grupo y no toca los demás ni el
        fijo, que es «dónde estás» y lleva el acento, abierto o cerrado. */
     if (conClic) {
-      if (plegado) setAbiertosPleg((a) => alternarEn(a, clave));
+      /* Plegado, UN panel a la vez: los flotantes nacen junto a su icono y el
+         segundo taparía al primero (medido en Chromium el 2026-12-11). Abrir
+         otro icono reemplaza al anterior; decisión del responsable. */
+      if (plegado) setAbiertosPleg((a) => new Set(a.has(clave) ? [] : [clave]));
       else setAbiertosExt((a) => alternarEn(a, clave));
       return;
     }
