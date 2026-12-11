@@ -12,7 +12,7 @@ La implementación ejecutable de `SISTEMA-DE-DISENO.md` (**MMI-DS**), el sistema
 Colegio Albert Einstein, Huaraz. El documento es la **especificación**; esto es el **código**. Si
 discrepan, gana el de versión más alta y se corrige el otro en el mismo commit.
 
-**Estado actual: v1.154.1** — parche: el paquete compila con el `tsconfig` de un módulo nuevo (plantilla de Vite, TypeScript 5 y 7) sin pedirle nada, y nace el candado `compilar-como-modulo.sh`; sobre la v1.154.0 (R172, `VistaPreviaCorreo`).
+**Estado actual: v1.155.0** — R176: los grupos del menú lateral de `MarcoApp` se muestran y se ocultan solo con clic, y se quedan así hasta el siguiente; pueden estar varios abiertos (por omisión; `abrirGrupos="cursor"` conserva el gesto anterior); sobre la v1.154.1 (el paquete compila con el `tsconfig` de un módulo nuevo).
 El detalle vive en [`memoria/01-estado.md`](memoria/01-estado.md); **este número es lo único que se toca aquí**.
 
 ## 2 · Lo primero al abrir sesión

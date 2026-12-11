@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.154.1";
+export const VERSION = "1.155.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,28 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.155.0', fecha: '2026-12-11',
+    que: 'Los grupos del menu lateral se muestran y se ocultan SOLO con un clic, y se quedan asi hasta el siguiente; pueden estar varios abiertos (R176). Por omision; abrirGrupos="cursor" conserva el gesto anterior',
+    porque:
+      'R176 (Control Administrativos V2.0): al cruzar el menu con el raton para ir a otra parte de la pantalla, '
+      + 'los grupos se abrian y se cerraban solos. El responsable lo cerro el 2026-12-11: el hover no hace nada a '
+      + 'los menus, solo el clic los muestra o los oculta, permanecen asi hasta el nuevo clic y pueden estar dos '
+      + 'desplegados. MarcoApp acepta `abrirGrupos` (clic o cursor) y por omision es clic. Un clic en el titulo '
+      + '(boton con aria-expanded; tambien Intro y Espacio) abre o cierra SU grupo sin tocar los demas. Nada mas '
+      + 'los mueve: ni cursor, ni foco, ni elegir, ni cambiar de pantalla, ni pulsar fuera, ni Escape. Al cargar '
+      + 'llega abierto el de la pantalla en curso; el acento (.fijo) marca siempre la pantalla en curso. Plegado, '
+      + 'un panel flotante a la vez, porque se taparian. Plegar '
+      + 'cierra los paneles flotantes y desplegar devuelve lo que estaba abierto. Escape con el riel extendido '
+      + 'sigue plegandolo. La barra del propio catalogo sigue la misma regla. Sin HTML ni CSS nuevos (regla 15 del '
+      + 'marco). Medido en Chromium, no en Safari ni en Firefox.',
+    tokens: { alta: [], baja: [] },
+    rompe: [
+      'Cambia el GESTO por omision sin cambiar ninguna API: un producto que no pase `abrirGrupos` deja de abrir '
+      + 'los grupos al pasar el raton o al enfocar, y los grupos que abra la persona se quedan abiertos (varios a '
+      + 'la vez) hasta que ella los cierre. Quien quiera el gesto anterior pasa `abrirGrupos="cursor"`.',
+    ],
+  },
   {
     v: '1.154.1', fecha: '2026-12-05',
     que: 'El paquete compila con el tsconfig de un modulo nuevo (plantilla oficial de Vite), con TypeScript 5 y 7, sin pedirle nada (parche, sin requerimiento nuevo)',

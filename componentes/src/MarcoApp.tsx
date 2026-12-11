@@ -147,6 +147,26 @@ export type MarcoAppProps = {
    * larga que hoy funciona.
    */
   altoCompleto?: boolean;
+  /**
+   * R176 · Qué gesto abre los grupos del menú lateral.
+   *
+   * `'clic'` —por omisión desde la v1.155.0— los muestra y los oculta **solo con
+   * un clic** en su título (o Intro y Espacio, porque es un botón), y **se
+   * quedan como estén hasta el siguiente clic**: pasar el ratón, enfocar,
+   * elegir una opción, pulsar fuera, Escape o cambiar de pantalla no abren ni
+   * cierran nada. Abrir un grupo cierra el que estaba abierto (uno a la vez).
+   * El botón de plegar sí los reordena, porque también es un clic: plegar
+   * cierra los paneles flotantes y desplegar devuelve lo que estaba abierto.
+   * Plegado, un panel flotante a la vez: abrir otro icono reemplaza al
+   * anterior, porque se taparían. El acento
+   * (`.fijo`) marca siempre la pantalla en curso, abierto o cerrado.
+   *
+   * `'cursor'` es el gesto anterior (reglas 5 y 9): revela al pasar el ratón o
+   * al enfocar, y suelta 220 ms después de salir. Lo pidió el responsable del
+   * sistema el 2026-12-11 tras recorrer el menú: «el hover no hace nada a los
+   * menús». Antes lo había pedido Control Administrativos V2.0 (R176).
+   */
+  abrirGrupos?: 'cursor' | 'clic';
   children: React.ReactNode;
 };
 
@@ -165,8 +185,10 @@ export function MarcoApp({
   plegado: plegadoFuera,
   onPlegar,
   altoCompleto = false,
+  abrirGrupos = 'clic',
   children,
 }: MarcoAppProps) {
+  const conClic = abrirGrupos === 'clic';
   const id = useId();
   const [plegadoDentro, setPlegadoDentro] = useState(false);
   // Controlado si llega de fuera; si no, se gobierna solo. El aviso sale en los
@@ -180,6 +202,9 @@ export function MarcoApp({
     rescatarElFoco();
     setEnElCursor(null);
     setEnElFoco(null);
+    // Con clic, los paneles flotantes no sobreviven a plegar ni a desplegar;
+    // lo abierto en extendido se conserva y vuelve al desplegar.
+    setAbiertosPleg(new Set());
   };
 
   /**
@@ -241,7 +266,16 @@ export function MarcoApp({
      cada render pasa una referencia nueva cada vez, y con eso esto se
      dispararía siempre y no habría cursor que durara. */
   const clavesNav = navegacion.map((g) => g.clave).join('|');
-  useEffect(() => { setEnElCursor(null); setEnElFoco(null); }, [clavesNav]);
+  useEffect(() => {
+    setEnElCursor(null);
+    setEnElFoco(null);
+    // Con clic, lo abierto se conserva; solo se suelta el grupo que ya no existe.
+    const hay = new Set(navAhora.current.map((g) => g.clave));
+    const podar = (set: Set<string>) =>
+      ([...set].every((c) => hay.has(c)) ? set : new Set([...set].filter((c) => hay.has(c))));
+    setAbiertosExt(podar);
+    setAbiertosPleg(podar);
+  }, [clavesNav, abrirGrupos]);
 
   const plegadoPrevio = useRef(plegado);
   useEffect(() => {
@@ -304,6 +338,29 @@ export function MarcoApp({
    */
   const [enElCursor, setEnElCursor] = useState<string | null>(null);
   const [enElFoco, setEnElFoco] = useState<string | null>(null);
+  /* CON CLIC (por omisión), LO ABIERTO ES LO QUE LA PERSONA ABRIÓ, y nada más.
+     Son CONJUNTOS: pueden estar varios grupos abiertos a la vez, y cada uno
+     solo se cierra con un clic en su propio título. No los toca el cursor, ni
+     el foco, ni elegir una opción, ni cambiar de pantalla, ni pulsar fuera, ni
+     Escape. Lo pidió el responsable el 2026-12-11: «solo el clic los contrae».
+
+     Dos conjuntos, uno por estado del riel: extendido, los grupos abiertos;
+     plegado, los paneles flotantes —ahí uno a la vez, porque se tapan—. Plegar no borra lo extendido —al desplegar
+     vuelve exactamente lo que había— y los flotantes no sobreviven a plegar ni
+     a desplegar, porque son paneles encima del contenido.
+
+     El acento (`.fijo`) es otra cosa: marca la pantalla en curso, abierta o
+     cerrada, y abrir otro grupo no lo mueve. */
+  const [abiertosExt, setAbiertosExt] = useState<Set<string>>(() => {
+    const aqui = grupoDe(navegacion, activa);
+    return new Set(aqui ? [aqui] : []);
+  });
+  const [abiertosPleg, setAbiertosPleg] = useState<Set<string>>(() => new Set());
+  const alternarEn = (set: Set<string>, clave: string) => {
+    const s = new Set(set);
+    if (s.has(clave)) s.delete(clave); else s.add(clave);
+    return s;
+  };
   // R42a · qué RAMAS (tercer nivel) están abiertas. Al revés que los grupos,
   // arrancan CERRADAS —«doce ítems seguidos no se leen»— salvo la que
   // contiene a la opción activa: llegar a una pantalla y no ver dónde estás
@@ -349,6 +406,8 @@ export function MarcoApp({
      «solo donde estoy ahora». Depende solo de `activa`, no de `navegacion`: un
      array literal en cada render reabriria lo que se acabe de soltar. */
   useEffect(() => {
+    // Con clic, cambiar de pantalla mueve el acento y NO abre ni cierra nada:
+    // el menú queda como la persona lo dejó hasta su siguiente clic.
     setFijo(grupoDe(navAhora.current, activa));
   }, [activa]);
 
@@ -424,10 +483,18 @@ export function MarcoApp({
   // setPlegado del render vigente.
   const plegarRef = useRef(setPlegado);
   plegarRef.current = setPlegado;
+  const cerrarClicRef = useRef(() => setAbiertosPleg(new Set()));
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return; // jsdom, sin pena
     const bandas = ['(max-width: 900px)', '(max-width: 700px)'].map((q) => window.matchMedia(q));
-    const alCruzar = (e: { matches: boolean }) => { if (e.matches) plegarRef.current(true); };
+    /* Si ya estaba plegado (controlado), plegar no cambia nada y no se
+       sincroniza: un panel flotante abierto quedaría oculto bajo el cajón.
+       Cambiar de banda cambia la forma del menú, así que se cierra aquí. */
+    const alCruzar = (e: { matches: boolean }) => {
+      if (!e.matches) return;
+      cerrarClicRef.current();
+      plegarRef.current(true);
+    };
     bandas.forEach((b) => b.addEventListener('change', alCruzar));
     // Montado ya en angosto, arranca plegado: un cajón abierto de inicio tapa.
     if (bandas.some((b) => b.matches)) plegarRef.current(true);
@@ -460,6 +527,16 @@ export function MarcoApp({
    * auditoría el 2026-09-15 — con la prueba reescrita mirando para otro lado.
    */
   const alternarGrupo = (clave: string) => {
+    /* Con clic, el título abre y cierra SU grupo y no toca los demás ni el
+       fijo, que es «dónde estás» y lleva el acento, abierto o cerrado. */
+    if (conClic) {
+      /* Plegado, UN panel a la vez: los flotantes nacen junto a su icono y el
+         segundo taparía al primero (medido en Chromium el 2026-12-11). Abrir
+         otro icono reemplaza al anterior; decisión del responsable. */
+      if (plegado) setAbiertosPleg((a) => new Set(a.has(clave) ? [] : [clave]));
+      else setAbiertosExt((a) => alternarEn(a, clave));
+      return;
+    }
     const soltando = fijo === clave;
     setFijo(soltando ? null : clave);
     /* SOLTAR APAGA TAMBIÉN LOS DOS REVELADOS. Si no, el mando no hace nada
@@ -478,6 +555,7 @@ export function MarcoApp({
     /* ELEGIR MUEVE EL FIJO, y el anterior se pliega solo. Se hace aquí y no
        solo derivándolo de `activa` porque el producto puede tardar en
        actualizarla —o no controlarla— y el menú no puede quedarse esperando. */
+    // Con clic, elegir NO abre ni cierra grupos: solo mueve el acento.
     setFijo(grupoDe(navegacion, clave));
     if (!onNavegar) return;
     e.preventDefault();
@@ -526,8 +604,11 @@ export function MarcoApp({
                una opción el panel flotante se reabriría solo. Es la misma
                condición que la barra del catálogo resuelve desde siempre. */
             const estaFijo = fijo === g.clave;
+            /* R176 · con clic no hay revelados: abre lo que se pidió. */
             const revelado = enElCursor === g.clave || enElFoco === g.clave;
-            const abierto = plegado ? revelado : (estaFijo || revelado);
+            const abierto = conClic
+              ? (plegado ? abiertosPleg : abiertosExt).has(g.clave)
+              : (plegado ? revelado : (estaFijo || revelado));
             const tieneHijos = !!g.hijos?.length;
             const idHijos = `${id}-${g.clave}`;
 
@@ -586,20 +667,22 @@ export function MarcoApp({
                 /* EN LOS DOS ESTADOS. Antes el cursor solo contaba plegado;
                    ahora es el gesto que revela un grupo también con el riel
                    extendido, que es lo que mantiene el menú corto. */
-                onMouseEnter={() => entraElCursor(g.clave)}
-                onMouseLeave={() => saleElCursor(g.clave)}
+                /* R176 · con `abrirGrupos="clic"` no hay manejadores de cursor
+                   ni de foco que abran: el grupo se abre solo cuando se pide. */
+                onMouseEnter={conClic ? undefined : () => entraElCursor(g.clave)}
+                onMouseLeave={conClic ? undefined : () => saleElCursor(g.clave)}
                 // CON TECLADO NO HAY RATÓN. Sin esto, tabulando dentro de un
                 // grupo plegado el panel no se abría nunca y sus opciones eran
                 // inalcanzables. El catálogo lo hacía con focusin/focusout y la
                 // entrega no lo llevaba.
                 // Con teclado no hay ratón: enfocar dentro revela igual.
-                onFocus={() => entraElFoco(g.clave)}
+                onFocus={conClic ? undefined : () => entraElFoco(g.clave)}
                 onBlur={(e) => {
                   // Solo si el foco SALE del grupo: moverse del título a una
                   // opción de dentro no puede cerrarlo.
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                    saleElFoco(g.clave);
-                  }
+                  if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                  // Con clic, sacar el foco no cierra: solo el clic lo hace.
+                  if (!conClic) saleElFoco(g.clave);
                 }}
               >
                 <button
