@@ -65,6 +65,29 @@ describe('[10] el archivo que se ENTREGA ya nace coherente, sin ejecutar nada', 
       .map((g) => g.querySelector('.nav-txt')?.textContent?.trim());
     expect(mienten, 'grupos que anuncian un estado y enseñan otro').toEqual([]);
   });
+
+  it('cada lateral dice UNA sola pantalla en curso', () => {
+    /* La maqueta desplegada marcaba Dashboard Y Fichas con `aria-current`: dos
+       «estás aquí» a la vez, que el componente nunca emite. Ya venía así en la
+       v1.154.0; lo vio la revisión de las maquetas a 360 px (v1.155.1). */
+    const dobles = [...doc().querySelectorAll('aside.lat')]
+      .map((a) => [...a.querySelectorAll('[aria-current="page"]')].map((e) => e.textContent?.trim()))
+      .filter((actuales) => actuales.length > 1);
+    expect(dobles, 'laterales con más de una pantalla en curso').toEqual([]);
+  });
+
+  it('el lienzo de cada maqueta es la caja de su lateral', () => {
+    /* Bajo 700 px la regla de la lateral del catálogo (absoluta, top 0 y bottom
+       0) alcanza también a la de cada maqueta. Sin `.lienzo` relativo se
+       colocaba contra el catálogo entero: a 360 px la maqueta desplegada tapaba
+       la página con 236 × 4306 px. JSDOM no maqueta, así que se mira la regla. */
+    const regla = [...doc().querySelectorAll('style')]
+      .map((s) => s.textContent ?? '')
+      .join('\n')
+      .match(/(?:^|\n)\.lienzo\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(regla, 'no se encontró la regla base de `.lienzo`').not.toBe('');
+    expect(regla).toMatch(/position:\s*relative/);
+  });
 });
 
 describe('[8] el catálogo cumple la regla del globito que él mismo exige', () => {

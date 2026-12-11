@@ -495,7 +495,11 @@ const lateral = (colapsado) => `
          en el marcado y en display:none: se veia en el HTML y no en la
          pantalla, que es el mismo defecto que esta version vino a cerrar un
          nivel mas arriba. -->
-    <nav class="lat-nav" aria-label="Navegación principal">${itemsMenu('panel', colapsado ? 'configuracion' : 'matricula', colapsado ? 'b' : 'a', colapsado)}</nav>
+    <!-- UNA SOLA PANTALLA EN CURSO. La extendida marcaba Dashboard Y Fichas con
+         aria-current: dos «estas aqui» a la vez, que el componente nunca emite.
+         Extendida la pantalla es Fichas (la primera de Matricula, la del grupo
+         fijo); plegada, sin opcion de grupo marcada, es Dashboard. -->
+    <nav class="lat-nav" aria-label="Navegación principal">${itemsMenu(colapsado ? 'panel' : '', colapsado ? 'configuracion' : 'matricula', colapsado ? 'b' : 'a', colapsado)}</nav>
     <div class="lat-usuario">
       <span class="avatar avatar-m avatar-2">JI</span>
       <div class="lat-user-txt">
@@ -13784,7 +13788,14 @@ h2.seccion {
 .maqueta-tit { font-size: 13px; font-weight: 600; text-transform: uppercase;
   letter-spacing: .07em; color: var(--texto-secundario); margin-bottom: 8px; }
 .lienzo { border: 1px solid var(--borde-fuerte); border-radius: 6px; overflow: hidden;
-  background: var(--fondo-pagina); }
+  background: var(--fondo-pagina); position: relative; }
+/* position: relative ES LA CAJA DE LA MAQUETA. Por debajo de 700 px la regla
+   de la lateral del catalogo (.app-cascaron .lat, absoluta con top 0 y bottom 0)
+   tambien alcanza a la lateral de cada maqueta, y sin bloque contenedor propio
+   se colocaba contra el catalogo entero: a 360 px la maqueta desplegada tapaba
+   la pagina desde arriba con 236 x 4306 px. Medido en la v1.154.0 y en la
+   v1.155.0; ahora cada lateral se queda dentro de su lienzo, como el cajon de
+   un telefono dentro de su pantalla. */
 
 /* Botones compartidos */
 /* EL line-height ES DEL BOTON, NO DEL ANFITRION, y esa es la correccion.

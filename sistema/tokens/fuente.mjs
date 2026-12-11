@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.155.0";
+export const VERSION = "1.155.1";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,20 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.155.1', fecha: '2026-12-11',
+    que: 'Las maquetas del menu en el catalogo se quedan dentro de su recuadro en el telefono, y la desplegada marca una sola pantalla en curso (parche del catalogo, sin requerimiento; el paquete no cambia)',
+    porque:
+      'PARCHE DEL CATALOGO, SIN REQUERIMIENTO. Revisando la pagina de maquetas a 360 px: por debajo de 700 px la regla '
+      + 'de la lateral del propio catalogo (.app-cascaron .lat, absoluta con top 0 y bottom 0) alcanzaba tambien a la '
+      + 'lateral de cada maqueta, y como .lienzo no era bloque contenedor, la maqueta desplegada tapaba el catalogo '
+      + 'desde arriba con 236 x 4306 px. .lienzo pasa a position: relative y cada lateral queda en su lienzo, como el '
+      + 'cajon dentro de la pantalla de un telefono. Ademas la maqueta desplegada marcaba Dashboard y Fichas con '
+      + 'aria-current a la vez; ahora solo Fichas, como emite el componente. Ya ocurria en la v1.154.0. En escritorio '
+      + 'las maquetas miden y se colocan igual que antes. .lienzo es solo del catalogo: componentes.css no cambia.',
+    tokens: { alta: [], baja: [] },
+    rompe: [],
+  },
   {
     v: '1.155.0', fecha: '2026-12-11',
     que: 'Los grupos del menu lateral se muestran y se ocultan SOLO con un clic, y se quedan asi hasta el siguiente; pueden estar varios abiertos (R176). Por omision; abrirGrupos="cursor" conserva el gesto anterior',
