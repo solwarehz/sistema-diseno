@@ -85,8 +85,9 @@ export const CAMBIOS = [
       + 'no se pliega) o al sacar el foco con el tabulador. Escape con el menu extendido sigue plegandolo. Ramas del '
       + 'tercer nivel, cajon y aspecto sin cambios. Cerrar no deja el foco dentro del panel oculto (va al titulo '
       + 'del grupo), y un blur hacia ninguna parte no cierra: lo encontro una verificacion con dos revisores '
-      + 'independientes antes de publicar. Sin HTML ni CSS nuevos (regla 15 del marco). Verificado en jsdom, no '
-      + 'en un navegador.',
+      + 'independientes antes de publicar. Sin HTML ni CSS nuevos (regla 15 del marco). El marco vivo del '
+      + 'catalogo (Maquetas) tiene un selector para probar los dos gestos; medido ahi en Chromium, no en Safari ni '
+      + 'en Firefox.',
     tokens: { alta: [], baja: [] },
     rompe: [],
   },
