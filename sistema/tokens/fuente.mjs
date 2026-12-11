@@ -83,7 +83,10 @@ export const CAMBIOS = [
       + 'grupo de la pantalla en curso; plegado no se abre nada al llegar. Plegado, el clic en el icono abre '
       + 'el panel flotante, que se cierra al elegir, con un clic fuera, con Escape (el foco vuelve al icono y el menu '
       + 'no se pliega) o al sacar el foco con el tabulador. Escape con el menu extendido sigue plegandolo. Ramas del '
-      + 'tercer nivel, cajon y aspecto sin cambios. Sin HTML ni CSS nuevos (regla 15 del marco).',
+      + 'tercer nivel, cajon y aspecto sin cambios. Cerrar no deja el foco dentro del panel oculto (va al titulo '
+      + 'del grupo), y un blur hacia ninguna parte no cierra: lo encontro una verificacion con dos revisores '
+      + 'independientes antes de publicar. Sin HTML ni CSS nuevos (regla 15 del marco). Verificado en jsdom, no '
+      + 'en un navegador.',
     tokens: { alta: [], baja: [] },
     rompe: [],
   },

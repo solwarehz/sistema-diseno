@@ -342,8 +342,29 @@ export function MarcoApp({
      —pulsar un título movía la retención y el acento con ella—, y con clic eso
      haría que el acento dejara de decir dónde estás. Plegado, el abierto es el
      panel flotante. */
-  const [abiertoClic, setAbiertoClic] = useState<string | null>(
+  const [abiertoClic, setAbiertoClicCrudo] = useState<string | null>(
     () => (plegado ? null : grupoDe(navegacion, activa)));
+  const abiertoClicAhora = useRef(abiertoClic);
+  abiertoClicAhora.current = abiertoClic;
+  /* TODO CIERRE PASA POR AQUÍ, Y EL FOCO NO SE QUEDA DENTRO. Cerrar un grupo le
+     pone `hidden` a su panel, y el foco que hubiera dentro cae al `<body>`
+     (WCAG 2.4.3): pasaba al elegir una opción del panel flotante con el
+     teclado —o con el ratón en Chrome, que enfoca el enlace al pulsarlo— y
+     al cambiar `activa` desde fuera con el foco en otro grupo. Con el cursor no
+     pasaba porque el foco mantenía su grupo revelado; con clic nadie lo
+     sostiene, así que se lleva al título del grupo, que sigue a la vista. */
+  const setAbiertoClic = (nuevo: string | null) => {
+    const antes = abiertoClicAhora.current;
+    // Solo con clic: con el cursor este estado no pinta nada y el foco ya
+    // tiene quien lo sostenga (`enElFoco`).
+    if (conClic && antes && antes !== nuevo) {
+      const activo = lateral.current?.ownerDocument.activeElement;
+      const panel = mandoDe(antes)?.closest('.nav-grupo')?.querySelector('.nav-hijos');
+      if (activo && panel?.contains(activo)) mandoDe(antes)?.focus();
+    }
+    abiertoClicAhora.current = nuevo;
+    setAbiertoClicCrudo(nuevo);
+  };
   const fijoAhora = useRef(fijo);
   fijoAhora.current = fijo;
   const plegadoAhora = useRef(plegado);
@@ -471,10 +492,19 @@ export function MarcoApp({
   // setPlegado del render vigente.
   const plegarRef = useRef(setPlegado);
   plegarRef.current = setPlegado;
+  const cerrarClicRef = useRef(() => setAbiertoClic(null));
+  cerrarClicRef.current = () => { if (plegadoAhora.current) setAbiertoClic(null); };
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return; // jsdom, sin pena
     const bandas = ['(max-width: 900px)', '(max-width: 700px)'].map((q) => window.matchMedia(q));
-    const alCruzar = (e: { matches: boolean }) => { if (e.matches) plegarRef.current(true); };
+    /* R176 · si ya estaba plegado (controlado), plegar no cambia nada y no se
+       sincroniza: el panel flotante abierto quedaría oculto bajo el cajón y el
+       siguiente Escape se gastaría en él. Se cierra aquí. */
+    const alCruzar = (e: { matches: boolean }) => {
+      if (!e.matches) return;
+      cerrarClicRef.current();
+      plegarRef.current(true);
+    };
     bandas.forEach((b) => b.addEventListener('change', alCruzar));
     // Montado ya en angosto, arranca plegado: un cajón abierto de inicio tapa.
     if (bandas.some((b) => b.matches)) plegarRef.current(true);
@@ -500,7 +530,7 @@ export function MarcoApp({
     if (!flotante) return;
     const fuera = (e: Event) => {
       const grupo = mandoDe(flotante)?.closest('.nav-grupo');
-      if (grupo && !grupo.contains(e.target as Node)) setAbiertoClic(null);
+      if (grupo && !grupo.contains(e.target as Node)) setAbiertoClicCrudo(null);
     };
     document.addEventListener('pointerdown', fuera);
     return () => document.removeEventListener('pointerdown', fuera);
@@ -544,7 +574,7 @@ export function MarcoApp({
     /* R176 · Con clic, el título abre y cierra —un grupo a la vez— y el fijo
        NO se toca: es «dónde estás» y lleva el acento, abierto o cerrado. */
     if (conClic) {
-      setAbiertoClic((a) => (a === clave ? null : clave));
+      setAbiertoClic(abiertoClicAhora.current === clave ? null : clave);
       return;
     }
     const soltando = fijo === clave;
@@ -696,7 +726,13 @@ export function MarcoApp({
                   // R176 · enfocar no abre, pero SACAR el foco del panel
                   // flotante lo cierra, como hoy: un panel encima del contenido
                   // con el foco ya en otra parte es un panel olvidado.
-                  if (conClic) { if (plegado) setAbiertoClic((a) => (a === g.clave ? null : a)); }
+                  // Solo hacia OTRO elemento: un `relatedTarget` nulo es un
+                  // clic en una zona no enfocable del propio panel (Chrome
+                  // suelta el foco al `<body>`) o cambiar de ventana, y
+                  // ninguno de los dos es salir. El clic fuera ya lo cierra.
+                  if (conClic) {
+                    if (plegado && e.relatedTarget && abiertoClicAhora.current === g.clave) setAbiertoClic(null);
+                  }
                   else saleElFoco(g.clave);
                 }}
               >
