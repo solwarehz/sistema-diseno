@@ -3,17 +3,14 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 
-## Estado actual (2026-12-11)
+## Estado actual (2026-12-23)
 
-- **v1.152.0 PUBLICADA** (2026-11-02, etiqueta + release con ZIP; `main` = `14d3acf`) lleva la SPEC 06 (`PanelPrivilegios`
-  plegable). La v1.151.0 tenía el mismo código; etiquetas y releases no se tocan.
-- **v1.153.0 PUBLICADA** (etiqueta `v1.153.0` + ZIP; mergeada en `main`): SPEC 07 (R169), `FranjaCifras`+`CifraConDiferencia`,
-  `ListaRanking`, `MapaCalor`, `GraficoTendencia` y `nivel`/`cuenta` en `SelectorBusqueda`; 20 tokens (`grafico-*`, `barra-*`,
-  `mapa-*`) sobre primitivos ya autorizados; contraste **242 pares, 184 bloqueantes, 92 por modo**, 0 fallos. Sin `style` en
-  línea: barras en SVG (atributos) y celdas por clases `-p1`…`-p5`. No probada la instalación limpia.
-- **v1.153.1 PREPARADA, NO PUBLICADA** (parche sin R, rama `work`; falta PR y `npm run publicar`): la etiqueta de la referencia
-  de `GraficoTendencia` ya no se solapa con trazo, puntos ni valores (`posicionEtiquetaReferencia`, regla 16; ancho de glifo 7 px
-  medido en navegador; el catálogo la repite y una prueba compara ambos a 280-520 px).
+- **v1.156.0 PREPARADA EN `work`, SIN PR NI PUBLICAR** (R179, SPEC Talleres 16): `FotoCarnet` (prefijo `fcar-`; `fc-` es del campo
+  de fecha). Cámara en vivo inline (sin capas), silueta de busto SVG, recorte 3:4 a 600×800 (WebP; JPEG sin WebP vía
+  `lienzoABlob`), giro por `matchMedia` + gravedad solo en táctil, salida por archivo con `EditorEncuadre` (`superposicion`,
+  `reserva`). Medido en Chrome con cámara simulada (`--use-fake-device-for-media-stream`, config en el scratchpad, canal
+  `chrome`: el chromium de playwright no está instalado). **Sin probar en un teléfono real**: la gravedad y el permiso de
+  iOS solo tienen pruebas unitarias. Las cifras del manual (archivos/módulos) estaban viejas: la v1.155.1 publicada lleva 67.
   - Pendiente del responsable: iconos de «Dar alta» y «Desactivar» del panel de privilegios (sin icono hoy).
 - **v1.155.1 PUBLICADA** (2026-12-11; PR #18, `main` = `00e62b0`; etiqueta + release con ZIP; se retiró el ZIP de la v1.155.0). Verificada instalando la etiqueta (TS 5 y 7 limpios; ZIP = etiqueta, 66 archivos). Se publicó desde una rama temporal `git switch -c` sobre `origin/main` porque `work` llevaba un commit de MEMORY por delante y el publicador exige HEAD = origin/main; luego `git branch -d`. Solo cambia el catálogo: parche del catálogo. A <700 px la regla `.app-cascaron .lat` (de la lateral del catálogo) alcanzaba también a la lateral de las maquetas de cartón y, sin `.lienzo` relativo, la desplegada tapaba la página entera; además marcaba dos `aria-current`. Medir anchos de teléfono con un iframe de 360 px: la ventana de Chrome de la extensión no baja de 250 px de contenido y `resize_window` no la agranda.
 - **v1.155.0 PUBLICADA** (2026-12-11; PR #17 mergeado por el responsable, `main` = `8ed4c0f`; etiqueta `v1.155.0` + release con ZIP; el ZIP de la v1.154.0 se retiró de su release). Verificada instalando la etiqueta en un proyecto limpio del scratchpad (TS 5.9.3 y 7.0.2 limpios, menú recorrido en Chromium, ZIP descargado = etiqueta, 66 archivos). El contenedor no tiene `git`: `npm install` desde GitHub se hace con el npm de la máquina en el scratchpad. R176: **decisión del responsable (2026-12-11): el hover no hace nada a los menús; solo el clic los muestra u oculta, permanecen así hasta el nuevo clic y pueden estar varios abiertos.** `MarcoApp` lo hace por omisión (`abrirGrupos="clic"`; `'cursor'` conserva el gesto anterior) y la barra del catálogo también (`data-abierto`/`data-flotante`). Regla 15; reglas 5, 7 y 9 solo con cursor. `rompe` lo declara (cambia el gesto por omisión). Plegado, un panel flotante a la vez (dos se tapan; el responsable eligió uno a la vez). Plegar cierra flotantes; desplegar devuelve lo abierto. Medido en Chromium con `playwright-cli` desde el scratchpad (página `#maquetas`; usar refs del snapshot o `mousemove`+`mousedown`); no en Safari ni Firefox.

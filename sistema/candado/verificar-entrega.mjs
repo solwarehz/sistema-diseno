@@ -148,6 +148,7 @@ const PAGINA_DE = new Map([
   ['CargaImagen', 'Carga de imagen'],
   ['CargaPdf', 'Carga de PDF'],
   ['CargaId', 'Carga de ID'],
+  ['FotoCarnet', 'Foto de carnet'],
   ['AreaTexto', 'Área de texto'],
   // El compresor se exporta suelto para el producto que sube PDF sin usar el
   // componente, y se demuestra en la misma página: separado no se entiende —lo

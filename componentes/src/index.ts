@@ -21,6 +21,10 @@ export { TablaDatos, type Columna, type EstadoTabla, type TablaDatosProps } from
 export { RangoFecha, ATAJOS_POR_OMISION, atajosDeDias, type AtajoRango, type RangoFechaProps } from './RangoFecha';
 export { ZonaAvisos, type ZonaAvisosProps, type EnZonaAvisos } from './ZonaAvisos';
 export { CargaImagen, type FormatoCarga, type CargaImagenProps } from './CargaImagen';
+export {
+  FotoCarnet, recorteCentrado, giroPorGravedad, SILUETA_BUSTO, PROPORCION_CARNET,
+  type FotoCarnetProps, type Giro, type MotivoSinCamara,
+} from './FotoCarnet';
 export { CargaId, MARCO_ID, type CaraId, type PasoId, type CargaIdProps } from './CargaId';
 export { CargaPdf, type PdfListo, type CargaPdfProps } from './CargaPdf';
 export { AreaTexto, type AreaTextoProps } from './AreaTexto';

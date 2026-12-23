@@ -1062,6 +1062,32 @@ lo muestra.
 
 ---
 
+## Foto de carnet
+
+<!-- pruebas: foto-carnet.test.tsx, foto-carnet-catalogo.test.tsx -->
+
+La foto de carnet tomada con la cámara dentro de la pantalla: el vídeo en vivo
+con la silueta de un busto encima, un recorte vertical 3:4 y la salida de
+siempre, «Elegir un archivo», cuando no hay cámara. Va dentro del formulario
+que se abre sobre la tabla, sin capas.
+
+| | Regla |
+|---|---|
+| **1** | **Obligatorio.** (R179, v1.156.0) **Es un grupo (`role="group"`) nombrado por su rótulo visible (`.cx-et`)**, con un visor 3:4 y un botón principal. Antes de pedir la cámara el visor ya enseña la silueta del busto (`svg.fcar-guia`, `aria-hidden`), y el botón dice «Abrir cámara»; con `valor`, enseña la foto de la ficha y dice «Volver a tomar». Con `encenderAlMontar` la cámara se pide al montar. Mientras el navegador pregunta, el disparo espera apagado y el visor dice «Esperando el permiso para usar la cámara…». |
+| **2** | **Obligatorio.** (R179, v1.156.0) **Lo que se ve es lo que sale: el recorte 3:4 más grande y centrado del cuadro** (`recorteCentrado`), el mismo que enseña `object-fit: cover` en el visor 3:4. Se exporta a `lado` × `lado·4/3` (600×800 por omisión) en WebP; donde el navegador no produce WebP, en JPEG 0,9 y no en PNG (`lienzoABlob` con reserva `'jpeg'`). |
+| **3** | **Obligatorio.** (R179, v1.156.0) **En un teléfono en horizontal, «Pon el teléfono en vertical» tapa el visor y el disparo se apaga** (`disabled`, y el aviso lo describe) hasta volver a vertical. Solo con puntero grueso (táctil); en la PC el apaisado es lo normal. Dos señales: `matchMedia('(orientation: landscape)')` y, con la cámara encendida, la gravedad (`deviceorientation`, `giroPorGravedad`: vertical por debajo de 35°, horizontal por encima de 55°, entre medias se queda lo que había), que caza el teléfono de lado con el giro de pantalla bloqueado. En iOS el permiso de la gravedad se pide al pulsar «Abrir cámara»; negado, queda `matchMedia`. |
+| **4** | **Obligatorio.** (R179, v1.156.0) **Tomar, revisar y repetir:** «Tomar foto» congela el recorte en el visor con «Usar esta foto» y «Volver a tomar». Volver a tomar reutiliza la cámara abierta. El botón principal es siempre el mismo elemento en el mismo sitio; cambia su texto. |
+| **5** | **Obligatorio.** (R179, v1.156.0) **La cámara trasera por omisión** (`facingMode: { ideal: 'environment' }`, sin audio); en la PC, la cámara web. Con dos cámaras o más se ofrece la otra con texto visible («Usar la cámara frontal» / «Usar la cámara trasera»). La vista de la frontal va en espejo (`.fcar-espejo`); la foto exportada, no. |
+| **6** | **Obligatorio.** (R179, v1.156.0) **Sin https, sin `getUserMedia`, sin permiso, sin cámara o con la cámara ocupada, el visor dice qué pasa y qué hacer** (`role="status"`), y «Elegir un archivo» pasa a ser el botón principal; ocupada ofrece además «Probar otra vez». Sin https se dice al montar. El archivo se encuadra con `EditorEncuadre` en el mismo visor 3:4 (lienzo de 300×400) con la misma silueta encima, sin `Dialogo`, y sale con el mismo tamaño y formato que el disparo. «Elegir un archivo» está también con la cámara abierta. |
+| **7** | **Obligatorio.** (R179, v1.156.0) **La cámara se apaga** —`stop()` en cada pista— al aceptar, al desmontar, al ocultarse la pestaña, al elegir un archivo y antes de cambiar de cámara. Un permiso que llega cuando la pieza ya no lo espera (desmontada, o con otra petición detrás) apaga ese flujo sin usarlo. |
+| **8** | **Obligatorio.** (R179, v1.156.0) **Sin capas y móvil primero:** el visor mide `min(100%, 18rem, 41svh)` de ancho (con `41vh` de respaldo) y 3:4 de alto, sin `@media`: en un teléfono de 390 px el disparo queda a la vista sin desplazarse. El aviso pinta `texto` del marco sobre `fondo` del marco, opaco (sobre un vídeo el contraste no se mide); la línea de la silueta es `marco-texto` y el velo, `marco-fondo` al 50 %, la receta de `.ci-mascara`. |
+| **9** | **Obligatorio.** (R179, v1.156.0) **Entrega = promesa:** los tres ejemplos estáticos del catálogo («Lista para abrir», «Teléfono en horizontal», «Sin permiso de cámara») se comparan nodo por nodo con el componente llevado a esos estados. El catálogo repite `SILUETA_BUSTO` porque el generador no importa TSX. |
+| **10** | **Obligatorio.** (R179, v1.156.0) **`error` va debajo (`.cx-error`) y describe al botón principal; `nota` va al pie (`.cx-nota`).** |
+| **11** | **Obligatorio.** (R179, v1.156.0) **`index.ts` exporta `FotoCarnet`, `recorteCentrado`, `giroPorGravedad`, `SILUETA_BUSTO`, `PROPORCION_CARNET` y los tipos `FotoCarnetProps`, `Giro` y `MotivoSinCamara`.** |
+| **12** | **Del proyecto.** (R179) **Cancelar es desmontar:** el formulario que la contiene la quita del árbol al cancelar, y con eso la cámara se apaga (regla 7). La subida del `Blob`, su nombre y sus reintentos son del producto, igual que en `CargaImagen`. Se sirve por https: sin él no hay cámara (regla 6). |
+
+---
+
 ## Color de identidad · Horario y Chip
 
 <!-- pruebas: identidad-tono.test.ts, distancia.test.ts, Avatar.test.tsx -->

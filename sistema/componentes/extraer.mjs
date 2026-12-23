@@ -56,6 +56,8 @@ const ELEMENTOS = [
   { n: 'Carga de PDF',          p: ['cpdf'] },
   // R51: las dos caras del documento de identidad, con su proporción ID-1.
   { n: 'Carga de ID',           p: ['cid'] },
+  // R179: la camara en vivo con la silueta del busto y el recorte 3:4.
+  { n: 'Foto de carnet',        p: ['fcar'] },
   // R44: el campo de varias líneas que crece con lo escrito.
   { n: 'Área de texto',         p: ['ta'] },
   { n: 'Selector',              p: ['sel'] },

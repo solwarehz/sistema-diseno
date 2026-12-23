@@ -33,6 +33,7 @@ import { PanelPrivilegios, type ModuloPrivilegios, type ValorPrivilegios,
   type ColumnaPrivilegios } from '../../componentes/src/PanelPrivilegios';
 import { Chip } from '../../componentes/src/Chip';
 import { VistaPreviaCorreo } from '../../componentes/src/VistaPreviaCorreo';
+import { FotoCarnet } from '../../componentes/src/FotoCarnet';
 
 /** La misma navegación que enseña la maqueta de al lado, para comparar. */
 const NAV: GrupoNav[] = [
@@ -703,5 +704,16 @@ if (enCorreo) createRoot(enCorreo).render(
     de="Admisión Colegio Albert Einstein <admision@ejemplo.edu.pe>"
     asunto="¿Te enviamos la información de la Admisión 2027 por correo?"
     html={CORREO_VIVO_HTML}
+  />,
+);
+
+/* R179 · La foto de carnet, viva: la única forma de ver la cámara, el giro y la
+   salida por archivo. En una pestaña sin cámara cae en «Elegir un archivo». */
+const enFotoCarnet = document.getElementById('fcar-vivo');
+if (enFotoCarnet) createRoot(enFotoCarnet).render(
+  <FotoCarnet
+    etiqueta="Foto del alumno"
+    nota="Cabeza y hombros, de frente y sin gorra."
+    onCambio={() => {}}
   />,
 );

@@ -41,10 +41,35 @@ export type EditorEncuadreProps = {
   lado: number;
   /** El recorte listo: Blob en WebP y URL local para pintar ya. */
   onGrabado: (r: { archivo: Blob; url: string }) => void;
+  /** R179 · Lo que se dibuja ENCIMA del lienzo, dentro del marco: la silueta
+   *  del busto de `FotoCarnet`. Es presentación; el recorte no la lleva. */
+  superposicion?: React.ReactNode;
+  /** R179 · Qué formato sale donde el navegador no sabe producir WebP (Safari).
+   *  `'png'` por omisión, que es lo que ya entregaban `CargaImagen` y `CargaId`;
+   *  `FotoCarnet` pide `'jpeg'`: una foto de 600×800 en PNG pesa varias veces
+   *  más, y en un bucle de treinta alumnos se nota. */
+  reserva?: 'png' | 'jpeg';
 };
 
+/**
+ * R179 · El lienzo a Blob: WebP, y si el navegador devuelve otra cosa
+ * —por especificación cae a PNG—, la reserva pedida. Lo comparten el editor y
+ * el disparo de `FotoCarnet`, para que las dos salidas pesen y se llamen igual.
+ */
+export function lienzoABlob(
+  lienzo: HTMLCanvasElement,
+  reserva: 'png' | 'jpeg',
+  listo: (blob: Blob) => void,
+): void {
+  lienzo.toBlob((blob) => {
+    if (!blob) return;
+    if (blob.type === 'image/webp' || reserva === 'png') { listo(blob); return; }
+    lienzo.toBlob((otro) => { if (otro) listo(otro); }, 'image/jpeg', 0.9);
+  }, 'image/webp', 0.85);
+}
+
 export const EditorEncuadre = forwardRef<ManejoEncuadre, EditorEncuadreProps>(
-  function EditorEncuadre({ imagen, marco, lado, onGrabado }, ref) {
+  function EditorEncuadre({ imagen, marco, lado, onGrabado, superposicion, reserva = 'png' }, ref) {
     const lienzo = useRef<HTMLCanvasElement>(null);
     // El encuadre: desplazamiento del CENTRO de la imagen respecto al centro
     // del lienzo, en px de lienzo, y escala sobre el mínimo que lo cubre.
@@ -118,10 +143,9 @@ export const EditorEncuadre = forwardRef<ManejoEncuadre, EditorEncuadreProps>(
       // Toda imagen sale en WebP: mismo recorte, bastante menos peso. Donde el
       // navegador no sepa producirlo, toBlob cae a PNG por especificación — el
       // producto lee blob.type y no asume extensión.
-      corte.toBlob((blob) => {
-        if (!blob) return;
+      lienzoABlob(corte, reserva, (blob) => {
         onGrabado({ archivo: blob, url: URL.createObjectURL(blob) });
-      }, 'image/webp', 0.85);
+      });
     }
 
     useImperativeHandle(ref, () => ({ grabar }));
@@ -168,6 +192,7 @@ export const EditorEncuadre = forwardRef<ManejoEncuadre, EditorEncuadreProps>(
               exportado sigue siendo rectangular— y usa la receta del velo:
               token del marco con opacidad, nada de colores a mano. */}
           {marco.redondo && <div className="ci-mascara" aria-hidden="true" />}
+          {superposicion}
         </div>
         <div className="ci-zoom">
           {/* Sin texto de ayuda a la vista (lo pidió el responsable): el manejo
