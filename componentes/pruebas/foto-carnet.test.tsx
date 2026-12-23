@@ -30,6 +30,8 @@ let medios = { tactil: false, apaisada: false };
 const oyentes = new Set<() => void>();
 let dibujado: unknown[][] = [];
 let lienzos: HTMLCanvasElement[] = [];
+let gris = 30;
+let puestos: HTMLCanvasElement[] = [];
 
 function flujoFalso() {
   const pistas = [{ stop: vi.fn(), kind: 'video' }];
@@ -78,12 +80,26 @@ beforeEach(() => {
   Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, get: () => 1920 });
   Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, get: () => 1080 });
   vi.stubGlobal('Image', ImagenFalsa);
-  URL.createObjectURL = vi.fn(() => 'blob:foto');
   URL.revokeObjectURL = vi.fn();
   HTMLCanvasElement.prototype.getContext = vi.fn(function (this: HTMLCanvasElement) {
     lienzos.push(this);
-    return { clearRect: vi.fn(), drawImage: (...a: unknown[]) => dibujado.push(a) };
+    const lienzo = this;
+    return {
+      clearRect: vi.fn(),
+      drawImage: (...a: unknown[]) => dibujado.push(a),
+      getImageData: (_x: number, _y: number, w: number, h: number) => {
+        const data = new Uint8ClampedArray(w * h * 4);
+        for (let i = 0; i < data.length; i += 4) { data[i] = data[i + 1] = data[i + 2] = gris; data[i + 3] = 255; }
+        return { data, width: w, height: h };
+      },
+      createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+      putImageData: () => { puestos.push(lienzo); },
+    };
   }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+  gris = 30;
+  puestos = [];
+  let n = 0;
+  URL.createObjectURL = vi.fn(() => `blob:foto-${++n}`);
   HTMLCanvasElement.prototype.toBlob = function (cb: BlobCallback, tipo?: string) {
     cb(new Blob(['x'], { type: tipo ?? 'image/png' }));
   };
@@ -98,6 +114,17 @@ const boton = (nombre: string | RegExp) => screen.getByRole('button', { name: no
 
 async function abrir() {
   await act(async () => { fireEvent.click(boton('Abrir cámara')); });
+}
+
+async function disparar() {
+  await act(async () => { fireEvent.click(boton('Tomar foto')); });
+}
+
+async function elegirArchivo(c: HTMLElement) {
+  await act(async () => {
+    fireEvent.change(c.querySelector('input[type="file"]')!,
+      { target: { files: [new File(['f'], 'f.jpg', { type: 'image/jpeg' })] } });
+  });
 }
 
 // ── Cálculo ─────────────────────────────────────────────────────────────────
@@ -199,9 +226,11 @@ describe('FotoCarnet · cámara en vivo (R179)', () => {
     await abrir();
     expect(boton('Tomar foto')).toBeEnabled();
     ponerMedios({ apaisada: true });
-    const aviso = screen.getByRole('status');
+    // Se anuncia desde una región viva que existía antes del aviso…
+    expect(screen.getByRole('status').textContent).toBe('Pon el teléfono en vertical');
+    // …y se pinta tapando el visor, describiendo al botón apagado.
+    const aviso = container.querySelector('.fcar-visor .fcar-aviso')!;
     expect(aviso.textContent).toBe('Pon el teléfono en vertical');
-    expect(aviso.classList.contains('fcar-aviso')).toBe(true);
     expect(boton('Tomar foto')).toBeDisabled();
     expect(boton('Tomar foto').getAttribute('aria-describedby')).toBe(aviso.id);
     ponerMedios({ apaisada: false });
@@ -225,6 +254,14 @@ describe('FotoCarnet · cámara en vivo (R179)', () => {
     expect(boton('Tomar foto')).toBeEnabled();
   });
 
+  it('[3] (R179) tablet apaisada de origen sostenida en vertical: con la pantalla girada 90°, la gravedad se lee contra la pantalla', () => {
+    // Natural apaisada, en vertical: gamma ≈ 90 respecto del aparato, y la pantalla dice 90°.
+    expect(giroPorGravedad(2, 88, null, 90)).toBe('vertical');
+    expect(giroPorGravedad(88, 2, null, 90)).toBe('horizontal');
+    expect(giroPorGravedad(2, 88, null, 270)).toBe('vertical');
+    expect(giroPorGravedad(2, 88, null, 180)).toBe('horizontal');
+  });
+
   it('[3] (R179) en la PC (puntero fino) apaisado es lo normal: no se bloquea', async () => {
     medios = { tactil: false, apaisada: true };
     pintar();
@@ -236,17 +273,21 @@ describe('FotoCarnet · cámara en vivo (R179)', () => {
   it('[2][4] (R179) disparar congela un 600×800 recortado del centro; «Volver a tomar» vuelve sin pedir otra cámara', async () => {
     const { container } = pintar();
     await abrir();
-    fireEvent.click(boton('Tomar foto'));
-    const lienzo = lienzos.at(-1)!;
+    await disparar();
+    const lienzo = lienzos[lienzos.length - 3];
     expect([lienzo.width, lienzo.height]).toEqual([600, 800]);
     expect(dibujado.at(-1)!.slice(1)).toEqual([555, 0, 810, 1080, 0, 0, 600, 800]);
-    expect(container.querySelector('.fcar-img')!.getAttribute('src')).toBe('blob:foto');
+    expect(container.querySelector('.fcar-img')).not.toBeNull();
     expect(container.querySelector('video')).toBeNull();
     expect(container.querySelector('.fcar-guia')).toBeNull();
     expect(boton('Usar esta foto')).toBeInTheDocument();
     await act(async () => { fireEvent.click(boton('Volver a tomar')); });
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto');
+    // Las dos (original y ajustada) se sueltan.
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-1');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-2');
     expect(container.querySelector('video')).not.toBeNull();
+    // El foco no se pierde con el botón que desaparece.
+    expect(document.activeElement).toBe(boton('Tomar foto'));
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     expect(flujos[0].pistas[0].stop).not.toHaveBeenCalled();
   });
@@ -254,24 +295,125 @@ describe('FotoCarnet · cámara en vivo (R179)', () => {
   it('[2] (R179) `lado` cambia el ancho exportado y el alto sigue en 3:4', async () => {
     pintar({ lado: 450 });
     await abrir();
-    fireEvent.click(boton('Tomar foto'));
-    expect([lienzos.at(-1)!.width, lienzos.at(-1)!.height]).toEqual([450, 600]);
+    await disparar();
+    expect(lienzos.slice(-3).map((l) => [l.width, l.height])).toEqual([[450, 600], [450, 600], [450, 600]]);
   });
 
   it('[4][7] (R179) aceptar entrega el Blob y APAGA la cámara', async () => {
     const onCambio = vi.fn();
     const { container } = pintar({ onCambio });
     await abrir();
-    fireEvent.click(boton('Tomar foto'));
+    await disparar();
     fireEvent.click(boton('Usar esta foto'));
     expect(onCambio).toHaveBeenCalledTimes(1);
     const r = onCambio.mock.calls[0][0];
     expect(r.archivo).toBeInstanceOf(Blob);
-    expect(r.url).toBe('blob:foto');
+    expect(r.archivo.type).toBe('image/webp');
+    // Se entrega la AJUSTADA (por omisión) y se suelta la otra.
+    expect(r.url).toBe('blob:foto-2');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-1');
+    expect(URL.revokeObjectURL).not.toHaveBeenCalledWith('blob:foto-2');
     expect(flujos[0].pistas[0].stop).toHaveBeenCalled();
     expect(container.querySelector('video')).toBeNull();
-    expect(container.querySelector('.fcar-img')!.getAttribute('src')).toBe('blob:foto');
+    expect(container.querySelector('.fcar-img')!.getAttribute('src')).toBe('blob:foto-2');
     expect(boton('Volver a tomar')).toBeInTheDocument();
+  });
+
+  it('[13] (R179) la luz se ajusta sola; «Ajustar la luz» apagado entrega la ORIGINAL', async () => {
+    const onCambio = vi.fn();
+    const { container } = pintar({ onCambio });
+    await abrir();
+    await disparar();
+    expect(puestos).toHaveLength(1);
+    const inter = screen.getByRole('switch', { name: 'Ajustar la luz' });
+    expect(inter).toHaveAttribute('aria-checked', 'true');
+    expect(container.querySelector('.fcar-img')!.getAttribute('src')).toBe('blob:foto-2');
+    fireEvent.click(inter);
+    expect(container.querySelector('.fcar-img')!.getAttribute('src')).toBe('blob:foto-1');
+    fireEvent.click(boton('Usar esta foto'));
+    expect(onCambio.mock.calls[0][0].url).toBe('blob:foto-1');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-2');
+  });
+
+  it('[13] (R179) con buena luz no hay nada que ajustar: ni interruptor ni segunda foto', async () => {
+    gris = 128;
+    pintar();
+    await abrir();
+    await disparar();
+    expect(puestos).toHaveLength(0);
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(boton('Usar esta foto')).toBeInTheDocument();
+  });
+
+  it('[4] (R179) un doble toque en «Tomar foto» da UNA foto', async () => {
+    pintar();
+    await abrir();
+    await act(async () => {
+      fireEvent.click(boton('Tomar foto'));
+      fireEvent.click(boton('Tomar foto'));
+    });
+    expect(dibujado).toHaveLength(1);
+  });
+
+  it('[7] (R179) desmontar durante la revisión suelta sus dos URL', async () => {
+    const { unmount } = pintar();
+    await abrir();
+    await disparar();
+    unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-1');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-2');
+  });
+
+  it('[7] (R179) ocultar la pestaña en la revisión apaga la cámara pero NO pierde la foto', async () => {
+    const { container } = pintar();
+    await abrir();
+    await disparar();
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    expect(flujos[0].pistas[0].stop).toHaveBeenCalled();
+    expect(container.querySelector('.fcar-img')).not.toBeNull();
+    expect(boton('Usar esta foto')).toBeInTheDocument();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    // Volver a tomar pide la cámara otra vez, porque se apagó.
+    await act(async () => { fireEvent.click(boton('Volver a tomar')); });
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+  });
+
+  it('[7] (R179) ocultar la pestaña MIENTRAS se pide el permiso: la cámara que llega se apaga', async () => {
+    let soltar: (s: MediaStream) => void = () => {};
+    getUserMedia.mockImplementationOnce(() => new Promise((r) => { soltar = r; }));
+    pintar();
+    await abrir();
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    const s = flujoFalso();
+    await act(async () => { soltar(s); });
+    expect(flujos.at(-1)!.pistas[0].stop).toHaveBeenCalled();
+    expect(boton('Abrir cámara')).toBeInTheDocument();
+  });
+
+  it('[7] (R179) la cámara que muere estando abierta se dice, y el disparo no queda vivo', async () => {
+    const oyentes: (() => void)[] = [];
+    getUserMedia.mockImplementationOnce(async () => {
+      const pistas = [{ stop: vi.fn(), kind: 'video', addEventListener: (_: string, f: () => void) => oyentes.push(f) }];
+      return { getTracks: () => pistas } as unknown as MediaStream;
+    });
+    pintar();
+    await abrir();
+    act(() => { oyentes.forEach((f) => f()); });
+    expect(screen.getByRole('status').textContent).toMatch(/no responde/);
+    expect(screen.queryByRole('button', { name: 'Tomar foto' })).toBeNull();
+  });
+
+  it('[1] (R179) cuando el producto pasa la foto ya subida en `valor`, se ve la suya', async () => {
+    const { container, rerender } = pintar();
+    await abrir();
+    await disparar();
+    fireEvent.click(boton('Usar esta foto'));
+    rerender(<FotoCarnet etiqueta="Foto del alumno" onCambio={() => {}} valor="/fotos/7.webp" />);
+    expect(container.querySelector('.fcar-img')!.getAttribute('src')).toBe('/fotos/7.webp');
   });
 
   it('[7] (R179) desmontar (cancelar el formulario) apaga la cámara', async () => {
@@ -360,43 +502,61 @@ describe('FotoCarnet · sin cámara, la salida de siempre (R179)', () => {
     expect(screen.getByRole('status').textContent).toMatch(/No se encontró una cámara/);
   });
 
-  it('[6] (R179) un archivo se encuadra en el MISMO 3:4 y con la MISMA silueta, sin capas', async () => {
+  it('[6] (R179) un archivo se encuadra en el MISMO 3:4 y con la MISMA silueta, sin capas, y pasa por la revisión', async () => {
     const onCambio = vi.fn();
     const { container } = pintar({ onCambio });
-    const input = container.querySelector('input[type="file"]')!;
-    await act(async () => {
-      fireEvent.change(input, { target: { files: [new File(['f'], 'f.jpg', { type: 'image/jpeg' })] } });
-    });
+    await elegirArchivo(container);
     expect(container.querySelector('dialog')).toBeNull();
     const marco = container.querySelector('.ci-marco-editor')!;
     const lienzo = marco.querySelector('canvas.ci-lienzo')!;
     expect([lienzo.getAttribute('width'), lienzo.getAttribute('height')]).toEqual(['300', '400']);
     expect(marco.querySelector('svg.fcar-guia .fcar-linea')!.getAttribute('d')).toBe(SILUETA_BUSTO);
+    await act(async () => { fireEvent.click(boton('Usar este encuadre')); });
+    // El mismo camino que la cámara: revisión con la luz ajustada.
+    expect(container.querySelector('.ci-marco-editor')).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Ajustar la luz' })).toBeInTheDocument();
     fireEvent.click(boton('Usar esta foto'));
     expect(onCambio).toHaveBeenCalledTimes(1);
-    const corte = lienzos.at(-1)!;
-    expect([corte.width, corte.height]).toEqual([600, 800]);
-    expect(container.querySelector('.fcar-img')!.getAttribute('src')).toBe('blob:foto');
+    expect(onCambio.mock.calls[0][0].archivo.type).toBe('image/webp');
+    const recorte = lienzos.find((l) => l.width === 600 && l.height === 800);
+    expect(recorte).toBeDefined();
   });
 
-  it('[6] (R179) cancelar el encuadre vuelve al principio', async () => {
+  it('[6] (R179) un archivo que no se puede abrir lo dice, en vez de dejar el encuadre bloqueado', async () => {
+    class ImagenRota { onload: (() => void) | null = null; onerror: (() => void) | null = null;
+      set src(_: string) { queueMicrotask(() => this.onerror?.()); } }
+    vi.stubGlobal('Image', ImagenRota);
     const { container } = pintar();
-    await act(async () => {
-      fireEvent.change(container.querySelector('input[type="file"]')!,
-        { target: { files: [new File(['f'], 'f.jpg', { type: 'image/jpeg' })] } });
-    });
+    await elegirArchivo(container);
+    expect(screen.getByRole('status').textContent).toMatch(/No se pudo abrir ese archivo/);
+    expect(container.querySelector('.ci-marco-editor')).toBeNull();
+    expect(boton('Elegir otro archivo')).toBeInTheDocument();
+  });
+
+  it('[6] (R179) cancelar el encuadre vuelve al principio, con el foco en el botón principal', async () => {
+    const { container } = pintar();
+    await elegirArchivo(container);
     fireEvent.click(boton('Cancelar'));
     expect(container.querySelector('.ci-marco-editor')).toBeNull();
     expect(boton('Abrir cámara')).toBeInTheDocument();
+    expect(document.activeElement).toBe(boton('Abrir cámara'));
+  });
+
+  it('[6] (R179) sin permiso, tras aceptar un archivo NO se promete «Volver a tomar»', async () => {
+    getUserMedia.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'NotAllowedError' }));
+    const { container } = pintar();
+    await abrir();
+    await elegirArchivo(container);
+    await act(async () => { fireEvent.click(boton('Usar este encuadre')); });
+    fireEvent.click(boton('Usar esta foto'));
+    expect(screen.queryByRole('button', { name: 'Volver a tomar' })).toBeNull();
+    expect(boton('Elegir otro archivo')).toBeInTheDocument();
   });
 
   it('[6] (R179) elegir un archivo con la cámara encendida la apaga', async () => {
     const { container } = pintar();
     await abrir();
-    await act(async () => {
-      fireEvent.change(container.querySelector('input[type="file"]')!,
-        { target: { files: [new File(['f'], 'f.jpg', { type: 'image/jpeg' })] } });
-    });
+    await elegirArchivo(container);
     expect(flujos[0].pistas[0].stop).toHaveBeenCalled();
   });
 });

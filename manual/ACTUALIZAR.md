@@ -162,11 +162,11 @@ O desde la línea de órdenes:
 gh release download v1.156.0 --repo solwarehz/sistema-diseno
 ```
 
-Son **68 archivos**: tokens, hoja de estilos, los **51 módulos de componente**
-—42 en la raíz, `index.ts`, y ocho de `interno/`—, el contrato de
+Son **69 archivos**: tokens, hoja de estilos, los **52 módulos de componente**
+—42 en la raíz, `index.ts`, y nueve de `interno/`—, el contrato de
 comportamiento, y **el catálogo**, que se abre sin conexión.
 
-Los 51 módulos entregan **43 componentes con página en el catálogo** y **184
+Los 52 módulos entregan **43 componentes con página en el catálogo** y **184
 exportaciones** en total: algunos módulos exportan más de un componente, y los
 de `interno/` no tienen página porque no se usan sueltos.
 

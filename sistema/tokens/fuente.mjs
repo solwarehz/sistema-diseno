@@ -83,8 +83,14 @@ export const CAMBIOS = [
       + 'telefono de lado con el giro de pantalla bloqueado (la foto saldria tumbada). Solo en tactil. Tomar, revisar, '
       + 'volver a tomar o aceptar. Sin camara, sin permiso o sin https, el mensaje en su sitio y «Elegir un archivo» con '
       + 'EditorEncuadre en el mismo 3:4 y la misma silueta. La camara se apaga al aceptar, al desmontar, al ocultarse '
-      + 'la pestana y antes de cambiar de camara. EditorEncuadre gana superposicion y reserva (png por omision: '
-      + 'CargaImagen y CargaId no cambian). Sin tokens nuevos: marco-fondo y marco-texto, ya medidos.',
+      + 'la pestana y antes de cambiar de camara; una foto en revision no se pierde al cambiar de app. La luz se '
+      + 'ajusta sola, medida en el ovalo de la cara (niveles, color, exposicion hacia un rango, no hacia un valor: '
+      + 'una cara bien expuesta de cualquier tono no se toca), con el interruptor «Ajustar la luz» en la revision; '
+      + 'sin filtros de retrato. Android primero: en iPhone WebKit no codifica WebP y sale JPEG, que convierte el '
+      + 'servidor del producto (decision del responsable). La gravedad se lee contra la pantalla, para las tablets '
+      + 'apaisadas de origen. EditorEncuadre gana superposicion, reserva y exportar (por omision CargaImagen y CargaId '
+      + 'no cambian) y el arrastre convierte px de pantalla a px de lienzo (factor 1 sin escala). Sin tokens nuevos: '
+      + 'marco-fondo y marco-texto, ya medidos.',
     tokens: { alta: [], baja: [] },
     rompe: [],
   },

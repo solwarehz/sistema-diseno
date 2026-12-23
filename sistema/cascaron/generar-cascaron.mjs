@@ -10046,7 +10046,8 @@ const FCAR_SILUETA = 'M124 227L124 266C96 276 40 290 26 330C18 352 14 376 14 400
   + 'C286 376 282 352 274 330C260 290 204 276 176 266L176 227A66 86 0 1 0 124 227Z';
 const fcarEj = ({ id, fase, nota = '' }) => {
   const guia = `<svg class="fcar-guia" viewBox="0 0 300 400" aria-hidden="true" focusable="false"><path class="fcar-velo" fill-rule="evenodd" d="M0 0H300V400H0Z${FCAR_SILUETA}"></path><path class="fcar-linea" d="${FCAR_SILUETA}"></path></svg>`;
-  const aviso = (ico, texto) => `<p class="fcar-aviso" id="${id}-aviso" role="status">${icono(ico, TAMANOS.estado)}<span>${texto}</span></p>`;
+  const aviso = (ico, texto) => `<p class="fcar-aviso" id="${id}-aviso">${icono(ico, TAMANOS.estado)}<span>${texto}</span></p>`;
+  let vivo = '';
   const otras = '<button type="button" class="btn btn-terc btn-mini">Elegir un archivo</button>';
   let visor, principal, resto;
   if (fase === 'apagada') {
@@ -10055,15 +10056,18 @@ const fcarEj = ({ id, fase, nota = '' }) => {
     resto = otras;
   } else if (fase === 'horizontal') {
     visor = `<video class="fcar-video" autoplay="" playsinline="" aria-label="Cámara en vivo — Foto del alumno"></video>${guia}${aviso('movil', 'Pon el teléfono en vertical')}`;
+    vivo = 'Pon el teléfono en vertical';
     principal = `<button type="button" class="btn btn-1 btn-ic" disabled="" aria-describedby="${id}-aviso"><span aria-hidden="true">${icono('camara')}</span>Tomar foto</button>`;
     resto = otras;
   } else {
-    visor = `${guia}${aviso('camara', 'No hay permiso para usar la cámara. Actívalo en los ajustes del navegador o elige un archivo.')}`;
-    principal = '<button type="button" class="btn btn-1">Elegir un archivo</button>';
+    vivo = 'No hay permiso para usar la cámara. Actívalo en los ajustes del navegador o elige un archivo.';
+    visor = `${guia}${aviso('camara', vivo)}`;
+    principal = `<button type="button" class="btn btn-1" aria-describedby="${id}-aviso">Elegir un archivo</button>`;
     resto = '';
   }
   return `<div class="fcar" role="group" aria-labelledby="${id}-et"><span class="cx-et" id="${id}-et">Foto del alumno</span>`
     + `<div class="fcar-visor">${visor}</div><div class="fcar-acciones">${principal}</div><div class="fcar-otras">${resto}</div>`
+    + `<span class="sr-solo" role="status" aria-live="polite">${vivo}</span>`
     + (nota ? `<span class="cx-nota">${nota}</span>` : '')
     + '<input class="ci-entrada" type="file" accept="image/*" tabindex="-1" aria-hidden="true"></div>';
 };
@@ -10071,7 +10075,7 @@ const fcarEj = ({ id, fase, nota = '' }) => {
 const pagFotoCarnet = `
 <p class="pag-intro">La <strong>foto de carnet tomada con la cámara, dentro de la pantalla</strong>: una silueta de
 cabeza y hombros encima del vídeo para colocar al alumno, y un recorte vertical 3:4 que sale igual en todos. Va
-dentro del formulario, sin capas, y entrega la foto ya recortada a 600×800.</p>
+dentro del formulario, sin capas, ajusta la luz sola y entrega la foto ya recortada a 600×800.</p>
 
 <h3 class="sub-seccion">En vivo</h3>
 <p class="seccion-sub">El componente real. Pide permiso para usar la cámara; sin cámara o sin permiso, ofrece
@@ -10101,13 +10105,14 @@ Se detecta aunque el giro de la pantalla esté bloqueado.</p>
 <table class="tabla-simple">
   <tbody>
     <tr><td class="num">1</td><td><strong>La cámara en vivo va dentro de la pantalla</strong>, con la silueta de un busto encima. La silueta es guía: no viaja en la foto y el lector de pantalla no la oye.</td></tr>
-    <tr><td class="num">2</td><td><strong>Vertical, 3:4.</strong> Lo que se ve es lo que sale: el recorte centrado del vídeo, a 600×800 por omisión, en WebP (JPEG donde el navegador no sabe producir WebP).</td></tr>
-    <tr><td class="num">3</td><td><strong>En horizontal, «Pon el teléfono en vertical»</strong> y el disparo apagado. Se detecta por la pantalla y por la gravedad, porque Safari no deja bloquear el giro. En la PC no se bloquea.</td></tr>
-    <tr><td class="num">4</td><td><strong>Tomar, revisar y repetir:</strong> la foto queda congelada con «Usar esta foto» y «Volver a tomar». El botón principal no cambia de sitio.</td></tr>
+    <tr><td class="num">2</td><td><strong>Vertical, 3:4.</strong> Lo que se ve es lo que sale: el recorte centrado del vídeo, a 600×800 por omisión, en WebP. En el iPhone el navegador no sabe producir WebP y sale en JPEG; el servidor la convierte a WebP al recibirla.</td></tr>
+    <tr><td class="num">3</td><td><strong>En horizontal, «Pon el teléfono en vertical»</strong> y el disparo apagado. Se detecta por la pantalla y por la gravedad, también con el giro bloqueado y en tablets apaisadas de origen. En la PC no se bloquea. En el iPhone, la gravedad necesita haber pulsado «Abrir cámara» al menos una vez en la sesión.</td></tr>
+    <tr><td class="num">4</td><td><strong>Tomar, revisar y repetir:</strong> la foto queda congelada con «Usar esta foto» y «Volver a tomar». El botón principal es siempre el mismo y va debajo del visor. Un doble toque da una sola foto.</td></tr>
     <tr><td class="num">5</td><td><strong>Cámara trasera por omisión</strong>, y la frontal a un botón si el equipo tiene dos. La vista de la frontal va en espejo; la foto, no.</td></tr>
     <tr><td class="num">6</td><td><strong>Sin cámara, sin permiso o sin https</strong>, el mensaje en su sitio y «Elegir un archivo» con el mismo 3:4 y la misma silueta.</td></tr>
-    <tr><td class="num">7</td><td><strong>La cámara se apaga</strong> al aceptar, al desmontar, al ocultarse la pestaña y antes de cambiar de cámara.</td></tr>
+    <tr><td class="num">7</td><td><strong>La cámara se apaga</strong> al aceptar, al desmontar, al ocultarse la pestaña y antes de cambiar de cámara. Una foto en revisión no se pierde al cambiar de aplicación. Si la cámara se desconecta, se dice.</td></tr>
     <tr><td class="num">8</td><td><strong>Sin capas y móvil primero:</strong> el visor tiene tope de ancho y de alto, así que en un teléfono de 390&nbsp;px el disparo queda a la vista sin desplazarse.</td></tr>
+    <tr><td class="num">9</td><td><strong>La luz se ajusta sola</strong>, medida en la cara: sube una foto oscura, baja una quemada y corrige un poco el color. Una cara bien expuesta, sea cual sea su tono, no se toca. En la revisión, «Ajustar la luz» permite quedarse con la original. No hay filtros de retrato: la foto tiene que identificar.</td></tr>
   </tbody>
 </table>
 
@@ -10134,8 +10139,8 @@ export function FotoDelAlumno({ alumno, subir }) {
   <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
   <tbody>
     <tr><td><code>etiqueta</code><br><span class="seccion-sub">string</span></td><td>Nombra el grupo. <strong>Obligatoria.</strong></td></tr>
-    <tr><td><code>onCambio</code><br><span class="seccion-sub">({ archivo, url }) =&gt; void</span></td><td>La foto aceptada: el <code>Blob</code> 3:4 y una URL local. <strong>Obligatoria.</strong></td></tr>
-    <tr><td><code>valor</code><br><span class="seccion-sub">string | null</span></td><td>La foto que ya tiene la ficha. Se ve hasta que se tome otra.</td></tr>
+    <tr><td><code>onCambio</code><br><span class="seccion-sub">({ archivo, url }) =&gt; void</span></td><td>La foto aceptada: el <code>Blob</code> 3:4, con la luz elegida, y una URL local. <code>archivo.type</code> dice si es WebP o JPEG. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>valor</code><br><span class="seccion-sub">string | null</span></td><td>La foto que ya tiene la ficha. Se ve hasta que se tome otra; al pasar la recién subida, se ve esa.</td></tr>
     <tr><td><code>lado</code><br><span class="seccion-sub">number</span></td><td>Ancho exportado en px; el alto sale de 3:4. <code>600</code> por omisión.</td></tr>
     <tr><td><code>encenderAlMontar</code><br><span class="seccion-sub">boolean</span></td><td>Abre la cámara sin pulsar «Abrir cámara». Para tomar las fotos de un salón seguido.</td></tr>
     <tr><td><code>error</code><br><span class="seccion-sub">string</span></td><td>El error, debajo, y describe al botón principal.</td></tr>

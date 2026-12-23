@@ -49,6 +49,10 @@ export type EditorEncuadreProps = {
    *  `FotoCarnet` pide `'jpeg'`: una foto de 600×800 en PNG pesa varias veces
    *  más, y en un bucle de treinta alumnos se nota. */
   reserva?: 'png' | 'jpeg';
+  /** R179 · Si se da, grabar entrega el LIENZO del recorte en lugar del Blob:
+   *  `FotoCarnet` lo pasa por el ajuste de luz y lo enseña para revisar antes
+   *  de codificarlo. Sin ella, `onGrabado` como siempre. */
+  exportar?: (corte: HTMLCanvasElement) => void;
 };
 
 /**
@@ -69,7 +73,7 @@ export function lienzoABlob(
 }
 
 export const EditorEncuadre = forwardRef<ManejoEncuadre, EditorEncuadreProps>(
-  function EditorEncuadre({ imagen, marco, lado, onGrabado, superposicion, reserva = 'png' }, ref) {
+  function EditorEncuadre({ imagen, marco, lado, onGrabado, superposicion, reserva = 'png', exportar }, ref) {
     const lienzo = useRef<HTMLCanvasElement>(null);
     // El encuadre: desplazamiento del CENTRO de la imagen respecto al centro
     // del lienzo, en px de lienzo, y escala sobre el mínimo que lo cubre.
@@ -143,6 +147,7 @@ export const EditorEncuadre = forwardRef<ManejoEncuadre, EditorEncuadreProps>(
       // Toda imagen sale en WebP: mismo recorte, bastante menos peso. Donde el
       // navegador no sepa producirlo, toBlob cae a PNG por especificación — el
       // producto lee blob.type y no asume extensión.
+      if (exportar) { exportar(corte); return; }
       lienzoABlob(corte, reserva, (blob) => {
         onGrabado({ archivo: blob, url: URL.createObjectURL(blob) });
       });
@@ -182,7 +187,14 @@ export const EditorEncuadre = forwardRef<ManejoEncuadre, EditorEncuadreProps>(
             }}
             onPointerMove={(e) => {
               if (!arrastre.current) return;
-              mover(e.clientX - arrastre.current.x, e.clientY - arrastre.current.y);
+              // R179 · Si la hoja escala el lienzo (FotoCarnet lo ajusta a su
+              // visor), el dedo se mueve en px de pantalla y el encuadre en px
+              // de lienzo: se convierte, o la imagen se queda atrás del dedo.
+              // Sin escala —CargaImagen, CargaId— el factor es 1.
+              const el = e.currentTarget;
+              const visto = el.getBoundingClientRect().width;
+              const k = visto > 0 ? el.width / visto : 1;
+              mover((e.clientX - arrastre.current.x) * k, (e.clientY - arrastre.current.y) * k);
               arrastre.current = { x: e.clientX, y: e.clientY };
             }}
             onPointerUp={() => { arrastre.current = null; }}

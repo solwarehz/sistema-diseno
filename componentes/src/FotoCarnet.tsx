@@ -28,12 +28,24 @@
  * LA CÁMARA SE APAGA —se detienen las pistas— al aceptar, al desmontar, al
  * ocultarse la pestaña y antes de cambiar de cámara. En un bucle de treinta no
  * puede quedar encendida entre alumno y alumno.
+ *
+ * LA LUZ SE AJUSTA SOLA (`interno/ajusteLuz.ts`): niveles, color y exposición
+ * medidos en la cara. La revisión enseña la foto ajustada con un interruptor
+ * «Ajustar la luz» para quedarse con la original. No hay filtros de retrato:
+ * una foto de carnet tiene que identificar.
+ *
+ * ANDROID PRIMERO (lo dijo el responsable: casi todo el personal usa Android).
+ * Chrome en Android produce WebP y lee la gravedad sin pedir permiso. En el
+ * iPhone, WebKit no codifica WebP desde un lienzo y la foto sale en JPEG: el
+ * servidor del producto la convierte a WebP al recibirla.
  */
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Boton } from './Boton';
 import { Icono } from './Icono';
+import { Interruptor } from './Interruptor';
 import { EditorEncuadre, lienzoABlob, type ManejoEncuadre } from './interno/EditorEncuadre';
+import { ajustarLuz } from './interno/ajusteLuz';
 
 /** Ancho : alto del recorte. Vertical, cabeza y hombros. */
 export const PROPORCION_CARNET = 3 / 4;
@@ -62,26 +74,31 @@ export function recorteCentrado(w: number, h: number, proporcion = PROPORCION_CA
 export type Giro = 'vertical' | 'horizontal';
 
 /**
- * De qué lado está el teléfono según la gravedad. `beta` y `gamma` son los de
- * `DeviceOrientationEvent` en grados. Derecho: beta ≈ 90, gamma ≈ 0. De lado:
- * beta ≈ 0, gamma ≈ ±90. Se proyecta la gravedad sobre la pantalla y se mira el
- * ángulo: por debajo de 35° es vertical, por encima de 55° horizontal, y entre
- * medias se queda lo que había (histéresis: sin ella, sostener el teléfono a
- * 45° encendería y apagaría el disparo sin parar).
+ * De qué lado está el teléfono según la gravedad, RESPECTO DE LA PANTALLA.
+ * `beta` y `gamma` son los de `DeviceOrientationEvent` en grados y van referidos
+ * a la orientación NATURAL del aparato: en un teléfono, la vertical; en muchas
+ * tablets Android, la apaisada. `anguloPantalla` es `screen.orientation.angle`,
+ * referido a esa misma orientación natural: con 90 o 270 los ejes se cruzan, y
+ * sin cruzarlos una tablet apaisada de origen sostenida en vertical se leía
+ * «horizontal» y no dejaba disparar en ninguna postura.
  *
- * Tumbado sobre la mesa —o casi— la gravedad no dice nada del giro y se
- * devuelve lo anterior. Sin datos (`null`), también.
+ * Derecho: beta ≈ 90, gamma ≈ 0. De lado: beta ≈ 0, gamma ≈ ±90. Por debajo de
+ * 35° es vertical, por encima de 55° horizontal, y entre medias se queda lo que
+ * había (histéresis: sin ella, sostenerlo a 45° encendería y apagaría el
+ * disparo sin parar). Tumbado sobre la mesa, o sin datos, no decide.
  */
 export function giroPorGravedad(
   beta: number | null | undefined,
   gamma: number | null | undefined,
   anterior: Giro | null,
+  anguloPantalla = 0,
 ): Giro | null {
   if (beta == null || gamma == null) return anterior;
   const b = (beta * Math.PI) / 180;
   const g = (gamma * Math.PI) / 180;
-  const x = Math.abs(Math.cos(b) * Math.sin(g));
-  const y = Math.abs(Math.sin(b));
+  let x = Math.abs(Math.cos(b) * Math.sin(g));
+  let y = Math.abs(Math.sin(b));
+  if ((((Math.round(anguloPantalla / 90) % 4) + 4) % 2) === 1) [x, y] = [y, x];
   if (Math.hypot(x, y) < 0.5) return anterior;
   const angulo = (Math.atan2(x, y) * 180) / Math.PI;
   if (angulo > 55) return 'horizontal';
@@ -94,6 +111,15 @@ function escuchar(m: MediaQueryList, f: () => void): () => void {
   if (m.addEventListener) { m.addEventListener('change', f); return () => m.removeEventListener('change', f); }
   m.addListener(f);
   return () => m.removeListener(f);
+}
+
+/** El giro de la pantalla respecto de la orientación natural, en grados. */
+function anguloPantalla(): number {
+  if (typeof window === 'undefined') return 0;
+  const o = window.screen?.orientation?.angle;
+  if (typeof o === 'number') return o;
+  const viejo = (window as unknown as { orientation?: number }).orientation;
+  return typeof viejo === 'number' ? viejo : 0;
 }
 
 /** ¿El teléfono está en horizontal? Solo en táctil; la gravedad, solo si se vigila. */
@@ -117,7 +143,7 @@ function useHorizontal(vigilarGravedad: boolean): boolean {
     if (!window.matchMedia('(pointer: coarse)').matches) return;
     let anterior: Giro | null = null;
     const f = (e: DeviceOrientationEvent) => {
-      anterior = giroPorGravedad(e.beta, e.gamma, anterior);
+      anterior = giroPorGravedad(e.beta, e.gamma, anterior, anguloPantalla());
       setGravedad(anterior);
     };
     window.addEventListener('deviceorientation', f);
@@ -131,7 +157,7 @@ function useHorizontal(vigilarGravedad: boolean): boolean {
  * iOS pide permiso para leer la gravedad y solo lo concede dentro de un gesto.
  * Se pide al pulsar «Abrir cámara». Si se niega o falla, queda `matchMedia`:
  * la pantalla girada se sigue detectando; el teléfono de lado con el bloqueo
- * de giro puesto, no.
+ * de giro puesto, no. En Android no hace falta: no hay `requestPermission`.
  */
 async function pedirPermisoGiro(): Promise<void> {
   const DOE = (typeof window !== 'undefined' ? window.DeviceOrientationEvent : undefined) as
@@ -151,6 +177,8 @@ const MENSAJE_SIN_CAMARA: Record<MotivoSinCamara, string> = {
   ocupada: 'La cámara no responde. Puede estar en uso por otra aplicación.',
 };
 
+const MENSAJE_ILEGIBLE = 'No se pudo abrir ese archivo. Elige una foto en JPG, PNG o WebP.';
+
 function motivoDeError(e: unknown): MotivoSinCamara {
   const n = (e as { name?: string })?.name;
   if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return 'permiso';
@@ -158,21 +186,30 @@ function motivoDeError(e: unknown): MotivoSinCamara {
   return 'ocupada';
 }
 
+type Toma = { archivo: Blob; url: string };
+
 type Fase =
   | { f: 'apagada' }
   | { f: 'pidiendo' }
   | { f: 'viva' }
-  | { f: 'revision'; archivo: Blob; url: string }
+  | { f: 'revision'; original: Toma; ajustada: Toma | null }
   | { f: 'encuadre' }
   | { f: 'hecha'; url: string }
-  | { f: 'sin-camara'; motivo: MotivoSinCamara };
+  | { f: 'sin-camara'; motivo: MotivoSinCamara }
+  | { f: 'ilegible' };
+
+/** El lienzo a Blob, como promesa. WebP; JPEG donde no hay WebP (iPhone). */
+const aBlob = (lienzo: HTMLCanvasElement) =>
+  new Promise<Blob>((listo) => lienzoABlob(lienzo, 'jpeg', listo));
 
 export type FotoCarnetProps = {
   /** Qué foto es: «Foto del alumno». Nombra el grupo. Obligatoria. */
   etiqueta: string;
-  /** La foto que ya tiene la ficha, si la hay. Se ve hasta que se tome otra. */
+  /** La foto que ya tiene la ficha, si la hay. Se ve hasta que se tome otra; si
+   *  cambia después de aceptar (el producto ya la subió), se ve la nueva. */
   valor?: string | null;
-  /** La foto aceptada: 3:4, ya recortada y reducida. La subida es del producto. */
+  /** La foto aceptada: 3:4, ya recortada, reducida y con la luz elegida. La
+   *  subida es del producto. `archivo.type` dice el formato (WebP o JPEG). */
   onCambio: (r: { archivo: Blob; url: string }) => void;
   /** ANCHO exportado en px; el alto sale de 3:4. 600 → 600×800. */
   lado?: number;
@@ -204,15 +241,30 @@ export function FotoCarnet({
   const [frontal, setFrontal] = useState(false);
   const [variasCamaras, setVariasCamaras] = useState(false);
   const [imagen, setImagen] = useState<HTMLImageElement | null>(null);
+  const [conAjuste, setConAjuste] = useState(true);
+  const [procesando, setProcesandoEstado] = useState(false);
+  // Además del estado, una referencia: dos toques seguidos llegan antes de
+  // que React vuelva a pintar, y el estado todavía diría «libre».
+  const ocupado = useRef(false);
+  const setProcesando = (v: boolean) => { ocupado.current = v; setProcesandoEstado(v); };
+  // El último fallo de la cámara: con él, «Volver a tomar» no promete una
+  // cámara que no hay y ofrece otro archivo.
+  const [camaraFallida, setCamaraFallida] = useState<MotivoSinCamara | null>(null);
 
   const video = useRef<HTMLVideoElement>(null);
   const flujo = useRef<MediaStream | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const editor = useRef<ManejoEncuadre>(null);
+  const principalRef = useRef<HTMLButtonElement>(null);
   const urlCruda = useRef<string | null>(null);
-  // Cada petición lleva su número: si llega tarde —se cambió de cámara, se
-  // aceptó o se desmontó mientras el navegador preguntaba—, se apaga sin usarse.
+  const faseRef = useRef<Fase>(fase);
+  faseRef.current = fase;
+  // Cada petición de cámara lleva su número: si llega tarde —se cambió de
+  // cámara, se aceptó, se ocultó la pestaña o se desmontó mientras el navegador
+  // preguntaba—, se apaga sin usarse. Lo mismo cada foto en proceso.
   const turno = useRef(0);
+  const turnoToma = useRef(0);
+  const enfocar = useRef(false);
 
   const enVivo = fase.f === 'pidiendo' || fase.f === 'viva';
   const horizontal = useHorizontal(enVivo);
@@ -224,12 +276,18 @@ export function FotoCarnet({
     if (video.current) video.current.srcObject = null;
   }, []);
 
+  /** Suelta las URL de una revisión que se descarta. */
+  const soltarRevision = useCallback((f: Fase, salvo?: string) => {
+    if (f.f !== 'revision') return;
+    [f.original.url, f.ajustada?.url].forEach((u) => { if (u && u !== salvo) URL.revokeObjectURL(u); });
+  }, []);
+
   const encender = useCallback(async (usarFrontal: boolean, conGesto: boolean) => {
     if (typeof window !== 'undefined' && !window.isSecureContext) {
-      setFase({ f: 'sin-camara', motivo: 'inseguro' }); return;
+      setCamaraFallida('inseguro'); setFase({ f: 'sin-camara', motivo: 'inseguro' }); return;
     }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setFase({ f: 'sin-camara', motivo: 'sin-camara' }); return;
+      setCamaraFallida('sin-camara'); setFase({ f: 'sin-camara', motivo: 'sin-camara' }); return;
     }
     apagar();
     const mio = turno.current;
@@ -246,14 +304,25 @@ export function FotoCarnet({
       });
       if (mio !== turno.current) { s.getTracks().forEach((t) => t.stop()); return; }
       flujo.current = s;
+      setCamaraFallida(null);
       setFase({ f: 'viva' });
-      // Los nombres de los dispositivos solo se ven con el permiso dado.
+      // Si la cámara muere estando abierta —se desconecta, otra app se la
+      // queda—, la pista termina sola: se dice en vez de dejar un disparo vivo
+      // sobre un vídeo congelado. `stop()` no dispara `ended`.
+      s.getTracks()[0]?.addEventListener?.('ended', () => {
+        if (flujo.current !== s) return;
+        flujo.current = null;
+        setFase((p) => (p.f === 'viva' ? { f: 'sin-camara', motivo: 'ocupada' } : p));
+      });
+      // Los dispositivos solo se cuentan con el permiso dado.
       navigator.mediaDevices.enumerateDevices?.()
         .then((d) => setVariasCamaras(d.filter((x) => x.kind === 'videoinput').length > 1))
         .catch(() => {});
     } catch (e) {
       if (mio !== turno.current) return;
-      setFase({ f: 'sin-camara', motivo: motivoDeError(e) });
+      const motivo = motivoDeError(e);
+      setCamaraFallida(motivo);
+      setFase({ f: 'sin-camara', motivo });
     }
   }, [apagar]);
 
@@ -265,33 +334,91 @@ export function FotoCarnet({
     v.play?.()?.catch?.(() => {});
   }, [fase]);
 
+  // El foco al botón principal cuando el que se pulsó desaparece.
+  useEffect(() => {
+    if (!enfocar.current) return;
+    enfocar.current = false;
+    principalRef.current?.focus();
+  });
+
   // Sin contexto seguro no se espera al clic para decirlo; y si se pidió,
-  // se enciende al montar.
+  // se enciende al montar. Al desmontar: cámara fuera y URL sueltas.
   useEffect(() => {
     if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setCamaraFallida('inseguro');
       setFase({ f: 'sin-camara', motivo: 'inseguro' });
     } else if (encenderAlMontar) {
       void encender(false, false);
     }
     return () => {
+      turnoToma.current += 1;
       apagar();
+      soltarRevision(faseRef.current);
       if (urlCruda.current) URL.revokeObjectURL(urlCruda.current);
     };
   }, []); // solo al montar y al desmontar
 
+  // El producto ya subió la foto y la pasa en `valor`: se ve la suya.
+  const valorPrevio = useRef(valor);
+  useEffect(() => {
+    if (valor === valorPrevio.current) return;
+    valorPrevio.current = valor;
+    if (faseRef.current.f === 'hecha') setFase({ f: 'apagada' });
+  }, [valor]);
+
   // Pestaña oculta, cámara apagada: el teléfono en el bolsillo no graba.
+  // Una foto en revisión NO se pierde: se apaga la cámara y la foto sigue.
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const f = () => {
-      if (document.visibilityState === 'hidden' && flujo.current) { apagar(); setFase({ f: 'apagada' }); }
+      if (document.visibilityState !== 'hidden') return;
+      const actual = faseRef.current.f;
+      if (actual === 'pidiendo' || actual === 'viva') { apagar(); setFase({ f: 'apagada' }); }
+      else if (actual === 'revision') apagar();
     };
     document.addEventListener('visibilitychange', f);
     return () => document.removeEventListener('visibilitychange', f);
   }, [apagar]);
 
+  /** Del recorte a la revisión: la original y, si cambia algo, la ajustada. */
+  async function procesar(lienzo: HTMLCanvasElement) {
+    const mio = ++turnoToma.current;
+    setProcesando(true);
+    let ajustado: HTMLCanvasElement | null = null;
+    try {
+      const ctx = lienzo.getContext('2d');
+      const w = lienzo.width, h = lienzo.height;
+      const px = ctx?.getImageData(0, 0, w, h);
+      if (px) {
+        const r = ajustarLuz(px.data, w, h);
+        if (r.cambio) {
+          ajustado = document.createElement('canvas');
+          ajustado.width = w; ajustado.height = h;
+          const ctx2 = ajustado.getContext('2d');
+          const destino = ctx2?.createImageData(w, h);
+          if (ctx2 && destino) { destino.data.set(r.datos); ctx2.putImageData(destino, 0, 0); }
+          else ajustado = null;
+        }
+      }
+    } catch { ajustado = null; /* sin píxeles legibles: se ofrece la original */ }
+    const original = await aBlob(lienzo);
+    const conLuz = ajustado ? await aBlob(ajustado) : null;
+    if (mio !== turnoToma.current) return; // se salió de aquí mientras tanto
+    setProcesando(false);
+    // Si venía de un archivo, el archivo ya no hace falta.
+    if (urlCruda.current) { URL.revokeObjectURL(urlCruda.current); urlCruda.current = null; }
+    setImagen(null);
+    if (entrada.current) entrada.current.value = '';
+    setFase({
+      f: 'revision',
+      original: { archivo: original, url: URL.createObjectURL(original) },
+      ajustada: conLuz ? { archivo: conLuz, url: URL.createObjectURL(conLuz) } : null,
+    });
+  }
+
   function disparar() {
     const v = video.current;
-    if (!v || !v.videoWidth || horizontal) return;
+    if (ocupado.current || !v || !v.videoWidth || horizontal) return;
     const r = recorteCentrado(v.videoWidth, v.videoHeight);
     const lienzo = document.createElement('canvas');
     lienzo.width = lado;
@@ -300,36 +427,47 @@ export function FotoCarnet({
     if (!ctx) return;
     // La vista de la frontal va en espejo (así se coloca uno); la foto, no.
     ctx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, lienzo.width, lienzo.height);
-    lienzoABlob(lienzo, 'jpeg', (archivo) => {
-      setFase({ f: 'revision', archivo, url: URL.createObjectURL(archivo) });
-    });
+    void procesar(lienzo);
   }
 
+  const vista = fase.f === 'revision' ? (conAjuste && fase.ajustada ? fase.ajustada : fase.original) : null;
+
   function volverATomar() {
-    if (fase.f === 'revision') URL.revokeObjectURL(fase.url);
+    turnoToma.current += 1;
+    setProcesando(false);
+    soltarRevision(fase);
+    if (fase.f === 'revision') enfocar.current = true;
     if (fase.f === 'revision' && flujo.current) { setFase({ f: 'viva' }); return; }
     void encender(frontal, true);
   }
 
-  function aceptar(r: { archivo: Blob; url: string }) {
+  function aceptar() {
+    if (!vista) return;
+    soltarRevision(fase, vista.url);
     apagar();
-    setFase({ f: 'hecha', url: r.url });
-    onCambio(r);
+    setFase({ f: 'hecha', url: vista.url });
+    onCambio(vista);
   }
 
   function cambiarCamara() {
     const otra = !frontal;
     setFrontal(otra);
+    enfocar.current = true;
     void encender(otra, false);
   }
 
   function elegirArchivo(archivo: File) {
     apagar();
+    turnoToma.current += 1;
+    setProcesando(false);
+    soltarRevision(fase);
     if (urlCruda.current) URL.revokeObjectURL(urlCruda.current);
     const url = URL.createObjectURL(archivo);
     urlCruda.current = url;
     const img = new Image();
-    img.onload = () => setImagen(img);
+    img.onload = () => { if (urlCruda.current === url) setImagen(img); };
+    // Un HEIC en un navegador de escritorio, un archivo roto: se dice.
+    img.onerror = () => { if (urlCruda.current === url) salirDelEncuadre({ f: 'ilegible' }); };
     img.src = url;
     setImagen(null);
     setFase({ f: 'encuadre' });
@@ -343,6 +481,11 @@ export function FotoCarnet({
     setFase(siguiente);
   }
 
+  function cancelarEncuadre() {
+    enfocar.current = true;
+    salirDelEncuadre(camaraFallida ? { f: 'sin-camara', motivo: camaraFallida } : { f: 'apagada' });
+  }
+
   const abrirArchivo = () => entrada.current?.click();
 
   /* LA GUÍA. Velo fuera del busto y la línea encima. Presentación: no viaja en
@@ -354,33 +497,47 @@ export function FotoCarnet({
     </svg>
   );
 
-  const aviso = (icono: 'movil' | 'camara', texto: string) => (
-    <p className="fcar-aviso" id={idAviso} role="status">
-      <Icono nombre={icono} tam="estado" />
-      <span>{texto}</span>
-    </p>
-  );
+  /* EL AVISO: uno a la vez, y lo que dice. Se PINTA sobre el visor y se ANUNCIA
+     desde una región viva que existe siempre —una región que aparece ya con su
+     texto, muchos lectores no la anuncian—. */
+  let aviso: { icono: 'movil' | 'camara'; texto: string } | null = null;
+  if (fase.f === 'pidiendo') aviso = { icono: 'camara', texto: 'Esperando el permiso para usar la cámara…' };
+  else if (fase.f === 'viva' && horizontal) aviso = { icono: 'movil', texto: 'Pon el teléfono en vertical' };
+  else if (fase.f === 'sin-camara') aviso = { icono: 'camara', texto: MENSAJE_SIN_CAMARA[fase.motivo] };
+  else if (fase.f === 'ilegible') aviso = { icono: 'camara', texto: MENSAJE_ILEGIBLE };
 
-  /* EL BOTÓN PRINCIPAL ES SIEMPRE EL MISMO ELEMENTO, en el mismo sitio: al
-     tomar la foto el foco no salta a otra parte, y el pulgar no tiene que
-     buscar dónde está la siguiente acción. Cambia su texto, no su lugar. */
+  /* EL BOTÓN PRINCIPAL ES SIEMPRE EL MISMO ELEMENTO: al tomar la foto el foco
+     no salta a otra parte, y el pulgar no busca la siguiente acción. Cambia su
+     texto, no su lugar debajo del visor. */
+  const otroArchivo = { texto: 'Elegir otro archivo', onClick: abrirArchivo };
   let principal: { texto: string; icono?: 'camara'; onClick: () => void; desactivado?: boolean };
   switch (fase.f) {
     case 'pidiendo':
     case 'viva':
-      principal = { texto: 'Tomar foto', icono: 'camara', onClick: disparar, desactivado: fase.f === 'pidiendo' || horizontal };
+      principal = {
+        texto: 'Tomar foto', icono: 'camara', onClick: disparar,
+        desactivado: fase.f === 'pidiendo' || horizontal || procesando,
+      };
       break;
     case 'revision':
-      principal = { texto: 'Usar esta foto', onClick: () => aceptar({ archivo: fase.archivo, url: fase.url }) };
+      principal = { texto: 'Usar esta foto', onClick: aceptar };
       break;
     case 'encuadre':
-      principal = { texto: 'Usar esta foto', onClick: () => editor.current?.grabar(), desactivado: !imagen };
+      principal = {
+        texto: 'Usar este encuadre', onClick: () => editor.current?.grabar(),
+        desactivado: !imagen || procesando,
+      };
       break;
     case 'sin-camara':
       principal = { texto: 'Elegir un archivo', onClick: abrirArchivo };
       break;
+    case 'ilegible':
+      principal = otroArchivo;
+      break;
     case 'hecha':
-      principal = { texto: 'Volver a tomar', icono: 'camara', onClick: volverATomar };
+      principal = camaraFallida
+        ? otroArchivo
+        : { texto: 'Volver a tomar', icono: 'camara', onClick: volverATomar };
       break;
     default:
       principal = valor
@@ -388,7 +545,7 @@ export function FotoCarnet({
         : { texto: 'Abrir cámara', icono: 'camara', onClick: () => void encender(frontal, true) };
   }
 
-  const retrato = fase.f === 'revision' || fase.f === 'hecha' ? fase.url : fase.f === 'apagada' ? valor : null;
+  const retrato = vista ? vista.url : fase.f === 'hecha' ? fase.url : fase.f === 'apagada' ? valor : null;
 
   return (
     <div className="fcar" role="group" aria-labelledby={idEt}>
@@ -400,9 +557,9 @@ export function FotoCarnet({
           imagen={imagen}
           marco={{ vw: 300, vh: 400 }}
           lado={lado}
-          reserva="jpeg"
           superposicion={guia}
-          onGrabado={(r) => { salirDelEncuadre({ f: 'hecha', url: r.url }); onCambio(r); }}
+          onGrabado={() => {}}
+          exportar={(corte) => { void procesar(corte); }}
         />
       ) : (
         <div className="fcar-visor">
@@ -418,18 +575,22 @@ export function FotoCarnet({
           )}
           {retrato && <img className="fcar-img" src={retrato} alt={`${etiqueta}: foto tomada`} />}
           {!retrato && guia}
-          {fase.f === 'pidiendo' && aviso('camara', 'Esperando el permiso para usar la cámara…')}
-          {fase.f === 'viva' && horizontal && aviso('movil', 'Pon el teléfono en vertical')}
-          {fase.f === 'sin-camara' && aviso('camara', MENSAJE_SIN_CAMARA[fase.motivo])}
+          {aviso && (
+            <p className="fcar-aviso" id={idAviso}>
+              <Icono nombre={aviso.icono} tam="estado" />
+              <span>{aviso.texto}</span>
+            </p>
+          )}
         </div>
       )}
 
       <div className="fcar-acciones">
         <Boton
+          ref={principalRef}
           variante="principal"
           icono={principal.icono ? <Icono nombre={principal.icono} /> : undefined}
           disabled={principal.desactivado}
-          aria-describedby={[fase.f === 'viva' && horizontal ? idAviso : '', idError ?? ''].filter(Boolean).join(' ') || undefined}
+          aria-describedby={[aviso ? idAviso : '', idError ?? ''].filter(Boolean).join(' ') || undefined}
           onClick={principal.onClick}
         >
           {principal.texto}
@@ -437,6 +598,9 @@ export function FotoCarnet({
       </div>
 
       <div className="fcar-otras">
+        {fase.f === 'revision' && fase.ajustada && (
+          <Interruptor etiqueta="Ajustar la luz" activo={conAjuste} onCambio={setConAjuste} />
+        )}
         {fase.f === 'revision' && <Boton mini variante="neutra" onClick={volverATomar}>Volver a tomar</Boton>}
         {fase.f === 'viva' && variasCamaras && (
           <Boton mini variante="neutra" onClick={cambiarCamara}>
@@ -444,18 +608,20 @@ export function FotoCarnet({
           </Boton>
         )}
         {fase.f === 'sin-camara' && fase.motivo === 'ocupada' && (
-          <Boton mini variante="neutra" onClick={() => void encender(frontal, true)}>Probar otra vez</Boton>
+          <Boton mini variante="neutra" onClick={() => { enfocar.current = true; void encender(frontal, true); }}>
+            Probar otra vez
+          </Boton>
         )}
-        {fase.f === 'encuadre' && (
-          <Boton mini variante="neutra" onClick={() => salirDelEncuadre({ f: 'apagada' })}>Cancelar</Boton>
-        )}
-        {fase.f !== 'sin-camara' && fase.f !== 'revision' && (
+        {fase.f === 'encuadre' && <Boton mini variante="neutra" onClick={cancelarEncuadre}>Cancelar</Boton>}
+        {(fase.f === 'apagada' || fase.f === 'pidiendo' || fase.f === 'viva' || fase.f === 'encuadre'
+          || (fase.f === 'hecha' && !camaraFallida)) && (
           <Boton mini variante="terciaria" onClick={abrirArchivo}>
             {fase.f === 'encuadre' ? 'Elegir otro archivo' : 'Elegir un archivo'}
           </Boton>
         )}
       </div>
 
+      <span className="sr-solo" role="status" aria-live="polite">{aviso?.texto ?? ''}</span>
       {error && <span className="cx-error" id={idError}><Icono nombre="alerta" />{error}</span>}
       {nota && <span className="cx-nota">{nota}</span>}
 
