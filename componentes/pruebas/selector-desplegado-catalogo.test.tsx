@@ -30,7 +30,7 @@
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -134,6 +134,11 @@ beforeAll(() => {
 });
 
 beforeEach(() => { cat = montarCatalogo(); });
+
+/* Cada montaje deja vivos sus guiones y temporizadores: sin cerrar la ventana,
+   los catálogos se acumulan en el mismo worker hasta que lo mata la memoria y
+   el archivo sale «sin correr» (pasó al publicar la v1.156.0). */
+afterEach(() => { cat.ventana.close(); });
 
 /** Gestos sobre el catálogo. Son los suyos: `focus`, `input` y `keydown`. */
 const catEnfocar = () => {
