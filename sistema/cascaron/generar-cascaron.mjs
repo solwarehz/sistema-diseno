@@ -10038,6 +10038,116 @@ export function VistaPlantilla({ vista, reintentar }) {
 </table>`;
 
 
+
+/* R179 · Foto de carnet. La silueta se REPITE aquí porque el generador no
+   importa TSX; la prueba foto-carnet-catalogo compara nodo por nodo estos
+   ejemplos con el componente, así que si una copia cambia sola, se ve. */
+const FCAR_SILUETA = 'M124 227L124 266C96 276 40 290 26 330C18 352 14 376 14 400L286 400'
+  + 'C286 376 282 352 274 330C260 290 204 276 176 266L176 227A66 86 0 1 0 124 227Z';
+const fcarEj = ({ id, fase, nota = '' }) => {
+  const guia = `<svg class="fcar-guia" viewBox="0 0 300 400" aria-hidden="true" focusable="false"><path class="fcar-velo" fill-rule="evenodd" d="M0 0H300V400H0Z${FCAR_SILUETA}"></path><path class="fcar-linea" d="${FCAR_SILUETA}"></path></svg>`;
+  const aviso = (ico, texto) => `<p class="fcar-aviso" id="${id}-aviso">${icono(ico, TAMANOS.estado)}<span>${texto}</span></p>`;
+  let vivo = '';
+  const otras = '<button type="button" class="btn btn-terc btn-mini">Elegir un archivo</button>';
+  let visor, principal, resto;
+  if (fase === 'apagada') {
+    visor = guia;
+    principal = `<button type="button" class="btn btn-1 btn-ic"><span aria-hidden="true">${icono('camara')}</span>Abrir cámara</button>`;
+    resto = otras;
+  } else if (fase === 'horizontal') {
+    visor = `<video class="fcar-video" autoplay="" playsinline="" aria-label="Cámara en vivo — Foto del alumno"></video>${guia}${aviso('movil', 'Pon el teléfono en vertical')}`;
+    vivo = 'Pon el teléfono en vertical';
+    principal = `<button type="button" class="btn btn-1 btn-ic" disabled="" aria-describedby="${id}-aviso"><span aria-hidden="true">${icono('camara')}</span>Tomar foto</button>`;
+    resto = otras;
+  } else {
+    vivo = 'No hay permiso para usar la cámara. Actívalo en los ajustes del navegador o elige un archivo.';
+    visor = `${guia}${aviso('camara', vivo)}`;
+    principal = `<button type="button" class="btn btn-1" aria-describedby="${id}-aviso">Elegir un archivo</button>`;
+    resto = '';
+  }
+  return `<div class="fcar" role="group" aria-labelledby="${id}-et"><span class="cx-et" id="${id}-et">Foto del alumno</span>`
+    + `<div class="fcar-visor">${visor}</div><div class="fcar-acciones">${principal}</div><div class="fcar-otras">${resto}</div>`
+    + `<span class="sr-solo" role="status" aria-live="polite">${vivo}</span>`
+    + (nota ? `<span class="cx-nota">${nota}</span>` : '')
+    + '<input class="ci-entrada" type="file" accept="image/*" tabindex="-1" aria-hidden="true"></div>';
+};
+
+const pagFotoCarnet = `
+<p class="pag-intro">La <strong>foto de carnet tomada con la cámara, dentro de la pantalla</strong>: una silueta de
+cabeza y hombros encima del vídeo para colocar al alumno, y un recorte vertical 3:4 que sale igual en todos. Va
+dentro del formulario, sin capas, ajusta la luz sola y entrega la foto ya recortada a 600×800.</p>
+
+<h3 class="sub-seccion">En vivo</h3>
+<p class="seccion-sub">El componente real. Pide permiso para usar la cámara; sin cámara o sin permiso, ofrece
+elegir un archivo con la misma guía. En un teléfono girado, el disparo se apaga hasta volver a vertical.</p>
+<div class="bloque"><div id="fcar-vivo"></div></div>
+
+<h3 class="sub-seccion">Lista para abrir</h3>
+<p class="seccion-sub">Antes de pedir la cámara: la silueta ya dice dónde va la cara y los hombros.</p>
+<div class="bloque">
+  ${fcarEj({ id: 'fcar-ej-1', fase: 'apagada', nota: 'Cabeza y hombros, de frente y sin gorra.' })}
+</div>
+
+<h3 class="sub-seccion">Teléfono en horizontal</h3>
+<p class="seccion-sub">El aviso tapa el visor y «Tomar foto» queda apagado hasta que el teléfono vuelva a vertical.
+Se detecta aunque el giro de la pantalla esté bloqueado.</p>
+<div class="bloque">
+  ${fcarEj({ id: 'fcar-ej-2', fase: 'horizontal' })}
+</div>
+
+<h3 class="sub-seccion">Sin permiso de cámara</h3>
+<p class="seccion-sub">El mensaje dice qué hacer, y «Elegir un archivo» pasa a ser la acción principal.</p>
+<div class="bloque">
+  ${fcarEj({ id: 'fcar-ej-3', fase: 'sin-permiso' })}
+</div>
+
+<h3 class="sub-seccion">Reglas</h3>
+<table class="tabla-simple">
+  <tbody>
+    <tr><td class="num">1</td><td><strong>La cámara en vivo va dentro de la pantalla</strong>, con la silueta de un busto encima. La silueta es guía: no viaja en la foto y el lector de pantalla no la oye.</td></tr>
+    <tr><td class="num">2</td><td><strong>Vertical, 3:4.</strong> Lo que se ve es lo que sale: el recorte centrado del vídeo, a 600×800 por omisión, en WebP. En el iPhone el navegador no sabe producir WebP y sale en JPEG; el servidor la convierte a WebP al recibirla.</td></tr>
+    <tr><td class="num">3</td><td><strong>En horizontal, «Pon el teléfono en vertical»</strong> y el disparo apagado. Se detecta por la pantalla y por la gravedad, también con el giro bloqueado y en tablets apaisadas de origen. En la PC no se bloquea. En el iPhone, la gravedad necesita haber pulsado «Abrir cámara» al menos una vez en la sesión.</td></tr>
+    <tr><td class="num">4</td><td><strong>Tomar, revisar y repetir:</strong> la foto queda congelada con «Usar esta foto» y «Volver a tomar». El botón principal es siempre el mismo y va debajo del visor. Un doble toque da una sola foto.</td></tr>
+    <tr><td class="num">5</td><td><strong>Cámara trasera por omisión</strong>, y la frontal a un botón si el equipo tiene dos. La vista de la frontal va en espejo; la foto, no.</td></tr>
+    <tr><td class="num">6</td><td><strong>Sin cámara, sin permiso o sin https</strong>, el mensaje en su sitio y «Elegir un archivo» con el mismo 3:4 y la misma silueta.</td></tr>
+    <tr><td class="num">7</td><td><strong>La cámara se apaga</strong> al aceptar, al desmontar, al ocultarse la pestaña y antes de cambiar de cámara. Una foto en revisión no se pierde al cambiar de aplicación. Si la cámara se desconecta, se dice.</td></tr>
+    <tr><td class="num">8</td><td><strong>Sin capas y móvil primero:</strong> el visor tiene tope de ancho y de alto, así que en un teléfono de 390&nbsp;px el disparo queda a la vista sin desplazarse.</td></tr>
+    <tr><td class="num">9</td><td><strong>La luz se ajusta sola</strong>, medida en la cara: sube una foto oscura, baja una quemada y corrige un poco el color. Una cara bien expuesta, sea cual sea su tono, no se toca. En la revisión, «Ajustar la luz» permite quedarse con la original. No hay filtros de retrato: la foto tiene que identificar.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-seccion">Cómo se usa</h3>
+<p class="seccion-sub">Lo que se copia es la importación y las props. La subida es del producto.</p>
+${verCodigo(
+  'Uso de FotoCarnet',
+  `import { FotoCarnet } from 'sistema-diseno-ae/componentes';
+
+export function FotoDelAlumno({ alumno, subir }) {
+  return (
+    <FotoCarnet
+      etiqueta="Foto del alumno"
+      valor={alumno.foto}
+      onCambio={({ archivo }) => subir(alumno.id, archivo)}
+      encenderAlMontar
+    />
+  );
+}`
+)}
+
+<h3 class="sub-seccion">Cómo se configura</h3>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>etiqueta</code><br><span class="seccion-sub">string</span></td><td>Nombra el grupo. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>onCambio</code><br><span class="seccion-sub">({ archivo, url }) =&gt; void</span></td><td>La foto aceptada: el <code>Blob</code> 3:4, con la luz elegida, y una URL local. <code>archivo.type</code> dice si es WebP o JPEG. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>valor</code><br><span class="seccion-sub">string | null</span></td><td>La foto que ya tiene la ficha. Se ve hasta que se tome otra; al pasar la recién subida, se ve esa.</td></tr>
+    <tr><td><code>lado</code><br><span class="seccion-sub">number</span></td><td>Ancho exportado en px; el alto sale de 3:4. <code>600</code> por omisión.</td></tr>
+    <tr><td><code>encenderAlMontar</code><br><span class="seccion-sub">boolean</span></td><td>Abre la cámara sin pulsar «Abrir cámara». Para tomar las fotos de un salón seguido.</td></tr>
+    <tr><td><code>error</code><br><span class="seccion-sub">string</span></td><td>El error, debajo, y describe al botón principal.</td></tr>
+    <tr><td><code>nota</code><br><span class="seccion-sub">ReactNode</span></td><td>Nota al pie: qué se espera de la foto.</td></tr>
+  </tbody>
+</table>`;
+
 const CATALOGO = [
   {
     grupo: 'Inicio',
@@ -10075,17 +10185,18 @@ const CATALOGO = [
       { t: 'Acciones', desde: 0, hasta: 2 },
       // +1 en los tres cortes de detrás al entrar «Fila de carga» (R102,
       // v1.77.0). Es la cuarta vez que hay que correrlos a mano.
-      { t: 'Formulario', desde: 2, hasta: 13 },
+      // +1 en los tres cortes de detras al entrar «Foto de carnet» (R179, v1.156.0).
+      { t: 'Formulario', desde: 2, hasta: 14 },
       // +1 en los dos cortes de detras al entrar «Franja de cifras» (SPEC 07).
       // +2 al entrar «Mapa de calor» y «Lista de ranking» (SPEC 07).
       // +1 en los dos cortes de detras al entrar «Gráfico de tendencia» (SPEC 07).
       // +1 en los dos cortes de detras al entrar «Vista previa de correo» (R172).
-      { t: 'Datos', desde: 13, hasta: 24 },
-      { t: 'Respuesta', desde: 24, hasta: 30 },
+      { t: 'Datos', desde: 14, hasta: 25 },
+      { t: 'Respuesta', desde: 25, hasta: 31 },
       // `Infinity` y no un numero: el ULTIMO tramo llega siempre al final, asi
       // que meter un elemento al final deja de tener trampa. Los cortes de en
       // medio siguen siendo indices, y por eso existe `comprobarTramos`.
-      { t: 'Marco y navegación', desde: 30, hasta: Infinity },
+      { t: 'Marco y navegación', desde: 31, hasta: Infinity },
     ],
     items: [
       { id: 'boton', t: 'Botón', estado: 'listo', c: pagBoton },
@@ -10099,6 +10210,7 @@ const CATALOGO = [
       { id: 'cargaimagen', t: 'Carga de imagen', estado: 'listo', c: pagCargaImagen },
       { id: 'cargapdf', t: 'Carga de PDF', estado: 'listo', c: pagCargaPdf },
       { id: 'cargaid', t: 'Carga de ID', estado: 'listo', c: pagCargaId },
+      { id: 'fotocarnet', t: 'Foto de carnet', estado: 'listo', c: pagFotoCarnet },
       { id: 'selector', t: 'Selector', estado: 'listo', c: pagSelector },
       { id: 'interruptor', t: 'Interruptor', estado: 'listo', c: pagInterruptor },
       { id: 'multiple', t: 'Selección múltiple', estado: 'listo', c: pagMultiple },
@@ -14191,6 +14303,46 @@ select.campo:disabled { opacity: .75; }
 .ci-lienzo { display: block; border: 1px solid var(--borde); border-radius: 6px;
   background: var(--fondo-encabezado); cursor: move; touch-action: none; }
 .ci-zoom { display: flex; gap: 8px; align-items: center; }
+
+/* Foto de carnet — R179. La camara en vivo DENTRO del formulario, sin capas,
+   con la silueta de un busto encima y un recorte vertical 3:4.
+
+   MOVIL PRIMERO Y SIN DESPLAZARSE HASTA EL DISPARO. El visor es lo unico que
+   crece, y crece con tope en las dos direcciones: 18rem de ancho (288 x 384) y
+   41svh, que en alto son 41 x 4/3 = 55 % de la pantalla visible. Asi, en un
+   telefono de 390 px, el visor, el boton de disparar y el rotulo caben juntos
+   aunque la barra del navegador este fuera. La linea con vh es el respaldo de
+   quien no entienda svh. No hace falta ninguna @media: la regla base ya es la
+   estrecha y en lo ancho simplemente no pasa del tope. */
+.fcar { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.fcar-visor, .fcar .ci-marco-editor { position: relative; overflow: hidden;
+  width: min(100%, 18rem, 41vh); width: min(100%, 18rem, 41svh); aspect-ratio: 3 / 4;
+  border-radius: 6px; background: var(--marco-fondo); }
+/* Lo que se ve es lo que sale: cover centrado dentro de un 3:4 es exactamente
+   el recorte que hace recorteCentrado al disparar. */
+.fcar-video, .fcar-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* La frontal se ve en espejo, como un espejo: asi se coloca uno. La foto
+   exportada NO va en espejo. */
+.fcar-espejo { transform: scaleX(-1); }
+/* En el encuadre de un archivo el lienzo llena el mismo visor: el editor lo
+   pinta a 300 x 400 y aqui se escala a lo que mida el hueco. */
+.fcar .ci-lienzo { width: 100%; height: 100%; border: 0; }
+.fcar .ci-editor { width: 100%; }
+/* La guia: velo fuera del busto con la receta de la mascara del encuadre
+   circular —token del marco con opacidad—, y la linea en el texto del marco,
+   el par medido sobre ese mismo fondo. Discontinua: es guia, no borde. */
+.fcar-guia { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fcar-velo { fill: var(--marco-fondo); opacity: .5; }
+.fcar-linea { fill: none; stroke: var(--marco-texto); stroke-width: 2;
+  stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+/* El aviso TAPA el visor con el fondo del marco, opaco: sobre un video el
+   contraste no se puede medir, sobre el marco si. Es el que dice «Pon el
+   telefono en vertical» y por que no hay camara. */
+.fcar-aviso { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center;
+  font-size: 15px; background: var(--marco-fondo); color: var(--marco-texto); }
+.fcar-acciones, .fcar-otras { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fcar-otras:empty { display: none; }
 
 /* Carga de PDF — R43. La zona de soltar es lo único que este elemento aporta
    de dibujo nuevo: el disparador, el progreso y el icono ya existían. El borde

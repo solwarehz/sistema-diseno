@@ -1,5 +1,5 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.155.1
+   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.156.0
 
    ARCHIVO GENERADO. No editar a mano.
    Se EXTRAE del catálogo con `node sistema/componentes/extraer.mjs`, así que
@@ -105,7 +105,7 @@
     --dur-trazo: 0.01ms;
   }
 }
-:root{ --mmi-componentes: 1.155.1; }
+:root{ --mmi-componentes: 1.156.0; }
 
 /* ───────────────────────────────────────────────────────────────────────────
    BOTÓN — 32 reglas · clases .btn-*
@@ -405,6 +405,28 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .cid-paso{ font-size: 13px; color: var(--texto-secundario); margin: 0 0 12px; }
 .cid-visor-img{ display: block; max-width: 100%; max-height: 60vh;
   border-radius: 6px; border: 1px solid var(--borde); }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   FOTO DE CARNET — 12 reglas · clases .fcar-*
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.fcar{ display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.fcar-visor, .fcar .ci-marco-editor{ position: relative; overflow: hidden;
+  width: min(100%, 18rem, 41vh); width: min(100%, 18rem, 41svh); aspect-ratio: 3 / 4;
+  border-radius: 6px; background: var(--marco-fondo); }
+.fcar-video, .fcar-img{ display: block; width: 100%; height: 100%; object-fit: cover; }
+.fcar-espejo{ transform: scaleX(-1); }
+.fcar .ci-lienzo{ width: 100%; height: 100%; border: 0; }
+.fcar .ci-editor{ width: 100%; }
+.fcar-guia{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fcar-velo{ fill: var(--marco-fondo); opacity: .5; }
+.fcar-linea{ fill: none; stroke: var(--marco-texto); stroke-width: 2;
+  stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+.fcar-aviso{ position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center;
+  font-size: 15px; background: var(--marco-fondo); color: var(--marco-texto); }
+.fcar-acciones, .fcar-otras{ display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fcar-otras:empty{ display: none; }
 
 /* ───────────────────────────────────────────────────────────────────────────
    ÁREA DE TEXTO — 9 reglas · clases .ta-*

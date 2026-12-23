@@ -33,6 +33,7 @@ import { PanelPrivilegios, type ModuloPrivilegios, type ValorPrivilegios,
   type ColumnaPrivilegios } from '../../componentes/src/PanelPrivilegios';
 import { Chip } from '../../componentes/src/Chip';
 import { VistaPreviaCorreo } from '../../componentes/src/VistaPreviaCorreo';
+import { FotoCarnet } from '../../componentes/src/FotoCarnet';
 
 /** La misma navegación que enseña la maqueta de al lado, para comparar. */
 const NAV: GrupoNav[] = [
@@ -705,3 +706,32 @@ if (enCorreo) createRoot(enCorreo).render(
     html={CORREO_VIVO_HTML}
   />,
 );
+
+/* R179 · La foto de carnet, viva: la única forma de ver la cámara, el giro y la
+   salida por archivo. En una pestaña sin cámara cae en «Elegir un archivo». */
+const enFotoCarnet = document.getElementById('fcar-vivo');
+if (enFotoCarnet) {
+  /* Las páginas del catálogo solo se ocultan: sin esto, la demo seguía montada
+     y la cámara encendida al pasar a otra página. Se monta al entrar en la
+     suya y se DESMONTA al salir, que es lo que hace el formulario del producto
+     al cancelar. */
+  let raizFoto: ReturnType<typeof createRoot> | null = null;
+  const verFoto = () => {
+    const aqui = location.hash === '#fotocarnet';
+    if (aqui && !raizFoto) {
+      raizFoto = createRoot(enFotoCarnet);
+      raizFoto.render(
+        <FotoCarnet
+          etiqueta="Foto del alumno"
+          nota="Cabeza y hombros, de frente y sin gorra."
+          onCambio={() => {}}
+        />,
+      );
+    } else if (!aqui && raizFoto) {
+      raizFoto.unmount();
+      raizFoto = null;
+    }
+  };
+  verFoto();
+  window.addEventListener('hashchange', verFoto);
+}

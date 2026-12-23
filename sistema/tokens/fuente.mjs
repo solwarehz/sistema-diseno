@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.155.1";
+export const VERSION = "1.156.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,30 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.156.0', fecha: '2026-12-23',
+    que: 'FotoCarnet: la foto de carnet tomada con la camara dentro de la pantalla, con la silueta de un busto como guia, recorte vertical 3:4 a 600x800 y aviso «Pon el telefono en vertical» que apaga el disparo (R179)',
+    porque:
+      'R179 (SPEC Talleres 16, Asistencia > Fotos): el personal fotografia a cada alumno de un taller, salon por salon y '
+      + 'hasta treinta seguidos, y CargaImagen abria la app de camara del sistema, donde no se puede dibujar guia ni '
+      + 'controlar el giro: cada foto salia distinta. FotoCarnet abre la camara con getUserMedia dentro del formulario '
+      + '(sin capas: el producto no las usa), trasera por omision y frontal a un boton; encima, la silueta del busto en '
+      + 'SVG con velo fuera. Lo que se ve es lo que sale: el recorte 3:4 centrado, a 600x800 en WebP (JPEG donde no hay '
+      + 'WebP). Safari no deja bloquear el giro, asi que se detecta: matchMedia y, ademas, la gravedad, que caza el '
+      + 'telefono de lado con el giro de pantalla bloqueado (la foto saldria tumbada). Solo en tactil. Tomar, revisar, '
+      + 'volver a tomar o aceptar. Sin camara, sin permiso o sin https, el mensaje en su sitio y «Elegir un archivo» con '
+      + 'EditorEncuadre en el mismo 3:4 y la misma silueta. La camara se apaga al aceptar, al desmontar, al ocultarse '
+      + 'la pestana y antes de cambiar de camara; una foto en revision no se pierde al cambiar de app. La luz se '
+      + 'ajusta sola, medida en el ovalo de la cara (niveles, color, exposicion hacia un rango, no hacia un valor: '
+      + 'una cara bien expuesta de cualquier tono no se toca), con el interruptor «Ajustar la luz» en la revision; '
+      + 'sin filtros de retrato. Android primero: en iPhone WebKit no codifica WebP y sale JPEG, que convierte el '
+      + 'servidor del producto (decision del responsable). La gravedad se lee contra la pantalla, para las tablets '
+      + 'apaisadas de origen. EditorEncuadre gana superposicion, reserva y exportar (por omision CargaImagen y CargaId '
+      + 'no cambian) y el arrastre convierte px de pantalla a px de lienzo (factor 1 sin escala). Sin tokens nuevos: '
+      + 'marco-fondo y marco-texto, ya medidos.',
+    tokens: { alta: [], baja: [] },
+    rompe: [],
+  },
   {
     v: '1.155.1', fecha: '2026-12-11',
     que: 'Las maquetas del menu en el catalogo se quedan dentro de su recuadro en el telefono, y la desplegada marca una sola pantalla en curso (parche del catalogo, sin requerimiento; el paquete no cambia)',
