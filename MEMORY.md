@@ -5,7 +5,7 @@ aporte.
 
 ## Estado actual (2026-12-23)
 
-- **v1.156.0 EN EL PR #19 (`work` → `main`), SIN MERGEAR NI PUBLICAR** (R179, SPEC Talleres 16): `FotoCarnet` (prefijo `fcar-`; `fc-` es del campo
+- **v1.156.0 PUBLICADA (PR #19 y #20; etiqueta y ZIP) Y VERIFICADA INSTALANDO LA ETIQUETA CON TS 5.9 Y 7.1** (R179, SPEC Talleres 16): `FotoCarnet` (prefijo `fcar-`; `fc-` es del campo
   de fecha). Cámara en vivo inline (sin capas), silueta de busto SVG, recorte 3:4 a 600×800 (WebP; JPEG sin WebP vía
   `lienzoABlob`), giro por `matchMedia` + gravedad solo en táctil, salida por archivo con `EditorEncuadre` (`superposicion`,
   `reserva`). Medido en Chrome con cámara simulada (`--use-fake-device-for-media-stream`, config en el scratchpad, canal
