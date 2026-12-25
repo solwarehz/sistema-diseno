@@ -13448,9 +13448,9 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
 .tna-editar { position: absolute; top: 8px; right: 8px; z-index: 1; }
 
 /* R180 · TARJETA DE RETRATO — elegir a una persona por la cara.
-   La foto es el Avatar llenando el marco: de el salen el encuadre que mira a la
-   cara y la caida a las iniciales. 3:4 porque es lo que entrega FotoCarnet: no
-   se recorta nada. Las reglas llevan dos clases porque .tn y .avatar-fluido
+   La foto es el Avatar llenando el marco: de el salen el color estable por
+   persona y la caida a las iniciales. 3:4 porque es lo que entrega FotoCarnet:
+   esa no pierde nada. Las reglas llevan dos clases porque .tn y .avatar-fluido
    declaran lo mismo y el empate lo decidiria el orden de la hoja.
    Moderna sin colores nuevos: relieve del sistema, marco fino y jerarquia. */
 .tn.tret { width: 100%; max-width: 240px; height: 100%; text-align: center;
@@ -13478,7 +13478,11 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
 .tret:hover .tret-pila { color: var(--accion); }
 /* El movimiento, solo con raton y si no se pidio menos: en tactil el hover se
    queda pegado despues de tocar. La cara se acerca DENTRO de su marco. */
-.tret .tret-avatar img { transition: transform var(--dur-media) var(--curva); }
+/* LA FOTO NO SE DEFORMA NUNCA: cubre el marco, lo que sobra se recorta y queda
+   SIEMPRE CENTRADA (decision del responsable, 2026-12-25). El Avatar encuadra
+   al 10 % del alto porque en un circulo de 48 px se perdia la cabeza; aqui no. */
+.tret .tret-avatar img { object-fit: cover; object-position: 50% 50%;
+  transition: transform var(--dur-media) var(--curva); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tret:hover .tret-avatar img { transform: scale(1.04); }
 }

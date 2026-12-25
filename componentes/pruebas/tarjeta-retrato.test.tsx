@@ -66,6 +66,9 @@ describe('la hoja que viaja', () => {
     expect(regla('.tret-foto')).toContain('aspect-ratio: 3 / 4');
     expect(regla('.tret .tret-avatar:has(img)')).toMatch(/width: 100%; height: 100%;\s+max-width: none/);
   });
+  it('la foto no se deforma: se recorta al marco, centrada', () => {
+    expect(regla('.tret .tret-avatar img')).toMatch(/object-fit: cover; object-position: 50% 50%;/);
+  });
   it('el nombre envuelve y va centrado; suelta, la tarjeta tiene tope', () => {
     expect(regla('.tret-nom')).toContain('overflow-wrap: anywhere');
     expect(regla('.tret-nom')).not.toMatch(/nowrap|ellipsis|line-clamp/);

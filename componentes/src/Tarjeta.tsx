@@ -177,13 +177,14 @@ export function TarjetaAccion({
  *
  * NO ES UN MODO DE `TarjetaAccion`: aquella recorta a 16:9, y una foto de
  * carnet vertical pierde la cara; y lleva siempre un botón al pie. Aquí la
- * proporción es 3:4, la misma que entrega `FotoCarnet`: no se recorta nada.
+ * proporción es 3:4, la misma que entrega `FotoCarnet`: esa no pierde nada.
+ * Otra cualquiera se recorta al marco, centrada, y nunca se deforma.
  *
  * MANDA EL NOMBRE DE PILA: los hermanos comparten apellidos, así que lo que
  * distingue a uno de otro va más grande. El texto sigue entero y en su orden.
  *
- * LA FOTO ES EL `Avatar` llenando el marco; sin foto, su círculo. De él salen el encuadre que mira a
- * la cara, el color por identificador estable y la caída a las iniciales
+ * LA FOTO ES EL `Avatar` llenando el marco; sin foto, su círculo. De él
+ * salen el color por identificador estable y la caída a las iniciales
  * cuando no hay foto o no carga. El hueco de la foto mide igual en todas; el
  * alto de la tarjeta lo iguala la fila. Suelta, no pasa de 240 px de ancho.
  *

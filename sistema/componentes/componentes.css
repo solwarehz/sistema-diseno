@@ -1078,7 +1078,8 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 .tret-pila{ display: block; font-size: 16px; font-weight: 600;
   transition: color var(--dur-rapida) var(--curva); }
 .tret:hover .tret-pila{ color: var(--accion); }
-.tret .tret-avatar img{ transition: transform var(--dur-media) var(--curva); }
+.tret .tret-avatar img{ object-fit: cover; object-position: 50% 50%;
+  transition: transform var(--dur-media) var(--curva); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tret:hover .tret-avatar img{ transform: scale(1.04); }
 }

@@ -7,7 +7,7 @@ aporte.
 
 - **v1.157.0 en `work`, SIN PR ni publicar** (R180, Talleres «Informe»): `TarjetaRetrato` y `CuadriculaRetratos` (prefijo
   `tret-`, en `Tarjeta.tsx`). Componente nuevo y no un modo de `TarjetaAccion` (16:9 y botón fijo). Foto 3:4 porque es lo
-  que da `FotoCarnet`; aspecto moderno (usuario, 2026-12-25): marco de 4 px, relieve, nombre de pila destacado; la foto es el `Avatar` (encuadre, color e iniciales ya resueltos). Tres agentes (contrato, paquete, navegador): sin
+  que da `FotoCarnet`; aspecto moderno (usuario, 2026-12-25): foto recortada al marco, nunca deformada y SIEMPRE centrada, marco de 4 px, relieve, nombre de pila destacado; la foto es el `Avatar` (encuadre, color e iniciales ya resueltos). Tres agentes (contrato, paquete, navegador): sin
   defectos graves; corregido: columnas según el CONTENEDOR (sin `@media`; 2 siempre, 6 desde 876 px), tope de 240 px a la
   tarjeta suelta, y fuera `text-wrap: balance` (partía los apellidos). No probado en Safari ni en un teléfono real.
   - Radios: solo 3, 6 y 999; la esquina de una foto se recorta con `overflow: hidden` en la tarjeta. Los ejemplos de código del
