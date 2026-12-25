@@ -63,14 +63,14 @@ getComputedStyle(document.documentElement).getPropertyValue('--mmi-version').tri
 getComputedStyle(document.documentElement).getPropertyValue('--mmi-componentes').trim()
 ```
 
-Si la primera dice `1.148.0` y las de abajo dicen otra cosa, **es el servidor**:
-§1bis. Si la primera ya dice otra cosa, **es npm**: vuelvan al bloque de arriba.
+Si la primera dice la versión que pidieron y las de abajo dicen otra cosa, **es el
+servidor**: §1bis. Si la primera ya dice otra cosa, **es npm**: vuelvan al bloque de arriba.
 
 > **Lo que no pudimos probar, y se dice.** Estos comandos no se ejecutaron
 > contra el repositorio desde nuestra máquina —el contenedor del sistema de
 > diseño no tiene `git` ni credenciales de GitHub—, así que el que garantiza el
-> resultado es **el paso de comprobación**, no la receta. Lo que sí está
-> verificado de punta a punta es la etiqueta: `v1.148.0` en el remoto apunta al
+> resultado es **el paso de comprobación**, no la receta. Lo que sí
+> se verificó de punta a punta, con la v1.148.0, es la etiqueta: `v1.148.0` en el remoto apunta al
 > commit `4ddb33f`, el mismo de `main`, y ahí `package.json` dice `1.148.0` y
 > `--mmi-version` y `--mmi-componentes` dicen `1.148.0`. **Si al comprobar les
 > sale otra cosa, es de su lado y no de la entrega.**
@@ -185,7 +185,7 @@ midió el 2026-09-11 y hasta entonces este apartado daba a entender que sí:
 
 | | `npm install` | ZIP |
 |---|---|---|
-| Archivos | **82** | **60** |
+| Archivos | **96** | **69** |
 | **El catálogo** | **no** | **sí** (`catalogo/index.html`) |
 | **Los candados** | **los 17**, y 2 de los 3 generadores | **4** (contraste, color, lint y su configuración) |
 | `package.json` | sí | **no** — por eso el comando de comprobación del §1 no sirve aquí |

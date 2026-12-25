@@ -3663,9 +3663,10 @@ const RETRATOS = [
 const cuadriculaRetratos = (etiqueta, personas) => `<ul class="tret-cuadricula" role="list" aria-label="${etiqueta}">${personas.map((p) => `<li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-${rankColor(p.id)} tret-avatar" title="${p.nombre}">${p.foto ? `<img src="${RETRATO_MUESTRA}" alt="">` : rankIniciales(p.nombre)}</span></span><span class="tret-nom">${p.nombre}</span></button></li>`).join('')}</ul>`;
 
 const pagTarjeta = `
-<p class="pag-intro">Dos componentes con el mismo nombre y trabajos distintos. La
+<p class="pag-intro">Cuatro componentes con el mismo nombre y trabajos distintos. La
 <strong>tarjeta de persona</strong> se lee en bloque, de un vistazo y a decenas. La
-<strong>tarjeta normal</strong> agrupa contenido en una pantalla.</p>
+<strong>tarjeta normal</strong> agrupa contenido en una pantalla. La <strong>de acción</strong>
+lleva a un sitio, y la <strong>de retrato</strong> sirve para elegir a una persona por la cara.</p>
 
 <h3 class="sub-seccion">Tarjeta de persona — control de asistencia</h3>
 <p class="seccion-sub">Foto o iniciales, apellidos y nombre, cargo, estado y hora de marca. Para mirar treinta a la vez y saber quién falta <strong>sin leer una por una</strong>.</p>
@@ -3819,7 +3820,7 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
     <tr><td class="num">2</td><td><strong>Nunca opacidad</strong> para atenuar. Medido: a 0,6 ya incumple AA.</td></tr>
     <tr><td class="num">3</td><td>«Aún no marca» ≠ «Falta». No pintes de rojo a quien todavía puede llegar.</td></tr>
     <tr><td class="num">4</td><td>El avatar nunca identifica solo. <strong>El nombre va siempre.</strong></td></tr>
-    <tr><td class="num">5</td><td>Si toda la tarjeta navega, es un <code>&lt;a&gt;</code>. Si tiene varias acciones dentro, <strong>no</strong> es pulsable entera.</td></tr>
+    <tr><td class="num">5</td><td>Si toda la tarjeta navega, es un <code>&lt;a&gt;</code>; si elige o actúa, un <code>&lt;button&gt;</code>. Si tiene varias acciones dentro, <strong>no</strong> es pulsable entera.</td></tr>
     <tr><td class="num">6</td><td>El estado lleva texto, no solo color. Se lee «Tardanza», no se deduce del ámbar.</td></tr>
   </tbody>
 </table>
@@ -13449,24 +13450,25 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
    declaran lo mismo y el empate lo decidiria el orden de la hoja.
    La esquina de la foto la recorta la tarjeta: el anillo de foco va por fuera
    de la caja y overflow no lo toca. */
-.tn.tret { width: 100%; height: 100%; text-align: center; overflow: hidden; }
+.tn.tret { width: 100%; max-width: 240px; height: 100%; text-align: center; overflow: hidden; }
+/* El tope es para la tarjeta SUELTA: sin el, en un contenedor de 1248 px la foto
+   media 1707 de alto. En la cuadricula manda la columna. */
+.tret-cuadricula > li > .tret { max-width: none; }
 .tret-foto { display: block; }
 .tret .tret-avatar { width: 100%; max-width: none; aspect-ratio: 3 / 4;
   border-radius: 0; font-size: 34px; }
 /* El nombre ENVUELVE y nunca se corta; la fila entera crece con el mas largo. */
 .tret-nom { padding: 12px 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
-  overflow-wrap: anywhere; text-wrap: balance; transition: color var(--dur-rapida) var(--curva); }
+  overflow-wrap: anywhere; transition: color var(--dur-rapida) var(--curva); }
 .tret:hover .tret-nom { color: var(--accion); }
-/* Dos por fila en el telefono. Con sitio, columnas de 136 px como minimo y de un
-   sexto del ancho como maximo: por eso nunca pasan de seis. Los 61 px son los
-   cinco huecos de 12 mas uno de holgura para el redondeo: con 60 justos, un
-   decimal de mas tiraria la sexta. auto-fill, como .tn-cuadricula. */
+/* MANDA EL CONTENEDOR, no la ventana: en un panel estrecho de una pantalla ancha
+   tienen que salir dos, igual que en el telefono. La columna mide 136 px como
+   minimo; si no caben dos, la mitad; y nunca menos de un sexto, por eso no pasan
+   de seis. 13 y 61 px son los huecos de 12 mas uno de holgura para el redondeo:
+   justos, un decimal de mas tiraria la ultima. auto-fill, como .tn-cuadricula. */
 .tret-cuadricula { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  grid-template-columns: repeat(auto-fill, minmax(max(min(136px, (100% - 13px) / 2), (100% - 61px) / 6), 1fr)); }
 .tret-cuadricula > li { min-width: 0; }
-@media (min-width: 520px) {
-  .tret-cuadricula { grid-template-columns: repeat(auto-fill, minmax(max(136px, (100% - 61px) / 6), 1fr)); }
-}
 
 /* Chip de estado */
 .chip-sup { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 8px; }

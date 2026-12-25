@@ -181,7 +181,8 @@ export function TarjetaAccion({
  *
  * LA FOTO ES EL `Avatar`, sin el círculo. De él salen el encuadre que mira a
  * la cara, el color por identificador estable y la caída a las iniciales
- * cuando no hay foto o no carga, en el mismo hueco: todas miden igual.
+ * cuando no hay foto o no carga. El hueco de la foto mide igual en todas; el
+ * alto de la tarjeta lo iguala la fila. Suelta, no pasa de 240 px de ancho.
  *
  * Va `aria-hidden`: el nombre está escrito debajo, y las iniciales se leerían
  * delante de él. La tarjeta entera es un solo `<button>`.
@@ -217,7 +218,8 @@ export function TarjetaRetrato({ id, nombre, foto, onElegir, className = '' }: T
  * CUADRÍCULA DE RETRATOS — R180
  *
  * Dos por fila en un teléfono y hasta seis cuando hay sitio, nunca más: con
- * siete la cara vuelve a ser pequeña. Con pocas personas las tarjetas
+ * siete la cara vuelve a ser pequeña. Manda el ancho del contenedor, no el de
+ * la ventana. Con la lista vacía no pinta nada: el aviso lo pone el producto. Con pocas personas las tarjetas
  * conservan su ancho, no se estiran.
  */
 export type CuadriculaRetratosProps = {

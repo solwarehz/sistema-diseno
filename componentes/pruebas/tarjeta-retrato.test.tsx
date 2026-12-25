@@ -41,6 +41,29 @@ describe('TarjetaRetrato', () => {
   });
 });
 
+// jsdom no resuelve diseño: aquí se fija lo que la hoja ENTREGADA promete.
+describe('la hoja que viaja', () => {
+  const hoja = readFileSync(resolve(process.cwd(), '..', 'sistema', 'componentes', 'componentes.css'), 'utf8');
+  const regla = (sel: string) => {
+    const i = hoja.indexOf(`\n${sel}{`);
+    expect(i, `falta ${sel}`).toBeGreaterThan(-1);
+    return hoja.slice(i, hoja.indexOf('}', i));
+  };
+
+  it('la foto va en 3:4 y sin el tope de 48 px del avatar', () => {
+    expect(regla('.tret .tret-avatar')).toMatch(/max-width: none; aspect-ratio: 3 \/ 4;/);
+  });
+  it('el nombre envuelve y va centrado; suelta, la tarjeta tiene tope', () => {
+    expect(regla('.tret-nom')).toContain('overflow-wrap: anywhere');
+    expect(regla('.tret-nom')).not.toMatch(/nowrap|ellipsis|line-clamp/);
+    expect(regla('.tn.tret')).toMatch(/max-width: 240px;.*text-align: center/);
+  });
+  it('dos columnas como mínimo y seis como máximo, según el contenedor', () => {
+    expect(regla('.tret-cuadricula')).toContain(
+      'repeat(auto-fill, minmax(max(min(136px, (100% - 13px) / 2), (100% - 61px) / 6), 1fr))');
+  });
+});
+
 describe('CuadriculaRetratos', () => {
   it('es una lista con nombre y entrega el id de la persona elegida', async () => {
     const u = userEvent.setup();
