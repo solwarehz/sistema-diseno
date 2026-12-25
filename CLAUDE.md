@@ -12,7 +12,7 @@ La implementación ejecutable de `SISTEMA-DE-DISENO.md` (**MMI-DS**), el sistema
 Colegio Albert Einstein, Huaraz. El documento es la **especificación**; esto es el **código**. Si
 discrepan, gana el de versión más alta y se corrige el otro en el mismo commit.
 
-**Estado actual: v1.156.0** — R179: `FotoCarnet`, la foto de carnet con la cámara dentro de la pantalla, silueta de busto, recorte vertical 3:4 y aviso de teléfono en horizontal que apaga el disparo; sobre la v1.155.1 (parche del catálogo: maquetas del menú en el teléfono).
+**Estado actual: v1.157.0** — R180: `TarjetaRetrato` y `CuadriculaRetratos`, elegir a una persona por la cara (foto 3:4 y nombre, toda la tarjeta un solo botón); sobre la v1.156.0 (R179: `FotoCarnet`, la foto de carnet con la cámara dentro de la pantalla).
 El detalle vive en [`memoria/01-estado.md`](memoria/01-estado.md); **este número es lo único que se toca aquí**.
 
 ## 2 · Lo primero al abrir sesión

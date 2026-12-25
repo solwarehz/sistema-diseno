@@ -3,9 +3,17 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 
-## Estado actual (2026-12-23)
+## Estado actual (2026-12-25)
 
-- **v1.156.0 EN EL PR #19 (`work` → `main`), SIN MERGEAR NI PUBLICAR** (R179, SPEC Talleres 16): `FotoCarnet` (prefijo `fcar-`; `fc-` es del campo
+- **v1.157.0 en `work`, SIN PR ni publicar** (R180, Talleres «Informe»): `TarjetaRetrato` y `CuadriculaRetratos` (prefijo
+  `tret-`, en `Tarjeta.tsx`). Componente nuevo y no un modo de `TarjetaAccion` (16:9 y botón fijo). Foto 3:4 porque es lo
+  que da `FotoCarnet`; aspecto moderno (usuario, 2026-12-25): foto recortada al marco, nunca deformada y SIEMPRE centrada, marco de 4 px, relieve, nombre de pila destacado; la foto es el `Avatar` (encuadre, color e iniciales ya resueltos). Tres agentes (contrato, paquete, navegador): sin
+  defectos graves; corregido: columnas según el CONTENEDOR (sin `@media`; 2 siempre, 6 desde 876 px), tope de 240 px a la
+  tarjeta suelta, y fuera `text-wrap: balance` (partía los apellidos). No probado en Safari ni en un teléfono real.
+  - Radios: solo 3, 6 y 999; la esquina de una foto se recorta con `overflow: hidden` en la tarjeta. Los ejemplos de código del
+    catálogo se compilan (`verificar-copia`): sin variables sueltas. El contenedor `ds` debe estar arriba antes del cascarón.
+
+- **v1.156.0 PUBLICADA (PR #19 y #20; etiqueta y ZIP) Y VERIFICADA INSTALANDO LA ETIQUETA CON TS 5.9 Y 7.1** (R179, SPEC Talleres 16): `FotoCarnet` (prefijo `fcar-`; `fc-` es del campo
   de fecha). Cámara en vivo inline (sin capas), silueta de busto SVG, recorte 3:4 a 600×800 (WebP; JPEG sin WebP vía
   `lienzoABlob`), giro por `matchMedia` + gravedad solo en táctil, salida por archivo con `EditorEncuadre` (`superposicion`,
   `reserva`). Medido en Chrome con cámara simulada (`--use-fake-device-for-media-stream`, config en el scratchpad, canal

@@ -1,4 +1,4 @@
-# Actualizar al sistema de diseño v1.156.0
+# Actualizar al sistema de diseño v1.157.0
 
 Para el área de sistemas. Esto es todo lo que cambia y todo lo que hay que
 hacer, vengas de la **v1.7.0** —la que se entregó en su momento— o de la
@@ -9,7 +9,7 @@ hacer, vengas de la **v1.7.0** —la que se entregó en su momento— o de la
 ## 1 · Instalar
 
 ```bash
-npm install "github:solwarehz/sistema-diseno#v1.156.0"
+npm install "github:solwarehz/sistema-diseno#v1.157.0"
 ```
 
 **Usa la etiqueta.** Sin ella npm instala `main`, que hoy tiene esta misma
@@ -46,7 +46,7 @@ rm -rf node_modules/sistema-diseno-ae
 npm cache clean --force
 
 # 2 · y ahora sí
-npm install "github:solwarehz/sistema-diseno#v1.156.0"
+npm install "github:solwarehz/sistema-diseno#v1.157.0"
 ```
 
 **Y después comprueben, no confíen** — son dos preguntas distintas y hacen falta
@@ -63,14 +63,14 @@ getComputedStyle(document.documentElement).getPropertyValue('--mmi-version').tri
 getComputedStyle(document.documentElement).getPropertyValue('--mmi-componentes').trim()
 ```
 
-Si la primera dice `1.148.0` y las de abajo dicen otra cosa, **es el servidor**:
-§1bis. Si la primera ya dice otra cosa, **es npm**: vuelvan al bloque de arriba.
+Si la primera dice la versión que pidieron y las de abajo dicen otra cosa, **es el
+servidor**: §1bis. Si la primera ya dice otra cosa, **es npm**: vuelvan al bloque de arriba.
 
 > **Lo que no pudimos probar, y se dice.** Estos comandos no se ejecutaron
 > contra el repositorio desde nuestra máquina —el contenedor del sistema de
 > diseño no tiene `git` ni credenciales de GitHub—, así que el que garantiza el
-> resultado es **el paso de comprobación**, no la receta. Lo que sí está
-> verificado de punta a punta es la etiqueta: `v1.148.0` en el remoto apunta al
+> resultado es **el paso de comprobación**, no la receta. Lo que sí
+> se verificó de punta a punta, con la v1.148.0, es la etiqueta: `v1.148.0` en el remoto apunta al
 > commit `4ddb33f`, el mismo de `main`, y ahí `package.json` dice `1.148.0` y
 > `--mmi-version` y `--mmi-componentes` dicen `1.148.0`. **Si al comprobar les
 > sale otra cosa, es de su lado y no de la entrega.**
@@ -90,7 +90,7 @@ está en marcha tiene el código viejo en memoria, y su caché de compilación n
 se entera de que cambió algo dentro de `node_modules`.
 
 ```bash
-npm install "github:solwarehz/sistema-diseno#v1.156.0"
+npm install "github:solwarehz/sistema-diseno#v1.157.0"
 # y ENTONCES, sin excepción:
 docker compose restart <su-servicio>     # o el reinicio que usen
 # si aun así ven lo de antes, tiren la caché de compilación —y reinicien OTRA
@@ -154,19 +154,19 @@ familia entera de ese defecto.
 
 Cada versión se publica también como ZIP, adjunto a su publicación en GitHub:
 
-**<https://github.com/solwarehz/sistema-diseno/releases/tag/v1.156.0>**
+**<https://github.com/solwarehz/sistema-diseno/releases/tag/v1.157.0>**
 
 O desde la línea de órdenes:
 
 ```bash
-gh release download v1.156.0 --repo solwarehz/sistema-diseno
+gh release download v1.157.0 --repo solwarehz/sistema-diseno
 ```
 
 Son **69 archivos**: tokens, hoja de estilos, los **52 módulos de componente**
 —42 en la raíz, `index.ts`, y nueve de `interno/`—, el contrato de
 comportamiento, y **el catálogo**, que se abre sin conexión.
 
-Los 52 módulos entregan **43 componentes con página en el catálogo** y **184
+Los 52 módulos entregan **45 componentes con página en el catálogo** y **188
 exportaciones** en total: algunos módulos exportan más de un componente, y los
 de `interno/` no tienen página porque no se usan sueltos.
 
@@ -185,7 +185,7 @@ midió el 2026-09-11 y hasta entonces este apartado daba a entender que sí:
 
 | | `npm install` | ZIP |
 |---|---|---|
-| Archivos | **82** | **60** |
+| Archivos | **96** | **69** |
 | **El catálogo** | **no** | **sí** (`catalogo/index.html`) |
 | **Los candados** | **los 17**, y 2 de los 3 generadores | **4** (contraste, color, lint y su configuración) |
 | `package.json` | sí | **no** — por eso el comando de comprobación del §1 no sirve aquí |

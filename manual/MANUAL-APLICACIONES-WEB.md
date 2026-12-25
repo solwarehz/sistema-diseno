@@ -314,11 +314,12 @@ equipo fue a mirar— siguió diciendo lo contrario. Lo cazó una auditoría.
 
 Esa anatomía **ya está construida**: es `TarjetaPersona`. No se maqueta a mano.
 
-### 5.5 Tarjetas: cuál de las tres, y la cuadrícula
+### 5.5 Tarjetas: cuál de las cuatro, y la cuadrícula
 
 | Cuándo | Componente |
 |---|---|
 | Una persona: avatar, cargo, estado con chip | `TarjetaPersona` |
+| **Elegir a una persona por la cara**: foto grande en 3:4 y nombre | `TarjetaRetrato`, en `CuadriculaRetratos` |
 | **Una tarjeta que lleva a una pantalla**, con imagen arriba | `TarjetaAccion` |
 | Cualquier otra cosa: contenido suelto, cabecera, acciones al pie | `Tarjeta` |
 

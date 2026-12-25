@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.156.0";
+export const VERSION = "1.157.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,19 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.157.0', fecha: '2026-12-25',
+    que: 'TarjetaRetrato y CuadriculaRetratos: elegir a una persona por la cara, con la foto en 3:4 y solo el nombre, dos por fila en el telefono y hasta seis en escritorio (R180)',
+    porque:
+      'R180 (Talleres, Informe): la secretaria busca por el DNI de un familiar, le salen sus hijos y reconoce al alumno '
+      + 'por la cara. TarjetaAccion recorta a 16:9 —corta la cara de una foto de carnet— y lleva siempre un boton; '
+      + 'TarjetaPersona no se toca y su foto mide 40 px. Componente nuevo y no un modo de aquellas, porque no comparte '
+      + 'ni la proporcion ni el pie. La foto es el Avatar llenando un marco 3:4, el de FotoCarnet; sin ella, su circulo sobre neutro: el encuadre, el color '
+      + 'y la caida a las iniciales ya estaban resueltos alli. Toda la tarjeta es un solo boton; el nombre de pila manda '
+      + 'sobre los apellidos, que los hermanos comparten, y envuelve sin cortarse. Sin tokens nuevos.',
+    tokens: { alta: [], baja: [] },
+    rompe: [],
+  },
   {
     v: '1.156.0', fecha: '2026-12-23',
     que: 'FotoCarnet: la foto de carnet tomada con la camara dentro de la pantalla, con la silueta de un busto como guia, recorte vertical 3:4 a 600x800 y aviso «Pon el telefono en vertical» que apaga el disparo (R179)',

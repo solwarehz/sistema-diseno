@@ -276,6 +276,16 @@ const MEDIO_MUESTRA = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   + '</svg>'
 );
 
+// R180 · La muestra vertical, en el 3:4 que entrega FotoCarnet: un busto, no
+// una persona inventada. Mismo criterio que MEDIO_MUESTRA: solo currentColor.
+const RETRATO_MUESTRA = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80">'
+  + '<rect width="60" height="80" fill="currentColor" opacity=".15"/>'
+  + '<ellipse cx="30" cy="30" rx="13" ry="17" fill="currentColor" opacity=".45"/>'
+  + '<path d="M4 80c0-19 11-28 26-28s26 9 26 28z" fill="currentColor" opacity=".45"/>'
+  + '</svg>'
+);
+
 // ── Maquetas ────────────────────────────────────────────────────────────────
 
 const maquetaWeb = `
@@ -3640,10 +3650,27 @@ const tarjetaPersona = ([nombre, cargo, est, etiqueta, hora, conFoto]) => `
     </div>
   </article>`;
 
+// R180 · El marcado de TarjetaRetrato y CuadriculaRetratos, letra por letra: lo
+// compara la prueba tarjeta-retrato.
+const RETRATOS = [
+  { id: '71234567', nombre: 'QUISPE MAMANI, Rosa', foto: true },
+  { id: '71234568', nombre: 'QUISPE MAMANI, Luis Alberto', foto: false },
+  { id: '71234569', nombre: 'QUISPE HUAYLLAHUAMAN, María de los Ángeles', foto: true },
+  { id: '71234570', nombre: 'QUISPE ROJAS, Iván', foto: false },
+  { id: '71234571', nombre: 'QUISPE ROJAS, Ana', foto: true },
+  { id: '71234572', nombre: 'QUISPE ROJAS, Pedro', foto: true },
+];
+const nombreRetrato = (n) => {
+  const [ape, pila] = [n.slice(0, n.indexOf(',') + 1), n.slice(n.indexOf(',') + 1).trim()];
+  return `<span class="tret-ape">${ape}</span> <span class="tret-pila">${pila}</span>`;
+};
+const cuadriculaRetratos = (etiqueta, personas) => `<ul class="tret-cuadricula" role="list" aria-label="${etiqueta}">${personas.map((p) => `<li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-${rankColor(p.id)} tret-avatar" title="${p.nombre}">${p.foto ? `<img src="${RETRATO_MUESTRA}" alt="">` : rankIniciales(p.nombre)}</span></span><span class="tret-nom">${nombreRetrato(p.nombre)}</span></button></li>`).join('')}</ul>`;
+
 const pagTarjeta = `
-<p class="pag-intro">Dos componentes con el mismo nombre y trabajos distintos. La
+<p class="pag-intro">Cuatro componentes con el mismo nombre y trabajos distintos. La
 <strong>tarjeta de persona</strong> se lee en bloque, de un vistazo y a decenas. La
-<strong>tarjeta normal</strong> agrupa contenido en una pantalla.</p>
+<strong>tarjeta normal</strong> agrupa contenido en una pantalla. La <strong>de acción</strong>
+lleva a un sitio, y la <strong>de retrato</strong> sirve para elegir a una persona por la cara.</p>
 
 <h3 class="sub-seccion">Tarjeta de persona — control de asistencia</h3>
 <p class="seccion-sub">Foto o iniciales, apellidos y nombre, cargo, estado y hora de marca. Para mirar treinta a la vez y saber quién falta <strong>sin leer una por una</strong>.</p>
@@ -3783,6 +3810,13 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
   </div>
 </div>
 
+<h3 class="sub-seccion">Tarjeta de retrato</h3>
+<p class="parrafo">Para <strong>elegir a una persona por la cara</strong>: la foto grande, el nombre y nada más. La tarjeta entera es un solo botón. La foto va en <strong>3:4</strong>, la proporción que entrega <code>FotoCarnet</code>, así que no se recorta. Sin foto, o si no carga, salen las iniciales en el mismo hueco. Manda el <strong>nombre de pila</strong>: los hermanos comparten apellidos.</p>
+<div class="bloque">
+  ${cuadriculaRetratos('Alumnos de la familia Quispe', RETRATOS)}
+</div>
+<p class="seccion-sub">Dos por fila en un teléfono y hasta seis cuando hay sitio. Un nombre largo envuelve y la fila entera crece con él: ninguno se corta.</p>
+
 <h3 class="sub-seccion">Reglas</h3>
 <table class="tabla-simple">
   <tbody>
@@ -3790,7 +3824,7 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
     <tr><td class="num">2</td><td><strong>Nunca opacidad</strong> para atenuar. Medido: a 0,6 ya incumple AA.</td></tr>
     <tr><td class="num">3</td><td>«Aún no marca» ≠ «Falta». No pintes de rojo a quien todavía puede llegar.</td></tr>
     <tr><td class="num">4</td><td>El avatar nunca identifica solo. <strong>El nombre va siempre.</strong></td></tr>
-    <tr><td class="num">5</td><td>Si toda la tarjeta navega, es un <code>&lt;a&gt;</code>. Si tiene varias acciones dentro, <strong>no</strong> es pulsable entera.</td></tr>
+    <tr><td class="num">5</td><td>Si toda la tarjeta navega, es un <code>&lt;a&gt;</code>; si elige o actúa, un <code>&lt;button&gt;</code>. Si tiene varias acciones dentro, <strong>no</strong> es pulsable entera.</td></tr>
     <tr><td class="num">6</td><td>El estado lleva texto, no solo color. Se lee «Tardanza», no se deduce del ámbar.</td></tr>
   </tbody>
 </table>
@@ -3825,6 +3859,22 @@ ${verCodigo(
 </Tarjeta>
 
 <Tarjeta href="/estudiantes/71234567" titulo="Quispe Mamani, Ana" />`
+)}
+<div style="height:10px"></div>
+${verCodigo(
+  'Tarjeta de retrato',
+  `import { CuadriculaRetratos, TarjetaRetrato } from 'sistema-diseno-ae/componentes';
+
+type Alumno = { id: string; nombre: string; foto?: string };
+
+export function ElegirAlumno({ hijos, onElegir }: { hijos: Alumno[]; onElegir: (id: string) => void }) {
+  return <CuadriculaRetratos etiqueta="Hijos de QUISPE MAMANI, Rosa" personas={hijos} onElegir={onElegir} />;
+}
+
+// Una sola, fuera de la cuadrícula:
+export function UnAlumno({ alumno, onElegir }: { alumno: Alumno; onElegir: () => void }) {
+  return <TarjetaRetrato id={alumno.id} nombre={alumno.nombre} foto={alumno.foto} onElegir={onElegir} />;
+}`
 )}`;
 
 // ── Elemento: Tabla de datos ────────────────────────────────────────────────
@@ -13396,6 +13446,54 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
    Sin este z-index el ::after se la comeria y cambiar la foto abriria la
    pagina. */
 .tna-editar { position: absolute; top: 8px; right: 8px; z-index: 1; }
+
+/* R180 · TARJETA DE RETRATO — elegir a una persona por la cara.
+   La foto es el Avatar llenando el marco: de el salen el color estable por
+   persona y la caida a las iniciales. 3:4 porque es lo que entrega FotoCarnet:
+   esa no pierde nada. Las reglas llevan dos clases porque .tn y .avatar-fluido
+   declaran lo mismo y el empate lo decidiria el orden de la hoja.
+   Moderna sin colores nuevos: relieve del sistema, marco fino y jerarquia. */
+.tn.tret { width: 100%; max-width: 240px; height: 100%; text-align: center;
+  box-shadow: var(--sombra-relieve); }
+/* El tope es para la tarjeta SUELTA: sin el, en un contenedor de 1248 px la foto
+   media 1707 de alto. En la cuadricula manda la columna. */
+.tret-cuadricula > li > .tret { max-width: none; }
+/* COMO UN CARNET: la foto va enmarcada, a 4 px del borde. Radio 3 dentro de 6:
+   las dos esquinas son concentricas. */
+.tret-foto { position: relative; display: grid; place-items: center; margin: 4px 4px 0;
+  aspect-ratio: 3 / 4; overflow: hidden; border-radius: 3px; background: var(--fondo-encabezado); }
+/* Sin foto, el Avatar es el de siempre, un circulo, sobre un hueco neutro: una
+   placa entera de color gritaba mas que las caras de al lado. */
+.tret .tret-avatar { width: 70%; max-width: 88px; font-size: 34px; }
+/* Con foto, llena el hueco. Mientras carga se ve el neutro, no el color. */
+.tret .tret-avatar:has(img) { position: absolute; inset: 0; width: 100%; height: 100%;
+  max-width: none; border-radius: 0; background: transparent; }
+/* El nombre ENVUELVE y nunca se corta; la fila entera crece con el mas largo.
+   Manda el de PILA: los hermanos comparten apellidos, y lo que distingue a uno
+   de otro es lo que se lee mas grande. */
+.tret-nom { padding: 12px 8px; line-height: 1.3; overflow-wrap: anywhere; }
+.tret-ape { display: block; font-size: 13px; color: var(--texto-secundario); }
+.tret-pila { display: block; font-size: 16px; font-weight: 600;
+  transition: color var(--dur-rapida) var(--curva); }
+.tret:hover .tret-pila { color: var(--accion); }
+/* El movimiento, solo con raton y si no se pidio menos: en tactil el hover se
+   queda pegado despues de tocar. La cara se acerca DENTRO de su marco. */
+/* LA FOTO NO SE DEFORMA NUNCA: cubre el marco, lo que sobra se recorta y queda
+   SIEMPRE CENTRADA (decision del responsable, 2026-12-25). El Avatar encuadra
+   al 10 % del alto porque en un circulo de 48 px se perdia la cabeza; aqui no. */
+.tret .tret-avatar img { object-fit: cover; object-position: 50% 50%;
+  transition: transform var(--dur-media) var(--curva); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tret:hover .tret-avatar img { transform: scale(1.04); }
+}
+/* MANDA EL CONTENEDOR, no la ventana: en un panel estrecho de una pantalla ancha
+   tienen que salir dos, igual que en el telefono. La columna mide 136 px como
+   minimo; si no caben dos, la mitad; y nunca menos de un sexto, por eso no pasan
+   de seis. 13 y 61 px son los huecos de 12 mas uno de holgura para el redondeo:
+   justos, un decimal de mas tiraria la ultima. auto-fill, como .tn-cuadricula. */
+.tret-cuadricula { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(max(min(136px, (100% - 13px) / 2), (100% - 61px) / 6), 1fr)); }
+.tret-cuadricula > li { min-width: 0; }
 
 /* Chip de estado */
 .chip-sup { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 8px; }
