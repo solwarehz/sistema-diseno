@@ -3745,23 +3745,40 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
 .tna-editar { position: absolute; top: 8px; right: 8px; z-index: 1; }
 
 /* R180 · TARJETA DE RETRATO — elegir a una persona por la cara.
-   La foto es el Avatar sin el circulo: de el salen el encuadre que mira a la
+   La foto es el Avatar llenando el marco: de el salen el encuadre que mira a la
    cara y la caida a las iniciales. 3:4 porque es lo que entrega FotoCarnet: no
    se recorta nada. Las reglas llevan dos clases porque .tn y .avatar-fluido
    declaran lo mismo y el empate lo decidiria el orden de la hoja.
-   La esquina de la foto la recorta la tarjeta: el anillo de foco va por fuera
-   de la caja y overflow no lo toca. */
-.tn.tret { width: 100%; max-width: 240px; height: 100%; text-align: center; overflow: hidden; }
+   Moderna sin colores nuevos: relieve del sistema, marco fino y jerarquia. */
+.tn.tret { width: 100%; max-width: 240px; height: 100%; text-align: center;
+  box-shadow: var(--sombra-relieve); }
 /* El tope es para la tarjeta SUELTA: sin el, en un contenedor de 1248 px la foto
    media 1707 de alto. En la cuadricula manda la columna. */
 .tret-cuadricula > li > .tret { max-width: none; }
-.tret-foto { display: block; }
-.tret .tret-avatar { width: 100%; max-width: none; aspect-ratio: 3 / 4;
-  border-radius: 0; font-size: 34px; }
-/* El nombre ENVUELVE y nunca se corta; la fila entera crece con el mas largo. */
-.tret-nom { padding: 12px 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
-  overflow-wrap: anywhere; transition: color var(--dur-rapida) var(--curva); }
-.tret:hover .tret-nom { color: var(--accion); }
+/* COMO UN CARNET: la foto va enmarcada, a 4 px del borde. Radio 3 dentro de 6:
+   las dos esquinas son concentricas. */
+.tret-foto { position: relative; display: grid; place-items: center; margin: 4px 4px 0;
+  aspect-ratio: 3 / 4; overflow: hidden; border-radius: 3px; background: var(--fondo-encabezado); }
+/* Sin foto, el Avatar es el de siempre, un circulo, sobre un hueco neutro: una
+   placa entera de color gritaba mas que las caras de al lado. */
+.tret .tret-avatar { width: 70%; max-width: 88px; font-size: 34px; }
+/* Con foto, llena el hueco. Mientras carga se ve el neutro, no el color. */
+.tret .tret-avatar:has(img) { position: absolute; inset: 0; width: 100%; height: 100%;
+  max-width: none; border-radius: 0; background: transparent; }
+/* El nombre ENVUELVE y nunca se corta; la fila entera crece con el mas largo.
+   Manda el de PILA: los hermanos comparten apellidos, y lo que distingue a uno
+   de otro es lo que se lee mas grande. */
+.tret-nom { padding: 12px 8px; line-height: 1.3; overflow-wrap: anywhere; }
+.tret-ape { display: block; font-size: 13px; color: var(--texto-secundario); }
+.tret-pila { display: block; font-size: 16px; font-weight: 600;
+  transition: color var(--dur-rapida) var(--curva); }
+.tret:hover .tret-pila { color: var(--accion); }
+/* El movimiento, solo con raton y si no se pidio menos: en tactil el hover se
+   queda pegado despues de tocar. La cara se acerca DENTRO de su marco. */
+.tret .tret-avatar img { transition: transform var(--dur-media) var(--curva); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tret:hover .tret-avatar img { transform: scale(1.04); }
+}
 /* MANDA EL CONTENEDOR, no la ventana: en un panel estrecho de una pantalla ancha
    tienen que salir dos, igual que en el telefono. La columna mide 136 px como
    minimo; si no caben dos, la mitad; y nunca menos de un sexto, por eso no pasan
@@ -8807,16 +8824,24 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 .tna-editar{ position: absolute; top: 8px; right: 8px; z-index: 1; }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   TARJETA DE RETRATO — 7 reglas · clases .tret-*
+   TARJETA DE RETRATO — 12 reglas · clases .tret-*
    ─────────────────────────────────────────────────────────────────────────── */
 
 .tret-cuadricula > li > .tret{ max-width: none; }
-.tret-foto{ display: block; }
-.tret .tret-avatar{ width: 100%; max-width: none; aspect-ratio: 3 / 4;
-  border-radius: 0; font-size: 34px; }
-.tret-nom{ padding: 12px 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
-  overflow-wrap: anywhere; transition: color var(--dur-rapida) var(--curva); }
-.tret:hover .tret-nom{ color: var(--accion); }
+.tret-foto{ position: relative; display: grid; place-items: center; margin: 4px 4px 0;
+  aspect-ratio: 3 / 4; overflow: hidden; border-radius: 3px; background: var(--fondo-encabezado); }
+.tret .tret-avatar{ width: 70%; max-width: 88px; font-size: 34px; }
+.tret .tret-avatar:has(img){ position: absolute; inset: 0; width: 100%; height: 100%;
+  max-width: none; border-radius: 0; background: transparent; }
+.tret-nom{ padding: 12px 8px; line-height: 1.3; overflow-wrap: anywhere; }
+.tret-ape{ display: block; font-size: 13px; color: var(--texto-secundario); }
+.tret-pila{ display: block; font-size: 16px; font-weight: 600;
+  transition: color var(--dur-rapida) var(--curva); }
+.tret:hover .tret-pila{ color: var(--accion); }
+.tret .tret-avatar img{ transition: transform var(--dur-media) var(--curva); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tret:hover .tret-avatar img{ transform: scale(1.04); }
+}
 .tret-cuadricula{ list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(max(min(136px, (100% - 13px) / 2), (100% - 61px) / 6), 1fr)); }
 .tret-cuadricula > li{ min-width: 0; }
@@ -8865,7 +8890,8 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 @media (prefers-reduced-motion: reduce) {
   .tn-pulsable:hover .tn-medio img{ transform: none; }
 }
-.tn.tret{ width: 100%; max-width: 240px; height: 100%; text-align: center; overflow: hidden; }
+.tn.tret{ width: 100%; max-width: 240px; height: 100%; text-align: center;
+  box-shadow: var(--sombra-relieve); }
 
 /* ───────────────────────────────────────────────────────────────────────────
    BLOQUE DE CONTENIDO — 3 reglas · clases .bloque-*
@@ -15762,9 +15788,9 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
 </div>
 
 <h3 class="sub-seccion">Tarjeta de retrato</h3>
-<p class="parrafo">Para <strong>elegir a una persona por la cara</strong>: la foto grande, el nombre y nada más. La tarjeta entera es un solo botón. La foto va en <strong>3:4</strong>, la proporción que entrega <code>FotoCarnet</code>, así que no se recorta. Sin foto, o si no carga, salen las iniciales en el mismo hueco.</p>
+<p class="parrafo">Para <strong>elegir a una persona por la cara</strong>: la foto grande, el nombre y nada más. La tarjeta entera es un solo botón. La foto va en <strong>3:4</strong>, la proporción que entrega <code>FotoCarnet</code>, así que no se recorta. Sin foto, o si no carga, salen las iniciales en el mismo hueco. Manda el <strong>nombre de pila</strong>: los hermanos comparten apellidos.</p>
 <div class="bloque">
-  <ul class="tret-cuadricula" role="list" aria-label="Alumnos de la familia Quispe"><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-2 tret-avatar" title="QUISPE MAMANI, Rosa"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE MAMANI, Rosa</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-3 tret-avatar" title="QUISPE MAMANI, Luis Alberto">QL</span></span><span class="tret-nom">QUISPE MAMANI, Luis Alberto</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-4 tret-avatar" title="QUISPE HUAYLLAHUAMAN, María de los Ángeles"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE HUAYLLAHUAMAN, María de los Ángeles</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-2 tret-avatar" title="QUISPE ROJAS, Iván">QI</span></span><span class="tret-nom">QUISPE ROJAS, Iván</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-3 tret-avatar" title="QUISPE ROJAS, Ana"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE ROJAS, Ana</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-4 tret-avatar" title="QUISPE ROJAS, Pedro"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE ROJAS, Pedro</span></button></li></ul>
+  <ul class="tret-cuadricula" role="list" aria-label="Alumnos de la familia Quispe"><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-2 tret-avatar" title="QUISPE MAMANI, Rosa"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom"><span class="tret-ape">QUISPE MAMANI,</span> <span class="tret-pila">Rosa</span></span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-3 tret-avatar" title="QUISPE MAMANI, Luis Alberto">QL</span></span><span class="tret-nom"><span class="tret-ape">QUISPE MAMANI,</span> <span class="tret-pila">Luis Alberto</span></span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-4 tret-avatar" title="QUISPE HUAYLLAHUAMAN, María de los Ángeles"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom"><span class="tret-ape">QUISPE HUAYLLAHUAMAN,</span> <span class="tret-pila">María de los Ángeles</span></span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-2 tret-avatar" title="QUISPE ROJAS, Iván">QI</span></span><span class="tret-nom"><span class="tret-ape">QUISPE ROJAS,</span> <span class="tret-pila">Iván</span></span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-3 tret-avatar" title="QUISPE ROJAS, Ana"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom"><span class="tret-ape">QUISPE ROJAS,</span> <span class="tret-pila">Ana</span></span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-4 tret-avatar" title="QUISPE ROJAS, Pedro"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom"><span class="tret-ape">QUISPE ROJAS,</span> <span class="tret-pila">Pedro</span></span></button></li></ul>
 </div>
 <p class="seccion-sub">Dos por fila en un teléfono y hasta seis cuando hay sitio. Un nombre largo envuelve y la fila entera crece con él: ninguno se corta.</p>
 
@@ -22416,7 +22442,7 @@ Solo altas. Lo que sí se rompió dos veces fue otra cosa, y está declarado aba
 
 
 <h3 class="sub-seccion">v1.157.0 <span class="cam-fecha">2026-12-25</span></h3>
-<p class="pag-intro"><strong>TarjetaRetrato y CuadriculaRetratos: elegir a una persona por la cara, con la foto en 3:4 y solo el nombre, dos por fila en el telefono y hasta seis en escritorio (R180).</strong> R180 (Talleres, Informe): la secretaria busca por el DNI de un familiar, le salen sus hijos y reconoce al alumno por la cara. TarjetaAccion recorta a 16:9 —corta la cara de una foto de carnet— y lleva siempre un boton; TarjetaPersona no se toca y su foto mide 40 px. Componente nuevo y no un modo de aquellas, porque no comparte ni la proporcion ni el pie. La foto es el Avatar sin el circulo, en el 3:4 de FotoCarnet: el encuadre, el color y la caida a las iniciales ya estaban resueltos alli. Toda la tarjeta es un solo boton y el nombre envuelve sin cortarse. Sin tokens nuevos.</p>
+<p class="pag-intro"><strong>TarjetaRetrato y CuadriculaRetratos: elegir a una persona por la cara, con la foto en 3:4 y solo el nombre, dos por fila en el telefono y hasta seis en escritorio (R180).</strong> R180 (Talleres, Informe): la secretaria busca por el DNI de un familiar, le salen sus hijos y reconoce al alumno por la cara. TarjetaAccion recorta a 16:9 —corta la cara de una foto de carnet— y lleva siempre un boton; TarjetaPersona no se toca y su foto mide 40 px. Componente nuevo y no un modo de aquellas, porque no comparte ni la proporcion ni el pie. La foto es el Avatar llenando un marco 3:4, el de FotoCarnet; sin ella, su circulo sobre neutro: el encuadre, el color y la caida a las iniciales ya estaban resueltos alli. Toda la tarjeta es un solo boton; el nombre de pila manda sobre los apellidos, que los hermanos comparten, y envuelve sin cortarse. Sin tokens nuevos.</p>
 
 
 

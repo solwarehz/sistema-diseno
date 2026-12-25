@@ -3660,7 +3660,11 @@ const RETRATOS = [
   { id: '71234571', nombre: 'QUISPE ROJAS, Ana', foto: true },
   { id: '71234572', nombre: 'QUISPE ROJAS, Pedro', foto: true },
 ];
-const cuadriculaRetratos = (etiqueta, personas) => `<ul class="tret-cuadricula" role="list" aria-label="${etiqueta}">${personas.map((p) => `<li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-${rankColor(p.id)} tret-avatar" title="${p.nombre}">${p.foto ? `<img src="${RETRATO_MUESTRA}" alt="">` : rankIniciales(p.nombre)}</span></span><span class="tret-nom">${p.nombre}</span></button></li>`).join('')}</ul>`;
+const nombreRetrato = (n) => {
+  const [ape, pila] = [n.slice(0, n.indexOf(',') + 1), n.slice(n.indexOf(',') + 1).trim()];
+  return `<span class="tret-ape">${ape}</span> <span class="tret-pila">${pila}</span>`;
+};
+const cuadriculaRetratos = (etiqueta, personas) => `<ul class="tret-cuadricula" role="list" aria-label="${etiqueta}">${personas.map((p) => `<li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-${rankColor(p.id)} tret-avatar" title="${p.nombre}">${p.foto ? `<img src="${RETRATO_MUESTRA}" alt="">` : rankIniciales(p.nombre)}</span></span><span class="tret-nom">${nombreRetrato(p.nombre)}</span></button></li>`).join('')}</ul>`;
 
 const pagTarjeta = `
 <p class="pag-intro">Cuatro componentes con el mismo nombre y trabajos distintos. La
@@ -3807,7 +3811,7 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
 </div>
 
 <h3 class="sub-seccion">Tarjeta de retrato</h3>
-<p class="parrafo">Para <strong>elegir a una persona por la cara</strong>: la foto grande, el nombre y nada más. La tarjeta entera es un solo botón. La foto va en <strong>3:4</strong>, la proporción que entrega <code>FotoCarnet</code>, así que no se recorta. Sin foto, o si no carga, salen las iniciales en el mismo hueco.</p>
+<p class="parrafo">Para <strong>elegir a una persona por la cara</strong>: la foto grande, el nombre y nada más. La tarjeta entera es un solo botón. La foto va en <strong>3:4</strong>, la proporción que entrega <code>FotoCarnet</code>, así que no se recorta. Sin foto, o si no carga, salen las iniciales en el mismo hueco. Manda el <strong>nombre de pila</strong>: los hermanos comparten apellidos.</p>
 <div class="bloque">
   ${cuadriculaRetratos('Alumnos de la familia Quispe', RETRATOS)}
 </div>
@@ -13444,23 +13448,40 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
 .tna-editar { position: absolute; top: 8px; right: 8px; z-index: 1; }
 
 /* R180 · TARJETA DE RETRATO — elegir a una persona por la cara.
-   La foto es el Avatar sin el circulo: de el salen el encuadre que mira a la
+   La foto es el Avatar llenando el marco: de el salen el encuadre que mira a la
    cara y la caida a las iniciales. 3:4 porque es lo que entrega FotoCarnet: no
    se recorta nada. Las reglas llevan dos clases porque .tn y .avatar-fluido
    declaran lo mismo y el empate lo decidiria el orden de la hoja.
-   La esquina de la foto la recorta la tarjeta: el anillo de foco va por fuera
-   de la caja y overflow no lo toca. */
-.tn.tret { width: 100%; max-width: 240px; height: 100%; text-align: center; overflow: hidden; }
+   Moderna sin colores nuevos: relieve del sistema, marco fino y jerarquia. */
+.tn.tret { width: 100%; max-width: 240px; height: 100%; text-align: center;
+  box-shadow: var(--sombra-relieve); }
 /* El tope es para la tarjeta SUELTA: sin el, en un contenedor de 1248 px la foto
    media 1707 de alto. En la cuadricula manda la columna. */
 .tret-cuadricula > li > .tret { max-width: none; }
-.tret-foto { display: block; }
-.tret .tret-avatar { width: 100%; max-width: none; aspect-ratio: 3 / 4;
-  border-radius: 0; font-size: 34px; }
-/* El nombre ENVUELVE y nunca se corta; la fila entera crece con el mas largo. */
-.tret-nom { padding: 12px 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
-  overflow-wrap: anywhere; transition: color var(--dur-rapida) var(--curva); }
-.tret:hover .tret-nom { color: var(--accion); }
+/* COMO UN CARNET: la foto va enmarcada, a 4 px del borde. Radio 3 dentro de 6:
+   las dos esquinas son concentricas. */
+.tret-foto { position: relative; display: grid; place-items: center; margin: 4px 4px 0;
+  aspect-ratio: 3 / 4; overflow: hidden; border-radius: 3px; background: var(--fondo-encabezado); }
+/* Sin foto, el Avatar es el de siempre, un circulo, sobre un hueco neutro: una
+   placa entera de color gritaba mas que las caras de al lado. */
+.tret .tret-avatar { width: 70%; max-width: 88px; font-size: 34px; }
+/* Con foto, llena el hueco. Mientras carga se ve el neutro, no el color. */
+.tret .tret-avatar:has(img) { position: absolute; inset: 0; width: 100%; height: 100%;
+  max-width: none; border-radius: 0; background: transparent; }
+/* El nombre ENVUELVE y nunca se corta; la fila entera crece con el mas largo.
+   Manda el de PILA: los hermanos comparten apellidos, y lo que distingue a uno
+   de otro es lo que se lee mas grande. */
+.tret-nom { padding: 12px 8px; line-height: 1.3; overflow-wrap: anywhere; }
+.tret-ape { display: block; font-size: 13px; color: var(--texto-secundario); }
+.tret-pila { display: block; font-size: 16px; font-weight: 600;
+  transition: color var(--dur-rapida) var(--curva); }
+.tret:hover .tret-pila { color: var(--accion); }
+/* El movimiento, solo con raton y si no se pidio menos: en tactil el hover se
+   queda pegado despues de tocar. La cara se acerca DENTRO de su marco. */
+.tret .tret-avatar img { transition: transform var(--dur-media) var(--curva); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tret:hover .tret-avatar img { transform: scale(1.04); }
+}
 /* MANDA EL CONTENEDOR, no la ventana: en un panel estrecho de una pantalla ancha
    tienen que salir dos, igual que en el telefono. La columna mide 136 px como
    minimo; si no caben dos, la mitad; y nunca menos de un sexto, por eso no pasan

@@ -33,6 +33,18 @@ describe('TarjetaRetrato', () => {
     expect(screen.getByRole('button', { name: ROSA.nombre })).toBeInTheDocument();
   });
 
+  it('separa apellidos y nombre de pila, y sin coma lo deja entero', () => {
+    const partes = (nombre: string) => {
+      const { container, unmount } = render(<TarjetaRetrato id="1" nombre={nombre} onElegir={() => {}} />);
+      const r = ['.tret-ape', '.tret-pila'].map((s) => container.querySelector(s)?.textContent ?? null);
+      unmount();
+      return r;
+    };
+    expect(partes('QUISPE MAMANI, Rosa')).toEqual(['QUISPE MAMANI,', 'Rosa']);
+    expect(partes('Ada Lovelace')).toEqual([null, 'Ada Lovelace']);
+    expect(partes('QUISPE,')).toEqual([null, 'QUISPE,']);
+  });
+
   it('si la foto no carga, las iniciales ocupan el mismo hueco', () => {
     const { container } = render(<TarjetaRetrato {...ROSA} foto="/caida.webp" onElegir={() => {}} />);
     fireEvent.error(container.querySelector('img')!);
@@ -51,12 +63,13 @@ describe('la hoja que viaja', () => {
   };
 
   it('la foto va en 3:4 y sin el tope de 48 px del avatar', () => {
-    expect(regla('.tret .tret-avatar')).toMatch(/max-width: none; aspect-ratio: 3 \/ 4;/);
+    expect(regla('.tret-foto')).toContain('aspect-ratio: 3 / 4');
+    expect(regla('.tret .tret-avatar:has(img)')).toMatch(/width: 100%; height: 100%;\s+max-width: none/);
   });
   it('el nombre envuelve y va centrado; suelta, la tarjeta tiene tope', () => {
     expect(regla('.tret-nom')).toContain('overflow-wrap: anywhere');
     expect(regla('.tret-nom')).not.toMatch(/nowrap|ellipsis|line-clamp/);
-    expect(regla('.tn.tret')).toMatch(/max-width: 240px;.*text-align: center/);
+    expect(regla('.tn.tret')).toMatch(/max-width: 240px;[\s\S]*text-align: center/);
   });
   it('dos columnas como mínimo y seis como máximo, según el contenedor', () => {
     expect(regla('.tret-cuadricula')).toContain(

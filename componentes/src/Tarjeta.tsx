@@ -179,7 +179,10 @@ export function TarjetaAccion({
  * carnet vertical pierde la cara; y lleva siempre un botón al pie. Aquí la
  * proporción es 3:4, la misma que entrega `FotoCarnet`: no se recorta nada.
  *
- * LA FOTO ES EL `Avatar`, sin el círculo. De él salen el encuadre que mira a
+ * MANDA EL NOMBRE DE PILA: los hermanos comparten apellidos, así que lo que
+ * distingue a uno de otro va más grande. El texto sigue entero y en su orden.
+ *
+ * LA FOTO ES EL `Avatar` llenando el marco; sin foto, su círculo. De él salen el encuadre que mira a
  * la cara, el color por identificador estable y la caída a las iniciales
  * cuando no hay foto o no carga. El hueco de la foto mide igual en todas; el
  * alto de la tarjeta lo iguala la fila. Suelta, no pasa de 240 px de ancho.
@@ -200,6 +203,11 @@ export type TarjetaRetratoProps = {
 };
 
 export function TarjetaRetrato({ id, nombre, foto, onElegir, className = '' }: TarjetaRetratoProps) {
+  // Se parte por la coma, y solo si hay algo a los dos lados: «Ada Lovelace» va entero.
+  const coma = nombre.indexOf(',');
+  const parte = coma > 0 && nombre.slice(coma + 1).trim() !== '';
+  const apellidos = parte ? nombre.slice(0, coma + 1) : '';
+  const pila = parte ? nombre.slice(coma + 1).trim() : nombre;
   return (
     <button
       type="button"
@@ -209,7 +217,10 @@ export function TarjetaRetrato({ id, nombre, foto, onElegir, className = '' }: T
       <span className="tret-foto" aria-hidden="true">
         <Avatar id={id} nombre={nombre} foto={foto} tamano="fluido" className="tret-avatar" />
       </span>
-      <span className="tret-nom">{nombre}</span>
+      <span className="tret-nom">
+        {apellidos && <><span className="tret-ape">{apellidos}</span>{' '}</>}
+        <span className="tret-pila">{pila}</span>
+      </span>
     </button>
   );
 }

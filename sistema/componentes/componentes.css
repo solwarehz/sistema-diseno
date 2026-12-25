@@ -1064,16 +1064,24 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 .tna-editar{ position: absolute; top: 8px; right: 8px; z-index: 1; }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   TARJETA DE RETRATO — 7 reglas · clases .tret-*
+   TARJETA DE RETRATO — 12 reglas · clases .tret-*
    ─────────────────────────────────────────────────────────────────────────── */
 
 .tret-cuadricula > li > .tret{ max-width: none; }
-.tret-foto{ display: block; }
-.tret .tret-avatar{ width: 100%; max-width: none; aspect-ratio: 3 / 4;
-  border-radius: 0; font-size: 34px; }
-.tret-nom{ padding: 12px 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
-  overflow-wrap: anywhere; transition: color var(--dur-rapida) var(--curva); }
-.tret:hover .tret-nom{ color: var(--accion); }
+.tret-foto{ position: relative; display: grid; place-items: center; margin: 4px 4px 0;
+  aspect-ratio: 3 / 4; overflow: hidden; border-radius: 3px; background: var(--fondo-encabezado); }
+.tret .tret-avatar{ width: 70%; max-width: 88px; font-size: 34px; }
+.tret .tret-avatar:has(img){ position: absolute; inset: 0; width: 100%; height: 100%;
+  max-width: none; border-radius: 0; background: transparent; }
+.tret-nom{ padding: 12px 8px; line-height: 1.3; overflow-wrap: anywhere; }
+.tret-ape{ display: block; font-size: 13px; color: var(--texto-secundario); }
+.tret-pila{ display: block; font-size: 16px; font-weight: 600;
+  transition: color var(--dur-rapida) var(--curva); }
+.tret:hover .tret-pila{ color: var(--accion); }
+.tret .tret-avatar img{ transition: transform var(--dur-media) var(--curva); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tret:hover .tret-avatar img{ transform: scale(1.04); }
+}
 .tret-cuadricula{ list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(max(min(136px, (100% - 13px) / 2), (100% - 61px) / 6), 1fr)); }
 .tret-cuadricula > li{ min-width: 0; }
@@ -1122,7 +1130,8 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 @media (prefers-reduced-motion: reduce) {
   .tn-pulsable:hover .tn-medio img{ transform: none; }
 }
-.tn.tret{ width: 100%; max-width: 240px; height: 100%; text-align: center; overflow: hidden; }
+.tn.tret{ width: 100%; max-width: 240px; height: 100%; text-align: center;
+  box-shadow: var(--sombra-relieve); }
 
 /* ───────────────────────────────────────────────────────────────────────────
    BLOQUE DE CONTENIDO — 3 reglas · clases .bloque-*

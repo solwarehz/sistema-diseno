@@ -77,9 +77,9 @@ export const CAMBIOS = [
       'R180 (Talleres, Informe): la secretaria busca por el DNI de un familiar, le salen sus hijos y reconoce al alumno '
       + 'por la cara. TarjetaAccion recorta a 16:9 —corta la cara de una foto de carnet— y lleva siempre un boton; '
       + 'TarjetaPersona no se toca y su foto mide 40 px. Componente nuevo y no un modo de aquellas, porque no comparte '
-      + 'ni la proporcion ni el pie. La foto es el Avatar sin el circulo, en el 3:4 de FotoCarnet: el encuadre, el color '
-      + 'y la caida a las iniciales ya estaban resueltos alli. Toda la tarjeta es un solo boton y el nombre envuelve sin '
-      + 'cortarse. Sin tokens nuevos.',
+      + 'ni la proporcion ni el pie. La foto es el Avatar llenando un marco 3:4, el de FotoCarnet; sin ella, su circulo sobre neutro: el encuadre, el color '
+      + 'y la caida a las iniciales ya estaban resueltos alli. Toda la tarjeta es un solo boton; el nombre de pila manda '
+      + 'sobre los apellidos, que los hermanos comparten, y envuelve sin cortarse. Sin tokens nuevos.',
     tokens: { alta: [], baja: [] },
     rompe: [],
   },
