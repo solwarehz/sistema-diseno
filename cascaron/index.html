@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cascarón · Sistema de diseño Colegio Albert Einstein v1.156.0</title>
+<title>Cascarón · Sistema de diseño Colegio Albert Einstein v1.157.0</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ───────────────────────────────────────────────────────────────────────────
-   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.156.0
+   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.157.0
    WCAG 2.2 AA · 184 pares verificados en los dos modos, 0 fallos
 
    ARCHIVO GENERADO. No editar a mano.
@@ -35,7 +35,7 @@
      DISCO, no lo que la aplicacion sirve, asi que pasaba en verde mientras el
      navegador recibia la version anterior. Y lo que cambio en R129 y R130 era
      CSS: desde JavaScript no habia forma de preguntarlo. Ahora si. */
-  --mmi-version: 1.156.0;
+  --mmi-version: 1.157.0;
   /* Superficies */
   --fondo-pagina: #F8F8F6;
   --fondo-tarjeta: #FFFFFF;
@@ -1608,7 +1608,7 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
    como cualquier otra regla, para que el catalogo y la entrega digan lo mismo:
    inyectarlo solo en la entrega dejaba una regla que el catalogo no tenia, y
    el candado de la promesa lo caza —con razon—. Los dos salen de VERSION. */
-:root { --mmi-componentes: 1.156.0; }
+:root { --mmi-componentes: 1.157.0; }
 
 .fc-zona { position: relative; }
 /* R129.2 · EL TOPE ERA MENOR QUE EL CONTENIDO. Con R129.1 puesto, lo que el
@@ -3743,6 +3743,32 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
    Sin este z-index el ::after se la comeria y cambiar la foto abriria la
    pagina. */
 .tna-editar { position: absolute; top: 8px; right: 8px; z-index: 1; }
+
+/* R180 · TARJETA DE RETRATO — elegir a una persona por la cara.
+   La foto es el Avatar sin el circulo: de el salen el encuadre que mira a la
+   cara y la caida a las iniciales. 3:4 porque es lo que entrega FotoCarnet: no
+   se recorta nada. Las reglas llevan dos clases porque .tn y .avatar-fluido
+   declaran lo mismo y el empate lo decidiria el orden de la hoja.
+   La esquina de la foto la recorta la tarjeta: el anillo de foco va por fuera
+   de la caja y overflow no lo toca. */
+.tn.tret { width: 100%; height: 100%; text-align: center; overflow: hidden; }
+.tret-foto { display: block; }
+.tret .tret-avatar { width: 100%; max-width: none; aspect-ratio: 3 / 4;
+  border-radius: 0; font-size: 34px; }
+/* El nombre ENVUELVE y nunca se corta; la fila entera crece con el mas largo. */
+.tret-nom { padding: 12px 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
+  overflow-wrap: anywhere; text-wrap: balance; transition: color var(--dur-rapida) var(--curva); }
+.tret:hover .tret-nom { color: var(--accion); }
+/* Dos por fila en el telefono. Con sitio, columnas de 136 px como minimo y de un
+   sexto del ancho como maximo: por eso nunca pasan de seis. Los 61 px son los
+   cinco huecos de 12 mas uno de holgura para el redondeo: con 60 justos, un
+   decimal de mas tiraria la sexta. auto-fill, como .tn-cuadricula. */
+.tret-cuadricula { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tret-cuadricula > li { min-width: 0; }
+@media (min-width: 520px) {
+  .tret-cuadricula { grid-template-columns: repeat(auto-fill, minmax(max(136px, (100% - 61px) / 6), 1fr)); }
+}
 
 /* Chip de estado */
 .chip-sup { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 8px; }
@@ -6324,7 +6350,7 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator { display: 
         <label class="cg"><span class="cg-et">Sistema</span>
           <select class="campo cg-in"><option>Colegio Albert Einstein</option></select></label>
         <label class="cg"><span class="cg-et">Versión</span>
-          <select class="campo cg-in"><option>v1.156.0</option></select></label>
+          <select class="campo cg-in"><option>v1.157.0</option></select></label>
         <label class="cg"><span class="cg-et">Modo</span>
           <select class="campo cg-in"><option>Catálogo</option><option>Producción</option></select></label>
       </div>
@@ -6412,8 +6438,8 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator { display: 
                  botón porque descargar un archivo es navegar a él: así funciona
                  con «guardar como», con el botón central y con teclado, sin
                  una línea de JavaScript. -->
-            <a class="us-op us-zip" role="menuitem" href="sistema-diseno-v1.156.0.zip" download
-               ><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Descargar el sistema <span class="us-zip-det">v1.156.0</span></span></a>
+            <a class="us-op us-zip" role="menuitem" href="sistema-diseno-v1.157.0.zip" download
+               ><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Descargar el sistema <span class="us-zip-det">v1.157.0</span></span></a>
 
             <button class="us-op us-salir" role="menuitem"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span>Salir del sistema</span></button>
           </div>
@@ -6972,7 +6998,7 @@ demostraciones de al lado. Y la hoja no es una copia: se inyecta desde
 vieja.</div>
 
 <script type="text/plain" id="tokens-entregados">/* ───────────────────────────────────────────────────────────────────────────
-   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.156.0
+   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.157.0
    WCAG 2.2 AA · 184 pares verificados en los dos modos, 0 fallos
 
    ARCHIVO GENERADO. No editar a mano.
@@ -7000,7 +7026,7 @@ vieja.</div>
      DISCO, no lo que la aplicacion sirve, asi que pasaba en verde mientras el
      navegador recibia la version anterior. Y lo que cambio en R129 y R130 era
      CSS: desde JavaScript no habia forma de preguntarlo. Ahora si. */
-  --mmi-version: 1.156.0;
+  --mmi-version: 1.157.0;
   /* Superficies */
   --fondo-pagina: #F8F8F6;
   --fondo-tarjeta: #FFFFFF;
@@ -7715,7 +7741,7 @@ vieja.</div>
 </script>
 <script type="text/plain" id="hoja-entregada">
 /* ───────────────────────────────────────────────────────────────────────────
-   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.156.0
+   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.157.0
 
    ARCHIVO GENERADO. No editar a mano.
    Se EXTRAE del catálogo con `node sistema/componentes/extraer.mjs`, así que
@@ -7821,7 +7847,7 @@ vieja.</div>
     --dur-trazo: 0.01ms;
   }
 }
-:root{ --mmi-componentes: 1.156.0; }
+:root{ --mmi-componentes: 1.157.0; }
 
 /* ───────────────────────────────────────────────────────────────────────────
    BOTÓN — 32 reglas · clases .btn-*
@@ -8780,7 +8806,24 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 .tna-editar{ position: absolute; top: 8px; right: 8px; z-index: 1; }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   TARJETA — 24 reglas · clases .tn-*
+   TARJETA DE RETRATO — 7 reglas · clases .tret-*
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.tret-foto{ display: block; }
+.tret .tret-avatar{ width: 100%; max-width: none; aspect-ratio: 3 / 4;
+  border-radius: 0; font-size: 34px; }
+.tret-nom{ padding: 12px 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
+  overflow-wrap: anywhere; text-wrap: balance; transition: color var(--dur-rapida) var(--curva); }
+.tret:hover .tret-nom{ color: var(--accion); }
+.tret-cuadricula{ list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tret-cuadricula > li{ min-width: 0; }
+@media (min-width: 520px) {
+  .tret-cuadricula{ grid-template-columns: repeat(auto-fill, minmax(max(136px, (100% - 61px) / 6), 1fr)); }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   TARJETA — 25 reglas · clases .tn-*
    ─────────────────────────────────────────────────────────────────────────── */
 
 .tn-cuadricula{ display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 12px; }
@@ -8823,6 +8866,7 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 @media (prefers-reduced-motion: reduce) {
   .tn-pulsable:hover .tn-medio img{ transform: none; }
 }
+.tn.tret{ width: 100%; height: 100%; text-align: center; overflow: hidden; }
 
 /* ───────────────────────────────────────────────────────────────────────────
    BLOQUE DE CONTENIDO — 3 reglas · clases .bloque-*
@@ -13140,13 +13184,13 @@ Se detecta aunque el giro de la pantalla esté bloqueado.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod26" aria-expanded="false" aria-controls="cod26">
+      <button class="cod-ver" data-ver="cod27" aria-expanded="false" aria-controls="cod27">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso de FotoCarnet</span>
-      <button class="copiar" data-copiar-de="cod26">Copiar</button>
+      <button class="copiar" data-copiar-de="cod27">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod26" hidden>import { FotoCarnet } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod27" hidden>import { FotoCarnet } from 'sistema-diseno-ae/componentes';
 
 export function FotoDelAlumno({ alumno, subir }) {
   return (
@@ -13762,13 +13806,13 @@ engaña: la persona lo mueve, se va, y el cambio no se aplicó.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod18" aria-expanded="false" aria-controls="cod18">
+      <button class="cod-ver" data-ver="cod19" aria-expanded="false" aria-controls="cod19">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod18">Copiar</button>
+      <button class="copiar" data-copiar-de="cod19">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod18" hidden>import { Interruptor } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod19" hidden>import { Interruptor } from 'sistema-diseno-ae/componentes';
 
 &lt;Interruptor
   etiqueta="Notificar tardanzas por correo"
@@ -13866,13 +13910,13 @@ de las de abajo.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod19" aria-expanded="false" aria-controls="cod19">
+      <button class="cod-ver" data-ver="cod20" aria-expanded="false" aria-controls="cod20">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod19">Copiar</button>
+      <button class="copiar" data-copiar-de="cod20">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod19" hidden>import { SeleccionMultiple, GrupoOpcion } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod20" hidden>import { SeleccionMultiple, GrupoOpcion } from 'sistema-diseno-ae/componentes';
 
 &lt;SeleccionMultiple
   leyenda="Aspectos observados en la visita de aula"
@@ -14082,13 +14126,13 @@ mismo</strong>. Eso casi nunca cierra el campo entero: cierra <strong>un nivel</
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod20" aria-expanded="false" aria-controls="cod20">
+      <button class="cod-ver" data-ver="cod21" aria-expanded="false" aria-controls="cod21">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod20">Copiar</button>
+      <button class="copiar" data-copiar-de="cod21">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod20" hidden>import { Segmentado } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod21" hidden>import { Segmentado } from 'sistema-diseno-ae/componentes';
 
 &lt;Segmentado
   etiqueta="Documento"
@@ -14374,13 +14418,13 @@ futuro por otro camino es cosa del producto.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod21" aria-expanded="false" aria-controls="cod21">
+      <button class="cod-ver" data-ver="cod22" aria-expanded="false" aria-controls="cod22">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod21">Copiar</button>
+      <button class="copiar" data-copiar-de="cod22">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod21" hidden>import { RangoFecha, atajosDeDias } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod22" hidden>import { RangoFecha, atajosDeDias } from 'sistema-diseno-ae/componentes';
 
 // Sin `desde`/`hasta` se gobierna solo.
 &lt;RangoFecha titulo="Rango de fechas" /&gt;
@@ -15717,6 +15761,13 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
   </div>
 </div>
 
+<h3 class="sub-seccion">Tarjeta de retrato</h3>
+<p class="parrafo">Para <strong>elegir a una persona por la cara</strong>: la foto grande, el nombre y nada más. La tarjeta entera es un solo botón. La foto va en <strong>3:4</strong>, la proporción que entrega <code>FotoCarnet</code>, así que no se recorta. Sin foto, o si no carga, salen las iniciales en el mismo hueco.</p>
+<div class="bloque">
+  <ul class="tret-cuadricula" role="list" aria-label="Alumnos de la familia Quispe"><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-2 tret-avatar" title="QUISPE MAMANI, Rosa"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE MAMANI, Rosa</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-3 tret-avatar" title="QUISPE MAMANI, Luis Alberto">QL</span></span><span class="tret-nom">QUISPE MAMANI, Luis Alberto</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-4 tret-avatar" title="QUISPE HUAYLLAHUAMAN, María de los Ángeles"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE HUAYLLAHUAMAN, María de los Ángeles</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-2 tret-avatar" title="QUISPE ROJAS, Iván">QI</span></span><span class="tret-nom">QUISPE ROJAS, Iván</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-3 tret-avatar" title="QUISPE ROJAS, Ana"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE ROJAS, Ana</span></button></li><li><button type="button" class="tn tn-pulsable tret"><span class="tret-foto" aria-hidden="true"><span class="avatar avatar-fluido avatar-4 tret-avatar" title="QUISPE ROJAS, Pedro"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22currentColor%22%20opacity%3D%22.15%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2217%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M4%2080c0-19%2011-28%2026-28s26%209%2026%2028z%22%20fill%3D%22currentColor%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" alt=""></span></span><span class="tret-nom">QUISPE ROJAS, Pedro</span></button></li></ul>
+</div>
+<p class="seccion-sub">Dos por fila en un teléfono y hasta seis cuando hay sitio. Un nombre largo envuelve y la fila entera crece con él: ninguno se corta.</p>
+
 <h3 class="sub-seccion">Reglas</h3>
 <table class="tabla-simple">
   <tbody>
@@ -15773,6 +15824,29 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
 &lt;/Tarjeta&gt;
 
 &lt;Tarjeta href="/estudiantes/71234567" titulo="Quispe Mamani, Ana" /&gt;</pre>
+  </div>
+<div style="height:10px"></div>
+
+  <div class="cod-bloque">
+    <div class="cod-cab">
+      <button class="cod-ver" data-ver="cod15" aria-expanded="false" aria-controls="cod15">
+        <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
+      </button>
+      <span class="cod-tit">Tarjeta de retrato</span>
+      <button class="copiar" data-copiar-de="cod15">Copiar</button>
+    </div>
+    <pre class="cod-pre" id="cod15" hidden>import { CuadriculaRetratos, TarjetaRetrato } from 'sistema-diseno-ae/componentes';
+
+type Alumno = { id: string; nombre: string; foto?: string };
+
+export function ElegirAlumno({ hijos, onElegir }: { hijos: Alumno[]; onElegir: (id: string) =&gt; void }) {
+  return &lt;CuadriculaRetratos etiqueta="Hijos de QUISPE MAMANI, Rosa" personas={hijos} onElegir={onElegir} /&gt;;
+}
+
+// Una sola, fuera de la cuadrícula:
+export function UnAlumno({ alumno, onElegir }: { alumno: Alumno; onElegir: () =&gt; void }) {
+  return &lt;TarjetaRetrato id={alumno.id} nombre={alumno.nombre} foto={alumno.foto} onElegir={onElegir} /&gt;;
+}</pre>
   </div>
     </section><section class="pagina" id="pg-franjacifras" hidden>
       <nav class="migas" aria-label="Ubicación">
@@ -16256,13 +16330,13 @@ papel. El remitente y el asunto ya se ven.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod25" aria-expanded="false" aria-controls="cod25">
+      <button class="cod-ver" data-ver="cod26" aria-expanded="false" aria-controls="cod26">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso de VistaPreviaCorreo</span>
-      <button class="copiar" data-copiar-de="cod25">Copiar</button>
+      <button class="copiar" data-copiar-de="cod26">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod25" hidden>import { VistaPreviaCorreo } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod26" hidden>import { VistaPreviaCorreo } from 'sistema-diseno-ae/componentes';
 
 export function VistaPlantilla({ vista, reintentar }) {
   return (
@@ -16775,13 +16849,13 @@ comportamiento de siempre y <strong>no cambia para nadie que no pida el anclaje<
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod15" aria-expanded="false" aria-controls="cod15">
+      <button class="cod-ver" data-ver="cod16" aria-expanded="false" aria-controls="cod16">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod15">Copiar</button>
+      <button class="copiar" data-copiar-de="cod16">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod15" hidden>import { TablaDatos, Enlace } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod16" hidden>import { TablaDatos, Enlace } from 'sistema-diseno-ae/componentes';
 
 &lt;TablaDatos
   titulo="Personal"               // obligatorio: nombra la tabla para el lector
@@ -16916,13 +16990,13 @@ cualquier otro listado: no tiene paginación propia.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod16" aria-expanded="false" aria-controls="cod16">
+      <button class="cod-ver" data-ver="cod17" aria-expanded="false" aria-controls="cod17">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod16">Copiar</button>
+      <button class="copiar" data-copiar-de="cod17">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod16" hidden>import { Paginacion } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod17" hidden>import { Paginacion } from 'sistema-diseno-ae/componentes';
 
 &lt;Paginacion
   total={1240}
@@ -17039,13 +17113,13 @@ no aportan nada sobre una barra.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod22" aria-expanded="false" aria-controls="cod22">
+      <button class="cod-ver" data-ver="cod23" aria-expanded="false" aria-controls="cod23">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod22">Copiar</button>
+      <button class="copiar" data-copiar-de="cod23">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod22" hidden>import { Progreso, ProgresoPasos } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod23" hidden>import { Progreso, ProgresoPasos } from 'sistema-diseno-ae/componentes';
 
 &lt;Progreso
   etiqueta="Importando trabajadores"
@@ -17190,13 +17264,13 @@ dato</strong>; el detalle vive en la pantalla, no en algo que se va en cuatro se
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod23" aria-expanded="false" aria-controls="cod23">
+      <button class="cod-ver" data-ver="cod24" aria-expanded="false" aria-controls="cod24">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod23">Copiar</button>
+      <button class="copiar" data-copiar-de="cod24">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod23" hidden>import { avisar } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod24" hidden>import { avisar } from 'sistema-diseno-ae/componentes';
 
 avisar.exito('Se guardó la asistencia de marzo');
 avisar.info('Se exportaron 38 filas a CSV');
@@ -17328,13 +17402,13 @@ se pliega y el contenido vuelve a subir.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod24" aria-expanded="false" aria-controls="cod24">
+      <button class="cod-ver" data-ver="cod25" aria-expanded="false" aria-controls="cod25">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod24">Copiar</button>
+      <button class="copiar" data-copiar-de="cod25">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod24" hidden>import { useConfirmar } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod25" hidden>import { useConfirmar } from 'sistema-diseno-ae/componentes';
 
 const confirmar = useConfirmar();
 
@@ -17577,13 +17651,13 @@ antes que la causa técnica.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod17" aria-expanded="false" aria-controls="cod17">
+      <button class="cod-ver" data-ver="cod18" aria-expanded="false" aria-controls="cod18">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod17">Copiar</button>
+      <button class="copiar" data-copiar-de="cod18">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod17" hidden>import { EstadoPantalla } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod18" hidden>import { EstadoPantalla } from 'sistema-diseno-ae/componentes';
 
 // El componente elige el estado; la pantalla no lo decide a mano
 &lt;EstadoPantalla
@@ -22130,8 +22204,8 @@ competir por atención. Y lo que dice la parte de accesibilidad es unánime en d
 <p class="man-p">  nada por no deslizar más. Es legítima, y hay que ganársela con <strong>tres</strong>   condiciones: (a) se alcanza con teclado —<code>tabindex="0"</code> y <code>role="region"</code> con   nombre—; (b) dice <strong>dónde estás y cuántas paradas hay</strong>, y no sólo con color;   (c) <strong>nada queda sólo ahí</strong>. Sin las tres, es desbordamiento con otro nombre.</p>
 <p class="man-p">La pieza es <code>car</code>, con <code>car-cuenta</code> y <code>car-punto</code>. El detalle vive en la regla 7 de «Piezas de tablero» (<code>sistema/componentes/comportamiento.md</code>) y en <code>POLITICA-DE-CREACION.md</code> §5. <strong>Esta excepción tardó tres versiones en llegar aquí</strong>: se escribió en la política y en el contrato, y el manual —que es donde el equipo fue a mirar— siguió diciendo lo contrario. Lo cazó una auditoría.</p>
 <p class="man-p">Esa anatomía <strong>ya está construida</strong>: es <code>TarjetaPersona</code>. No se maqueta a mano.</p>
-<h3 class="man-h3">5.5 Tarjetas: cuál de las tres, y la cuadrícula</h3>
-<table class="tabla-simple tabla-manual"><thead><tr><th>Cuándo</th><th>Componente</th></tr></thead><tbody><tr><td>Una persona: avatar, cargo, estado con chip</td><td><code>TarjetaPersona</code></td></tr><tr><td><strong>Una tarjeta que lleva a una pantalla</strong>, con imagen arriba</td><td><code>TarjetaAccion</code></td></tr><tr><td>Cualquier otra cosa: contenido suelto, cabecera, acciones al pie</td><td><code>Tarjeta</code></td></tr></tbody></table>
+<h3 class="man-h3">5.5 Tarjetas: cuál de las cuatro, y la cuadrícula</h3>
+<table class="tabla-simple tabla-manual"><thead><tr><th>Cuándo</th><th>Componente</th></tr></thead><tbody><tr><td>Una persona: avatar, cargo, estado con chip</td><td><code>TarjetaPersona</code></td></tr><tr><td><strong>Elegir a una persona por la cara</strong>: foto grande en 3:4 y nombre</td><td><code>TarjetaRetrato</code>, en <code>CuadriculaRetratos</code></td></tr><tr><td><strong>Una tarjeta que lleva a una pantalla</strong>, con imagen arriba</td><td><code>TarjetaAccion</code></td></tr><tr><td>Cualquier otra cosa: contenido suelto, cabecera, acciones al pie</td><td><code>Tarjeta</code></td></tr></tbody></table>
 <p class="man-p">Para disponerlas, la clase <strong><code>tn-cuadricula</code></strong>. Se reparte sola —columnas de 230px mínimo, 12px de separación— y ya trae el <code>min-width: 0</code> que evita que un título largo estire su columna. No se rehace con <code>grid-template-columns</code> en el producto: eso es exactamente lo que esta clase existe para no repetir.</p>
 <p class="man-p">``<code>html &lt;div class="tn-cuadricula"&gt; … tarjetas … &lt;/div&gt; </code>``</p>
 <p class="man-p"><strong>La regla que no es evidente, y por la que <code>TarjetaAccion</code> existe.</strong> Cuando una tarjeta lleva a un sitio, la imagen, el título y el botón tienen que llevar <strong>al mismo sitio</strong> — y aun así ser <strong>una sola parada de tabulador</strong>. Tres <code>&lt;button&gt;</code> con el mismo <code>onClick</code> parece lo natural y es lo peor: con teclado hay que pasar por los tres para salir de la tarjeta, y un lector de pantalla la lee tres veces diciendo lo mismo. En una cuadrícula de veinte tarjetas, sesenta paradas para veinte destinos.</p>
@@ -22339,6 +22413,11 @@ repositorio; el porqué es lo único escrito a mano.</p>
 
 <div class="aviso"><strong>En ocho versiones no se ha retirado ni renombrado ningún token.</strong>
 Solo altas. Lo que sí se rompió dos veces fue otra cosa, y está declarado abajo.</div>
+
+
+<h3 class="sub-seccion">v1.157.0 <span class="cam-fecha">2026-12-25</span></h3>
+<p class="pag-intro"><strong>TarjetaRetrato y CuadriculaRetratos: elegir a una persona por la cara, con la foto en 3:4 y solo el nombre, dos por fila en el telefono y hasta seis en escritorio (R180).</strong> R180 (Talleres, Informe): la secretaria busca por el DNI de un familiar, le salen sus hijos y reconoce al alumno por la cara. TarjetaAccion recorta a 16:9 —corta la cara de una foto de carnet— y lleva siempre un boton; TarjetaPersona no se toca y su foto mide 40 px. Componente nuevo y no un modo de aquellas, porque no comparte ni la proporcion ni el pie. La foto es el Avatar sin el circulo, en el 3:4 de FotoCarnet: el encuadre, el color y la caida a las iniciales ya estaban resueltos alli. Toda la tarjeta es un solo boton y el nombre envuelve sin cortarse. Sin tokens nuevos.</p>
+
 
 
 <h3 class="sub-seccion">v1.156.0 <span class="cam-fecha">2026-12-23</span></h3>

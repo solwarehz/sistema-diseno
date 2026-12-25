@@ -642,6 +642,20 @@ existe. Se entregó así una versión.
 
 ---
 
+## Tarjeta de retrato
+
+| | Regla |
+|---|---|
+| **1** | **Obligatorio.** (R180, v1.157.0) **La foto y el nombre, nada más.** Sirve para elegir a una persona por la cara. Si hace falta cargo, estado o dato, es `TarjetaPersona`; si hace falta texto y botón, `TarjetaAccion`. |
+| **2** | **Obligatorio.** (R180, v1.157.0) **La foto va en 3:4**, la proporción que entrega `FotoCarnet`: no se recorta. Una imagen de otra proporción cubre el hueco con el encuadre del `Avatar`, que conserva la parte de arriba, donde está la cara. |
+| **3** | **Obligatorio.** (R180, v1.157.0) **Sin foto, o si no carga, las iniciales en el mismo hueco**, con el color del identificador estable: es el `Avatar` del sistema, no una copia. Todas las tarjetas miden igual. |
+| **4** | **Obligatorio.** (R180, v1.157.0) **Toda la tarjeta es un solo `<button>`**: una parada de tabulador y un anuncio, que es el nombre. La foto va `aria-hidden` porque el nombre está escrito debajo. |
+| **5** | **Obligatorio.** (R180, v1.157.0) **El nombre envuelve y no se corta.** La fila entera crece con el más largo y ninguna columna se ensancha. |
+| **6** | **Obligatorio.** (R180, v1.157.0) **`CuadriculaRetratos` pone dos por fila en un teléfono y hasta seis con sitio**, con 136 px como mínimo por tarjeta desde 520 px de ventana. Con pocas personas las tarjetas conservan su ancho. Es una lista con nombre (`etiqueta`). |
+| **7** | Del proyecto: a quién se enseña, en qué orden y qué pasa al elegir. |
+
+---
+
 ## Carga de documento de identidad
 
 | | Regla |

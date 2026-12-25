@@ -87,6 +87,8 @@ const ELEMENTOS = [
   // que `.tna` no cae dentro de `tn` por accidente. Y es un elemento aparte,
   // no una variante: tiene su propia página y su propio contrato.
   { n: 'Tarjeta de acción',     p: ['tna'] },
+  // R180: foto 3:4 y nombre, y su cuadricula.
+  { n: 'Tarjeta de retrato',    p: ['tret'] },
   { n: 'Tarjeta',               p: ['tn'] },
   // R28 (Control Administrativos, 2026-08-10): el marco que encierra barra +
   // tabla + pie. Estaba en SOLO_CATALOGO y cada consumidor copiaba sus cuatro

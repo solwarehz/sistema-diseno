@@ -170,6 +170,78 @@ export function TarjetaAccion({
   );
 }
 
+/**
+ * TARJETA DE RETRATO — R180
+ *
+ * Elegir a una persona por la cara: la foto grande y el nombre, nada más.
+ *
+ * NO ES UN MODO DE `TarjetaAccion`: aquella recorta a 16:9, y una foto de
+ * carnet vertical pierde la cara; y lleva siempre un botón al pie. Aquí la
+ * proporción es 3:4, la misma que entrega `FotoCarnet`: no se recorta nada.
+ *
+ * LA FOTO ES EL `Avatar`, sin el círculo. De él salen el encuadre que mira a
+ * la cara, el color por identificador estable y la caída a las iniciales
+ * cuando no hay foto o no carga, en el mismo hueco: todas miden igual.
+ *
+ * Va `aria-hidden`: el nombre está escrito debajo, y las iniciales se leerían
+ * delante de él. La tarjeta entera es un solo `<button>`.
+ */
+export type TarjetaRetratoProps = {
+  /** Identificador estable: de aquí sale el color de las iniciales. */
+  id: string;
+  /** «QUISPE MAMANI, Rosa». Se lee entero: envuelve, no se corta. */
+  nombre: string;
+  /** URL de la foto, mejor en 3:4. Sin ella, o si falla, las iniciales. */
+  foto?: string;
+  /** La única acción: elegir a esta persona. */
+  onElegir: () => void;
+  className?: string;
+};
+
+export function TarjetaRetrato({ id, nombre, foto, onElegir, className = '' }: TarjetaRetratoProps) {
+  return (
+    <button
+      type="button"
+      className={['tn', 'tn-pulsable', 'tret', className].filter(Boolean).join(' ')}
+      onClick={onElegir}
+    >
+      <span className="tret-foto" aria-hidden="true">
+        <Avatar id={id} nombre={nombre} foto={foto} tamano="fluido" className="tret-avatar" />
+      </span>
+      <span className="tret-nom">{nombre}</span>
+    </button>
+  );
+}
+
+/**
+ * CUADRÍCULA DE RETRATOS — R180
+ *
+ * Dos por fila en un teléfono y hasta seis cuando hay sitio, nunca más: con
+ * siete la cara vuelve a ser pequeña. Con pocas personas las tarjetas
+ * conservan su ancho, no se estiran.
+ */
+export type CuadriculaRetratosProps = {
+  /** Qué lista es, para el lector de pantalla: «Hijos de QUISPE MAMANI, Rosa». */
+  etiqueta: string;
+  personas: { id: string; nombre: string; foto?: string }[];
+  /** Recibe el `id` de la persona elegida. */
+  onElegir: (id: string) => void;
+  className?: string;
+};
+
+export function CuadriculaRetratos({ etiqueta, personas, onElegir, className = '' }: CuadriculaRetratosProps) {
+  return (
+    // `role="list"` explícito: Safari quita el papel de lista a un <ul> sin viñetas.
+    <ul className={['tret-cuadricula', className].filter(Boolean).join(' ')} role="list" aria-label={etiqueta}>
+      {personas.map((p) => (
+        <li key={p.id}>
+          <TarjetaRetrato id={p.id} nombre={p.nombre} foto={p.foto} onElegir={() => onElegir(p.id)} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export type TarjetaPersonaProps = {
   /** Identificador estable: de aquí sale el color del avatar. */
   id: string;

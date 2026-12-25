@@ -36,7 +36,7 @@ las pantallas de este proyecto.
 | Selección múltiple | ✅ | casillas y opción única |
 | Fecha y rango | ✅ | calendario de dos meses |
 | Chip de estado | ✅ | el filete es estructural |
-| Tarjeta | ✅ | de persona y normal |
+| Tarjeta | ✅ | de persona, normal, de acción y de retrato (R180) |
 | Tabla de datos | ✅ | orden, filtros, columnas, CSV |
 | Paginación | ✅ | componente compartido |
 | Barra de progreso | ✅ | determinada, indeterminada y pasos |

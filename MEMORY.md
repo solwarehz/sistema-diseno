@@ -3,7 +3,14 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 
-## Estado actual (2026-12-23)
+## Estado actual (2026-12-25)
+
+- **v1.157.0 en `work`, SIN PR ni publicar** (R180, Talleres «Informe»): `TarjetaRetrato` y `CuadriculaRetratos` (prefijo
+  `tret-`, en `Tarjeta.tsx`). Componente nuevo y no un modo de `TarjetaAccion` (16:9 y botón fijo). Foto 3:4 porque es lo
+  que da `FotoCarnet`; la foto es el `Avatar` sin círculo (encuadre, color e iniciales ya resueltos). Medido en Chrome de 320 a
+  1920 px: 2 columnas hasta 430, 6 desde 1024. No probado en Safari ni en un teléfono real.
+  - Radios: solo 3, 6 y 999; la esquina de una foto se recorta con `overflow: hidden` en la tarjeta. Los ejemplos de código del
+    catálogo se compilan (`verificar-copia`): sin variables sueltas. El contenedor `ds` debe estar arriba antes del cascarón.
 
 - **v1.156.0 PUBLICADA (PR #19 y #20; etiqueta y ZIP) Y VERIFICADA INSTALANDO LA ETIQUETA CON TS 5.9 Y 7.1** (R179, SPEC Talleres 16): `FotoCarnet` (prefijo `fcar-`; `fc-` es del campo
   de fecha). Cámara en vivo inline (sin capas), silueta de busto SVG, recorte 3:4 a 600×800 (WebP; JPEG sin WebP vía

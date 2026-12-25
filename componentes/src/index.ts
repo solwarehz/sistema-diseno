@@ -64,6 +64,8 @@ export { Interruptor, SeleccionMultiple, type Opcion, type InterruptorProps, typ
 export { Segmentado, type OpcionSegmento, type SegmentadoProps } from './Segmentado';
 export { EstadoPantalla, Aviso, Progreso, type TipoEstado, type TonoAviso, type EstadoPantallaProps, type AvisoProps, type ProgresoProps } from './Estados';
 export { Tarjeta, TarjetaAccion, TarjetaPersona, type TarjetaProps, type TarjetaAccionProps, type TarjetaPersonaProps } from './Tarjeta';
+export { TarjetaRetrato, type TarjetaRetratoProps } from './Tarjeta';
+export { CuadriculaRetratos, type CuadriculaRetratosProps } from './Tarjeta';
 export { Horario, escribirHora, type BloqueHorario, type HorarioProps, type AjusteHorario } from './Horario';
 export { SelectorBusqueda, type OpcionBusqueda, type SelectorBusquedaProps } from './SelectorBusqueda';
 export { Nota, type NotaProps } from './Nota';
