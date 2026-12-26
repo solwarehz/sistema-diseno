@@ -11233,19 +11233,22 @@ code { font-family: 'IBM Plex Mono', monospace; }
 .sg-op:has(.sg-in:checked) .sg-txt { color: var(--accion-texto); font-weight: 600; }
 .sg-op:has(.sg-in:checked) .sg-ej { color: var(--accion-texto); }
 /* El anillo va DENTRO: el segmento pega con el filete de la barra y por fuera
-   lo recortaria el overflow del padre. */
+   lo recortaria el overflow del padre. Sobre la ELEGIDA cambia de color: el
+   ambar de --foco sobre el relleno no llega a 3:1 (1,64 en claro, 1,31 en
+   oscuro sobre accion), asi que toma el color de su texto y entra 4px para
+   quedar rodeado del relleno. */
 .sg-op:has(.sg-in:focus-visible) { outline: 2px solid var(--foco); outline-offset: -2px; }
+.sg:not(.sg-desh) .sg-op:has(.sg-in:checked:focus-visible) {
+  outline-color: var(--accion-texto); outline-offset: -4px; }
 /* R181 · La opcion que elige algo irreversible, en rojo AL ELEGIRLA. Los colores
    son los de .btn-destr, ya medidos (destructiva-texto sobre destructiva), y
    valen igual para el rotulo y para el ejemplo. Va antes de .sg-desh: apagada
-   se ve apagada, sea del tono que sea.
-   El anillo cambia de color porque el ambar de --foco sobre este rojo no llega
-   a 3:1 en ningun modo, y entra 4px para quedar rodeado de rojo. */
+   se ve apagada, sea del tono que sea. */
 .sg-op-destr:has(.sg-in:checked) { background: var(--destructiva); }
 .sg-op-destr:has(.sg-in:checked) .sg-txt,
 .sg-op-destr:has(.sg-in:checked) .sg-ej { color: var(--destructiva-texto); }
 .sg:not(.sg-desh) .sg-op-destr:has(.sg-in:checked:focus-visible) {
-  outline-color: var(--destructiva-texto); outline-offset: -4px; }
+  outline-color: var(--destructiva-texto); }
 .sg-desh .sg-op, .sg-desh .sg-in { cursor: not-allowed; }
 .sg-desh .sg-txt, .sg-desh .sg-ej { color: var(--texto-secundario); }
 .sg-desh .sg-op:has(.sg-in:checked) { background: var(--accion-deshabilitada); }

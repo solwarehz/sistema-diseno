@@ -192,6 +192,11 @@ describe('Segmentado — R181, una opción irreversible', () => {
     expect(hoja).toMatch(
       /\.sg-op-destr:has\(\.sg-in:checked\) \.sg-txt,\s*\.sg-op-destr:has\(\.sg-in:checked\) \.sg-ej\{ color: var\(--destructiva-texto\); \}/,
     );
+    // El anillo de la elegida va en el color de su texto: el ámbar de foco no llega a 3:1 sobre el relleno.
+    const anillo = (op: string) => new RegExp(
+      `\\.sg:not\\(\\.sg-desh\\) \\.${op}:has\\(\\.sg-in:checked:focus-visible\\)\\{\\s*outline-color: var\\(--(\\S+)\\);`);
+    expect(hoja.match(anillo('sg-op'))?.[1]).toBe('accion-texto');
+    expect(hoja.match(anillo('sg-op-destr'))?.[1]).toBe('destructiva-texto');
     // Apagada se ve apagada: la regla de deshabilitado va después de la del tono.
     expect(hoja.indexOf('.sg-desh .sg-op:has(.sg-in:checked){')).toBeGreaterThan(hoja.indexOf('.sg-op-destr:has('));
   });

@@ -5,10 +5,10 @@ aporte.
 
 ## Estado actual (2026-12-26)
 
-- **v1.158.0 EN `work`, SIN PR NI PUBLICAR** (R181, Talleres «Cambios»): `OpcionSegmento.tono` (`'accion'` | `'destructiva'`): la
+- **v1.158.0 EN EL PR #22, SIN PUBLICAR** (R181, Talleres «Cambios»): `OpcionSegmento.tono` (`'accion'` | `'destructiva'`): la
   elegida en rojo con los tokens de `.btn-destr`, clase `sg-op-destr`; `valor=""` es válido (reglas 9 a 11). Medido en Chrome a
-  360 px: rótulo y ejemplo 5,52 claro y 6,50 oscuro. **Abierto, del responsable:** el anillo de foco sobre la opción elegida AZUL da
-  1,64 / 1,31 (hace falta 3:1); viene de antes y no se tocó porque R181 pide que sin tono se vea igual. En la roja va en `destructiva-texto`.
+  360 px: rótulo y ejemplo 5,52 claro y 6,50 oscuro. El anillo de foco de la
+  elegida (azul y roja) toma el color de su texto: el ámbar daba 1,64 / 1,31 sobre el azul (aprobado por el responsable, 2026-12-26).
 - **v1.157.0 PUBLICADA Y VERIFICADA** (R180, PR #21): `TarjetaRetrato` y `CuadriculaRetratos` (prefijo `tret-`). Foto 3:4 recortada al
   marco, nunca deformada y SIEMPRE centrada (usuario); columnas según el CONTENEDOR. No probado en Safari ni en un teléfono real.
   - Radios: solo 3, 6 y 999; la esquina de una foto se recorta con `overflow: hidden` en la tarjeta. Los ejemplos de código del

@@ -77,8 +77,9 @@ export const CAMBIOS = [
       'R181 (Talleres, Cambios): se elige entre cambiar de aula y eliminar la matricula, y las dos se pintaban con el '
       + 'mismo azul. OpcionSegmento gana tono, accion por omision; con destructiva, la elegida usa los colores del boton '
       + 'destructivo, tambien en el ejemplo. Sin elegir se ve como las demas y deshabilitada se ve deshabilitada. El '
-      + 'anillo de foco va ahi en destructiva-texto, porque el ambar no llega a 3:1 sobre el rojo. Sin tono no cambia '
-      + 'nada. Sin tokens nuevos.',
+      + 'anillo de foco de la opcion elegida toma el color de su texto, tambien en la azul: el ambar daba 1,64 en claro y '
+      + '1,31 en oscuro, y hacen falta 3 (aprobado por el responsable). Es lo unico que cambia sin tono, y solo con teclado. '
+      + 'Sin tokens nuevos.',
     tokens: { alta: [], baja: [] },
     rompe: [],
   },

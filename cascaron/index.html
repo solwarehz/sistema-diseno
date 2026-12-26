@@ -1491,19 +1491,22 @@ code { font-family: 'IBM Plex Mono', monospace; }
 .sg-op:has(.sg-in:checked) .sg-txt { color: var(--accion-texto); font-weight: 600; }
 .sg-op:has(.sg-in:checked) .sg-ej { color: var(--accion-texto); }
 /* El anillo va DENTRO: el segmento pega con el filete de la barra y por fuera
-   lo recortaria el overflow del padre. */
+   lo recortaria el overflow del padre. Sobre la ELEGIDA cambia de color: el
+   ambar de --foco sobre el relleno no llega a 3:1 (1,64 en claro, 1,31 en
+   oscuro sobre accion), asi que toma el color de su texto y entra 4px para
+   quedar rodeado del relleno. */
 .sg-op:has(.sg-in:focus-visible) { outline: 2px solid var(--foco); outline-offset: -2px; }
+.sg:not(.sg-desh) .sg-op:has(.sg-in:checked:focus-visible) {
+  outline-color: var(--accion-texto); outline-offset: -4px; }
 /* R181 · La opcion que elige algo irreversible, en rojo AL ELEGIRLA. Los colores
    son los de .btn-destr, ya medidos (destructiva-texto sobre destructiva), y
    valen igual para el rotulo y para el ejemplo. Va antes de .sg-desh: apagada
-   se ve apagada, sea del tono que sea.
-   El anillo cambia de color porque el ambar de --foco sobre este rojo no llega
-   a 3:1 en ningun modo, y entra 4px para quedar rodeado de rojo. */
+   se ve apagada, sea del tono que sea. */
 .sg-op-destr:has(.sg-in:checked) { background: var(--destructiva); }
 .sg-op-destr:has(.sg-in:checked) .sg-txt,
 .sg-op-destr:has(.sg-in:checked) .sg-ej { color: var(--destructiva-texto); }
 .sg:not(.sg-desh) .sg-op-destr:has(.sg-in:checked:focus-visible) {
-  outline-color: var(--destructiva-texto); outline-offset: -4px; }
+  outline-color: var(--destructiva-texto); }
 .sg-desh .sg-op, .sg-desh .sg-in { cursor: not-allowed; }
 .sg-desh .sg-txt, .sg-desh .sg-ej { color: var(--texto-secundario); }
 .sg-desh .sg-op:has(.sg-in:checked) { background: var(--accion-deshabilitada); }
@@ -8328,7 +8331,7 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .ms-estados{ display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 4px; }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   SEGMENTADO — 29 reglas · clases .sg-*
+   SEGMENTADO — 30 reglas · clases .sg-*
    ─────────────────────────────────────────────────────────────────────────── */
 
 .sg{ border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -8353,11 +8356,13 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .sg-op:has(.sg-in:checked) .sg-txt{ color: var(--accion-texto); font-weight: 600; }
 .sg-op:has(.sg-in:checked) .sg-ej{ color: var(--accion-texto); }
 .sg-op:has(.sg-in:focus-visible){ outline: 2px solid var(--foco); outline-offset: -2px; }
+.sg:not(.sg-desh) .sg-op:has(.sg-in:checked:focus-visible){
+  outline-color: var(--accion-texto); outline-offset: -4px; }
 .sg-op-destr:has(.sg-in:checked){ background: var(--destructiva); }
 .sg-op-destr:has(.sg-in:checked) .sg-txt,
 .sg-op-destr:has(.sg-in:checked) .sg-ej{ color: var(--destructiva-texto); }
 .sg:not(.sg-desh) .sg-op-destr:has(.sg-in:checked:focus-visible){
-  outline-color: var(--destructiva-texto); outline-offset: -4px; }
+  outline-color: var(--destructiva-texto); }
 .sg-desh .sg-op, .sg-desh .sg-in{ cursor: not-allowed; }
 .sg-desh .sg-txt, .sg-desh .sg-ej{ color: var(--texto-secundario); }
 .sg-desh .sg-op:has(.sg-in:checked){ background: var(--accion-deshabilitada); }
@@ -22541,7 +22546,7 @@ Solo altas. Lo que sí se rompió dos veces fue otra cosa, y está declarado aba
 
 
 <h3 class="sub-seccion">v1.158.0 <span class="cam-fecha">2026-12-26</span></h3>
-<p class="pag-intro"><strong>Segmentado: una opcion puede llevar tono destructiva y se pinta en rojo al elegirla; valor vacio, ninguna elegida, queda escrito como valido (R181).</strong> R181 (Talleres, Cambios): se elige entre cambiar de aula y eliminar la matricula, y las dos se pintaban con el mismo azul. OpcionSegmento gana tono, accion por omision; con destructiva, la elegida usa los colores del boton destructivo, tambien en el ejemplo. Sin elegir se ve como las demas y deshabilitada se ve deshabilitada. El anillo de foco va ahi en destructiva-texto, porque el ambar no llega a 3:1 sobre el rojo. Sin tono no cambia nada. Sin tokens nuevos.</p>
+<p class="pag-intro"><strong>Segmentado: una opcion puede llevar tono destructiva y se pinta en rojo al elegirla; valor vacio, ninguna elegida, queda escrito como valido (R181).</strong> R181 (Talleres, Cambios): se elige entre cambiar de aula y eliminar la matricula, y las dos se pintaban con el mismo azul. OpcionSegmento gana tono, accion por omision; con destructiva, la elegida usa los colores del boton destructivo, tambien en el ejemplo. Sin elegir se ve como las demas y deshabilitada se ve deshabilitada. El anillo de foco de la opcion elegida toma el color de su texto, tambien en la azul: el ambar daba 1,64 en claro y 1,31 en oscuro, y hacen falta 3 (aprobado por el responsable). Es lo unico que cambia sin tono, y solo con teclado. Sin tokens nuevos.</p>
 
 
 
