@@ -68,6 +68,17 @@ export type OpcionSegmento = {
    * no es un control.
    */
   cerrado?: string;
+  /**
+   * R181 · Con qué color se pinta AL ELEGIRLA. `'accion'` por omisión.
+   *
+   * `'destructiva'` es para la opción que elige algo irreversible, y usa los
+   * colores de `Boton variante="destructiva"`. Sin elegir se ve como las demás:
+   * el rojo responde a la elección, no la anuncia.
+   *
+   * El color no lo dice todo: que se elimina tiene que leerse en `texto` o en
+   * `ejemplo`. Y elegir no ejecuta: la acción la confirma un botón aparte.
+   */
+  tono?: 'accion' | 'destructiva';
 };
 
 export type SegmentadoProps = {
@@ -84,6 +95,13 @@ export type SegmentadoProps = {
   contexto?: string;
   /** Dos o tres. Más de tres no cabe a 390 px y deja de ser un segmentado. */
   opciones: OpcionSegmento[];
+  /**
+   * El `valor` de la opción elegida, o `''` si todavía no hay ninguna.
+   *
+   * R181 · Sin elegir es un estado válido, también cuando elegir es obligatorio:
+   * es lo que evita dar por elegido algo que nadie eligió. Que falte elegir lo
+   * comprueba y lo dice la pantalla; el componente no valida.
+   */
   valor: string;
   onCambio: (valor: string) => void;
   /** Temporal: «ahora no». Para lo permanente está `cerrado`. */
@@ -162,7 +180,7 @@ export function Segmentado({
           }
 
           return (
-            <label className="sg-op" key={o.valor} htmlFor={idOp}>
+            <label className={`sg-op${o.tono === 'destructiva' ? ' sg-op-destr' : ''}`} key={o.valor} htmlFor={idOp}>
               <input
                 id={idOp}
                 className="sg-in"

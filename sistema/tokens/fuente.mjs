@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.157.0";
+export const VERSION = "1.158.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,19 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.158.0', fecha: '2026-12-26',
+    que: 'Segmentado: una opcion puede llevar tono destructiva y se pinta en rojo al elegirla; valor vacio, ninguna elegida, queda escrito como valido (R181)',
+    porque:
+      'R181 (Talleres, Cambios): se elige entre cambiar de aula y eliminar la matricula, y las dos se pintaban con el '
+      + 'mismo azul. OpcionSegmento gana tono, accion por omision; con destructiva, la elegida usa los colores del boton '
+      + 'destructivo, tambien en el ejemplo. Sin elegir se ve como las demas y deshabilitada se ve deshabilitada. El '
+      + 'anillo de foco de la opcion elegida toma el color de su texto, tambien en la azul: el ambar daba 1,64 en claro y '
+      + '1,31 en oscuro, y hacen falta 3 (aprobado por el responsable). Es lo unico que cambia sin tono, y solo con teclado. '
+      + 'Sin tokens nuevos.',
+    tokens: { alta: [], baja: [] },
+    rompe: [],
+  },
   {
     v: '1.157.0', fecha: '2026-12-25',
     que: 'TarjetaRetrato y CuadriculaRetratos: elegir a una persona por la cara, con la foto en 3:4 y solo el nombre, dos por fila en el telefono y hasta seis en escritorio (R180)',
