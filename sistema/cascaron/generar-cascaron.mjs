@@ -11254,6 +11254,10 @@ code { font-family: 'IBM Plex Mono', monospace; }
 .sg-desh .sg-op:has(.sg-in:checked) { background: var(--accion-deshabilitada); }
 .sg-desh .sg-op:has(.sg-in:checked) .sg-txt,
 .sg-desh .sg-op:has(.sg-in:checked) .sg-ej { color: var(--accion-texto-desh); }
+/* Deshabilitado sigue en el tabulador, asi que su anillo tambien tiene que
+   verse: el ambar daba 2,06 en claro, y el texto apagado no llega tampoco. */
+.sg-desh .sg-op:has(.sg-in:checked:focus-visible) {
+  outline-color: var(--texto-principal); outline-offset: -4px; }
 /* R66 · CERRADO POR REGLA, y aqui por NIVEL. El caso es de seguridad: quien
    reparte privilegios no puede conceder uno que lo iguale a el mismo, y eso no
    cierra el campo, cierra un nivel. El segmento NO desaparece —desaparecido, la

@@ -197,6 +197,7 @@ describe('Segmentado — R181, una opción irreversible', () => {
       `\\.sg:not\\(\\.sg-desh\\) \\.${op}:has\\(\\.sg-in:checked:focus-visible\\)\\{\\s*outline-color: var\\(--(\\S+)\\);`);
     expect(hoja.match(anillo('sg-op'))?.[1]).toBe('accion-texto');
     expect(hoja.match(anillo('sg-op-destr'))?.[1]).toBe('destructiva-texto');
+    expect(hoja).toMatch(/\.sg-desh \.sg-op:has\(\.sg-in:checked:focus-visible\)\{\s*outline-color: var\(--texto-principal\);/);
     // Apagada se ve apagada: la regla de deshabilitado va después de la del tono.
     expect(hoja.indexOf('.sg-desh .sg-op:has(.sg-in:checked){')).toBeGreaterThan(hoja.indexOf('.sg-op-destr:has('));
   });
