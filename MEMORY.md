@@ -5,7 +5,7 @@ aporte.
 
 ## Estado actual (2026-12-26)
 
-- **v1.158.0 EN EL PR #22, SIN PUBLICAR** (R181, Talleres «Cambios»): `OpcionSegmento.tono` (`'accion'` | `'destructiva'`): la
+- **v1.158.0 EN `main` (PR #22; el anillo del deshabilitado, PR aparte), SIN PUBLICAR** (R181, Talleres «Cambios»): `OpcionSegmento.tono` (`'accion'` | `'destructiva'`): la
   elegida en rojo con los tokens de `.btn-destr`, clase `sg-op-destr`; `valor=""` es válido (reglas 9 a 11). Medido en Chrome a
   360 px: rótulo y ejemplo 5,52 claro y 6,50 oscuro. El anillo de foco de la
   elegida (azul y roja) toma el color de su texto: el ámbar daba 1,64 / 1,31 sobre el azul (aprobado por el responsable, 2026-12-26).

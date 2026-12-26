@@ -553,7 +553,7 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .ms-estados{ display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 4px; }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   SEGMENTADO — 30 reglas · clases .sg-*
+   SEGMENTADO — 31 reglas · clases .sg-*
    ─────────────────────────────────────────────────────────────────────────── */
 
 .sg{ border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -590,6 +590,8 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .sg-desh .sg-op:has(.sg-in:checked){ background: var(--accion-deshabilitada); }
 .sg-desh .sg-op:has(.sg-in:checked) .sg-txt,
 .sg-desh .sg-op:has(.sg-in:checked) .sg-ej{ color: var(--accion-texto-desh); }
+.sg-desh .sg-op:has(.sg-in:checked:focus-visible){
+  outline-color: var(--texto-principal); outline-offset: -4px; }
 .sg-op-cerrada{ cursor: default; background: var(--fondo-encabezado); }
 .sg-op-cerrada:hover{ background: var(--fondo-encabezado); }
 .sg-op-cerrada .sg-txt{ color: var(--texto-secundario); }

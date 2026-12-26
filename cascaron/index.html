@@ -1512,6 +1512,10 @@ code { font-family: 'IBM Plex Mono', monospace; }
 .sg-desh .sg-op:has(.sg-in:checked) { background: var(--accion-deshabilitada); }
 .sg-desh .sg-op:has(.sg-in:checked) .sg-txt,
 .sg-desh .sg-op:has(.sg-in:checked) .sg-ej { color: var(--accion-texto-desh); }
+/* Deshabilitado sigue en el tabulador, asi que su anillo tambien tiene que
+   verse: el ambar daba 2,06 en claro, y el texto apagado no llega tampoco. */
+.sg-desh .sg-op:has(.sg-in:checked:focus-visible) {
+  outline-color: var(--texto-principal); outline-offset: -4px; }
 /* R66 · CERRADO POR REGLA, y aqui por NIVEL. El caso es de seguridad: quien
    reparte privilegios no puede conceder uno que lo iguale a el mismo, y eso no
    cierra el campo, cierra un nivel. El segmento NO desaparece —desaparecido, la
@@ -8331,7 +8335,7 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .ms-estados{ display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 4px; }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   SEGMENTADO — 30 reglas · clases .sg-*
+   SEGMENTADO — 31 reglas · clases .sg-*
    ─────────────────────────────────────────────────────────────────────────── */
 
 .sg{ border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -8368,6 +8372,8 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .sg-desh .sg-op:has(.sg-in:checked){ background: var(--accion-deshabilitada); }
 .sg-desh .sg-op:has(.sg-in:checked) .sg-txt,
 .sg-desh .sg-op:has(.sg-in:checked) .sg-ej{ color: var(--accion-texto-desh); }
+.sg-desh .sg-op:has(.sg-in:checked:focus-visible){
+  outline-color: var(--texto-principal); outline-offset: -4px; }
 .sg-op-cerrada{ cursor: default; background: var(--fondo-encabezado); }
 .sg-op-cerrada:hover{ background: var(--fondo-encabezado); }
 .sg-op-cerrada .sg-txt{ color: var(--texto-secundario); }
@@ -22546,7 +22552,7 @@ Solo altas. Lo que sí se rompió dos veces fue otra cosa, y está declarado aba
 
 
 <h3 class="sub-seccion">v1.158.0 <span class="cam-fecha">2026-12-26</span></h3>
-<p class="pag-intro"><strong>Segmentado: una opcion puede llevar tono destructiva y se pinta en rojo al elegirla; valor vacio, ninguna elegida, queda escrito como valido (R181).</strong> R181 (Talleres, Cambios): se elige entre cambiar de aula y eliminar la matricula, y las dos se pintaban con el mismo azul. OpcionSegmento gana tono, accion por omision; con destructiva, la elegida usa los colores del boton destructivo, tambien en el ejemplo. Sin elegir se ve como las demas y deshabilitada se ve deshabilitada. El anillo de foco de la opcion elegida toma el color de su texto, tambien en la azul: el ambar daba 1,64 en claro y 1,31 en oscuro, y hacen falta 3 (aprobado por el responsable). Es lo unico que cambia sin tono, y solo con teclado. Sin tokens nuevos.</p>
+<p class="pag-intro"><strong>Segmentado: una opcion puede llevar tono destructiva y se pinta en rojo al elegirla; valor vacio, ninguna elegida, queda escrito como valido (R181).</strong> R181 (Talleres, Cambios): se elige entre cambiar de aula y eliminar la matricula, y las dos se pintaban con el mismo azul. OpcionSegmento gana tono, accion por omision; con destructiva, la elegida usa los colores del boton destructivo, tambien en el ejemplo. Sin elegir se ve como las demas y deshabilitada se ve deshabilitada. El anillo de foco de la opcion elegida toma el color de su texto, tambien en la azul: el ambar daba 1,64 en claro y 1,31 en oscuro, y hacen falta 3 (aprobado por el responsable); deshabilitada, en texto-principal. Es lo unico que cambia sin tono, y solo con teclado. Sin tokens nuevos.</p>
 
 
 

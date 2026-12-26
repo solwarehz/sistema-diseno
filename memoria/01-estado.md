@@ -57,7 +57,7 @@ Cada cifra sale del comando que está al lado. **No se repiten de memoria.**
 | Contraste en **los dos modos** | ✅ | `verificar-contraste` · **242 pares** · 184 bloqueantes · **0 fallos** |
 | Candado de lint | ✅ | `probar-candado` (62 casos) y `probar-con-eslint.sh` (3 pasos) en Docker |
 | Componentes de React | ✅ | **1767 pruebas en 78 archivos** · `tsc --noEmit` limpio |
-| La hoja que viaja | ✅ | `extraer.mjs` · **1278 reglas de 1832** · **930 clases, 0 huérfanas** — y desde v1.77.0 el barrido mira también `interno/` |
+| La hoja que viaja | ✅ | `extraer.mjs` · **1279 reglas de 1833** · **930 clases, 0 huérfanas** — y desde v1.77.0 el barrido mira también `interno/` |
 | Catálogo navegable | ✅ | `cascaron/index.html` · **77 páginas** (`grep -c '<section class="pagina"'`) · lo genera `generar-cascaron.mjs` |
 | Iconografía | ✅ | **62 trazos** en `iconos.mjs`, React real · los siete de edición entraron con R124 (v1.102.0) |
 | Entrega ZIP | ✅ | `sistema-diseno-v1.134.0.zip` · **60 archivos** · **1.465 KB** · se publica con `npm run publicar` |
