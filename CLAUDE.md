@@ -12,7 +12,7 @@ La implementación ejecutable de `SISTEMA-DE-DISENO.md` (**MMI-DS**), el sistema
 Colegio Albert Einstein, Huaraz. El documento es la **especificación**; esto es el **código**. Si
 discrepan, gana el de versión más alta y se corrige el otro en el mismo commit.
 
-**Estado actual: v1.157.0** — R180: `TarjetaRetrato` y `CuadriculaRetratos`, elegir a una persona por la cara (foto 3:4 y nombre, toda la tarjeta un solo botón); sobre la v1.156.0 (R179: `FotoCarnet`, la foto de carnet con la cámara dentro de la pantalla).
+**Estado actual: v1.158.0** — R181: `Segmentado` admite `tono: 'destructiva'` por opción (la elegida, en rojo); sobre la v1.157.0 (R180: `TarjetaRetrato` y `CuadriculaRetratos`, elegir a una persona por la cara).
 El detalle vive en [`memoria/01-estado.md`](memoria/01-estado.md); **este número es lo único que se toca aquí**.
 
 ## 2 · Lo primero al abrir sesión

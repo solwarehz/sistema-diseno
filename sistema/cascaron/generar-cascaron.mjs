@@ -4827,7 +4827,7 @@ const sg = (o = {}) => {
         <span class="sg-motivo">${op.cerrado}</span>
       </span>`;
     return `
-      <label class="sg-op" for="${g}-${i}">
+      <label class="sg-op${op.tono === 'destructiva' ? ' sg-op-destr' : ''}" for="${g}-${i}">
         <input id="${g}-${i}" class="sg-in" type="radio" name="${g}"${op.elegida ? ' checked' : ''}
                aria-labelledby="${g}-${i}-txt"${op.ejemplo ? ` aria-describedby="${g}-${i}-ej"` : ''}${o.desh ? " aria-disabled='true'" : ''}>
         <span class="sg-txt" id="${g}-${i}-txt">${op.texto}</span>
@@ -4922,6 +4922,27 @@ mismo</strong>. Eso casi nunca cierra el campo entero: cierra <strong>un nivel</
 </div>
 <p class="pag-intro">Temporal: «ahora no». Para lo permanente está <strong>cerrado</strong>.</p>
 
+<h3 class="sub-seccion">Cuando una opción elige algo irreversible</h3>
+<p class="pag-intro">Con <code>tono: 'destructiva'</code>, la opción se pinta <strong>en rojo al
+elegirla</strong>, con los colores del botón destructivo. Sin elegir se ve como las demás. Pruébalo
+en la primera, que abre <strong>sin ninguna elegida</strong>.</p>
+<div class="sw-rejilla">
+  ${sg({ etiqueta: 'Qué se cambia', opciones: [
+    { texto: 'Aula', ejemplo: 'Pasa a otra' },
+    { texto: 'Matrícula', ejemplo: 'Se elimina', tono: 'destructiva' },
+  ] })}
+  ${sg({ etiqueta: 'Elegida la normal', opciones: [
+    { texto: 'Aula', ejemplo: 'Pasa a otra', elegida: true },
+    { texto: 'Matrícula', ejemplo: 'Se elimina', tono: 'destructiva' },
+  ] })}
+  ${sg({ etiqueta: 'Elegida la irreversible', opciones: [
+    { texto: 'Aula', ejemplo: 'Pasa a otra' },
+    { texto: 'Matrícula', ejemplo: 'Se elimina', tono: 'destructiva', elegida: true },
+  ] })}
+</div>
+<p class="pag-intro">El color no basta: que se elimina <strong>se lee</strong>, en el rótulo o en el
+ejemplo. Y elegir no ejecuta: la acción la confirma un botón aparte.</p>
+
 <h3 class="sub-seccion">Por qué no es Selección múltiple con una sola respuesta</h3>
 <table class="tabla-simple">
   <thead><tr><th></th><th>Segmentado</th><th>Selección múltiple, modo única</th></tr></thead>
@@ -4941,13 +4962,15 @@ mismo</strong>. Eso casi nunca cierra el campo entero: cierra <strong>un nivel</
     <tr><td class="num">4</td><td>El botón de opción se <strong>tapa, no se quita</strong>. Con <code>display:none</code> se van las flechas, y un grupo de diez se vuelve treinta tabulaciones.</td></tr>
     <tr><td class="num">5</td><td>Los segmentos <strong>reparten el ancho a partes iguales</strong> pase lo que pase dentro. Un ejemplo largo no empuja: se recorta.</td></tr>
     <tr><td class="num">6</td><td>Con lector de pantalla, <code>contexto</code> antepone el grupo al rótulo. «Documento, parcial» no dice de qué grupo.</td></tr>
+    <tr><td class="num">7</td><td><strong>Abrir sin ninguna elegida es válido</strong>, con <code>valor=""</code>, también si elegir es obligatorio. Que falta elegir lo dice la pantalla.</td></tr>
   </tbody>
 </table>
 
 <h3 class="sub-seccion">Código</h3>
 ${verCodigo(
   'Uso del componente',
-  `import { Segmentado } from 'sistema-diseno-ae/componentes';
+  `import { useState } from 'react';
+import { Segmentado } from 'sistema-diseno-ae/componentes';
 
 <Segmentado
   etiqueta="Documento"
@@ -4965,7 +4988,23 @@ ${verCodigo(
   etiqueta="Privilegios"
   cerrado="No puedes conceder el reparto de privilegios"
   opciones={[]} valor="" onCambio={() => {}}
-/>`
+/>
+
+function QueSeCambia() {
+  const [cambio, setCambio] = useState(''); // ninguna elegida
+  return (
+    <Segmentado
+      etiqueta="Qué se cambia"
+      valor={cambio}
+      onCambio={setCambio}
+      opciones={[
+        { valor: 'aula', texto: 'Aula', ejemplo: 'Pasa a otra' },
+        { valor: 'matricula', texto: 'Matrícula', ejemplo: 'Se elimina',
+          tono: 'destructiva' },
+      ]}
+    />
+  );
+}`
 )}`;
 
 // ── Elemento: Fecha ─────────────────────────────────────────────────────────
@@ -11196,6 +11235,17 @@ code { font-family: 'IBM Plex Mono', monospace; }
 /* El anillo va DENTRO: el segmento pega con el filete de la barra y por fuera
    lo recortaria el overflow del padre. */
 .sg-op:has(.sg-in:focus-visible) { outline: 2px solid var(--foco); outline-offset: -2px; }
+/* R181 · La opcion que elige algo irreversible, en rojo AL ELEGIRLA. Los colores
+   son los de .btn-destr, ya medidos (destructiva-texto sobre destructiva), y
+   valen igual para el rotulo y para el ejemplo. Va antes de .sg-desh: apagada
+   se ve apagada, sea del tono que sea.
+   El anillo cambia de color porque el ambar de --foco sobre este rojo no llega
+   a 3:1 en ningun modo, y entra 4px para quedar rodeado de rojo. */
+.sg-op-destr:has(.sg-in:checked) { background: var(--destructiva); }
+.sg-op-destr:has(.sg-in:checked) .sg-txt,
+.sg-op-destr:has(.sg-in:checked) .sg-ej { color: var(--destructiva-texto); }
+.sg:not(.sg-desh) .sg-op-destr:has(.sg-in:checked:focus-visible) {
+  outline-color: var(--destructiva-texto); outline-offset: -4px; }
 .sg-desh .sg-op, .sg-desh .sg-in { cursor: not-allowed; }
 .sg-desh .sg-txt, .sg-desh .sg-ej { color: var(--texto-secundario); }
 .sg-desh .sg-op:has(.sg-in:checked) { background: var(--accion-deshabilitada); }

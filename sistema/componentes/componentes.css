@@ -1,5 +1,5 @@
 /* ───────────────────────────────────────────────────────────────────────────
-   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.157.0
+   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.158.0
 
    ARCHIVO GENERADO. No editar a mano.
    Se EXTRAE del catálogo con `node sistema/componentes/extraer.mjs`, así que
@@ -105,7 +105,7 @@
     --dur-trazo: 0.01ms;
   }
 }
-:root{ --mmi-componentes: 1.157.0; }
+:root{ --mmi-componentes: 1.158.0; }
 
 /* ───────────────────────────────────────────────────────────────────────────
    BOTÓN — 32 reglas · clases .btn-*
@@ -553,7 +553,7 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .ms-estados{ display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 4px; }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   SEGMENTADO — 26 reglas · clases .sg-*
+   SEGMENTADO — 29 reglas · clases .sg-*
    ─────────────────────────────────────────────────────────────────────────── */
 
 .sg{ border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -578,6 +578,11 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator{ display: n
 .sg-op:has(.sg-in:checked) .sg-txt{ color: var(--accion-texto); font-weight: 600; }
 .sg-op:has(.sg-in:checked) .sg-ej{ color: var(--accion-texto); }
 .sg-op:has(.sg-in:focus-visible){ outline: 2px solid var(--foco); outline-offset: -2px; }
+.sg-op-destr:has(.sg-in:checked){ background: var(--destructiva); }
+.sg-op-destr:has(.sg-in:checked) .sg-txt,
+.sg-op-destr:has(.sg-in:checked) .sg-ej{ color: var(--destructiva-texto); }
+.sg:not(.sg-desh) .sg-op-destr:has(.sg-in:checked:focus-visible){
+  outline-color: var(--destructiva-texto); outline-offset: -4px; }
 .sg-desh .sg-op, .sg-desh .sg-in{ cursor: not-allowed; }
 .sg-desh .sg-txt, .sg-desh .sg-ej{ color: var(--texto-secundario); }
 .sg-desh .sg-op:has(.sg-in:checked){ background: var(--accion-deshabilitada); }

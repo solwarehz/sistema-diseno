@@ -6,6 +6,9 @@
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { Segmentado, type OpcionSegmento } from '../src/Segmentado';
 
@@ -139,5 +142,57 @@ describe('Segmentado — R69', () => {
 
     await userEvent.click(completo);
     expect(onCambio).not.toHaveBeenCalled();
+  });
+});
+
+/* R181 · Talleres › Cambios: «Aula» en azul, «Matrícula» (eliminarla) en rojo, y
+   ninguna elegida al abrir. */
+const CAMBIOS: OpcionSegmento[] = [
+  { valor: 'aula', texto: 'Aula', ejemplo: 'Pasa a otra' },
+  { valor: 'matricula', texto: 'Matrícula', ejemplo: 'Se elimina', tono: 'destructiva' },
+];
+
+describe('Segmentado — R181, una opción irreversible', () => {
+  const segmentoDe = (nombre: string) => screen.getByRole('radio', { name: nombre }).closest('label')!;
+
+  it('solo la opción con tono destructiva lleva la clase; sin tono, el marcado es el de siempre', () => {
+    const { rerender } = render(<Segmentado etiqueta="Cambio" opciones={CAMBIOS} valor="" onCambio={() => {}} />);
+    expect(segmentoDe('Aula').className).toBe('sg-op');
+    expect(segmentoDe('Matrícula').className).toBe('sg-op sg-op-destr');
+
+    rerender(<Segmentado etiqueta="Cambio" valor="" onCambio={() => {}}
+      opciones={CAMBIOS.map((o) => ({ ...o, tono: 'accion' as const }))} />);
+    expect(segmentoDe('Matrícula').className).toBe('sg-op');
+  });
+
+  it('con valor="" no hay ninguna elegida; se entra con el tabulador sin elegir y se elige con el teclado', async () => {
+    const u = userEvent.setup();
+    const onCambio = vi.fn();
+    function Pantalla() {
+      const [v, setV] = useState('');
+      return <Segmentado etiqueta="Cambio" opciones={CAMBIOS} valor={v} onCambio={(x) => { onCambio(x); setV(x); }} />;
+    }
+    render(<Pantalla />);
+    const elegidas = () => screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked);
+    expect(elegidas()).toHaveLength(0);
+
+    await u.tab();
+    expect(screen.getByRole('radio', { name: 'Aula' })).toHaveFocus();
+    expect(elegidas()).toHaveLength(0);
+    expect(onCambio).not.toHaveBeenCalled();
+
+    await u.keyboard('{ArrowRight}');
+    expect(onCambio.mock.calls).toEqual([['matricula']]);
+    expect(elegidas()).toEqual([screen.getByRole('radio', { name: 'Matrícula' })]);
+  });
+
+  it('la hoja que viaja usa los tokens del botón destructivo, en el rótulo y en el ejemplo', () => {
+    const hoja = readFileSync(resolve(process.cwd(), '..', 'sistema', 'componentes', 'componentes.css'), 'utf8');
+    expect(hoja).toContain('.sg-op-destr:has(.sg-in:checked){ background: var(--destructiva); }');
+    expect(hoja).toMatch(
+      /\.sg-op-destr:has\(\.sg-in:checked\) \.sg-txt,\s*\.sg-op-destr:has\(\.sg-in:checked\) \.sg-ej\{ color: var\(--destructiva-texto\); \}/,
+    );
+    // Apagada se ve apagada: la regla de deshabilitado va después de la del tono.
+    expect(hoja.indexOf('.sg-desh .sg-op:has(.sg-in:checked){')).toBeGreaterThan(hoja.indexOf('.sg-op-destr:has('));
   });
 });
