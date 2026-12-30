@@ -87,6 +87,21 @@ export function escalaEje(maximo: number, base = 1): EscalaEje {
   return { tope: paso * MARCAS, paso, marcas };
 }
 
+/** Aire entre el rótulo del eje y el eje. */
+const AIRE_EJE = 8;
+
+/**
+ * Lo que ocupa un rótulo del eje, a 12 px. Se estima por carácter, como la
+ * etiqueta de la referencia, para que la geometría siga siendo una función pura.
+ * MEDIDO en navegador (R185, `getComputedTextLength` sobre `.graf-eje`): una
+ * cifra mide 7,2 px con IBM Plex Sans y hasta 7,6 con las fuentes de reserva;
+ * dos puntos, coma, punto o espacio, hasta 5,5; una letra, hasta 11. «2000:00»
+ * mide 46,7 px con IBM Plex Sans y 51,2 con la más ancha: aquí da 51,1.
+ * El espejo del catálogo (`grAnchoRotulo`) lleva los mismos números.
+ */
+const anchoRotulo = (texto: string) =>
+  [...texto].reduce((s, c) => s + (/\d/.test(c) ? 7.6 : /[:.,\s]/.test(c) ? 5.5 : 11), 0);
+
 export type PuntoGeo = {
   x: number;
   y: number;
@@ -100,7 +115,7 @@ export type GeometriaGrafico = {
   /** Ancho de dibujo, nunca menor de 280. */
   ancho: number;
   alto: number;
-  /** Margen izquierdo: ahí vive el eje vertical y sus rótulos. */
+  /** Margen izquierdo: ahí vive el eje vertical y sus rótulos. Crece con el más largo. */
   izq: number;
   der: number;
   arriba: number;
@@ -122,17 +137,21 @@ export type GeometriaGrafico = {
  * del eje vertical y los demás se reparten hacia la derecha hasta el margen. El
  * alto es de 250 en estrecho y de 300 en ancho (móvil primero: lo estrecho es
  * la base).
+ *
+ * El margen del eje es de 44 en estrecho y 56 en ancho, y crece si el rótulo más
+ * largo no cabe (R185). Para medirlo hace falta `formato`, la misma función que
+ * escribe las marcas; sin ella el margen se queda en su mínimo.
  */
 export function geometriaGrafico(opts: {
   ancho: number;
   valores: number[];
   base?: number;
   referencia?: number;
+  formato?: (valor: number) => string;
 }): GeometriaGrafico {
   const W = Math.max(ANCHO_MINIMO, Number.isFinite(opts.ancho) ? opts.ancho : 0);
   const ancha = W >= ANCHO_VALORES;
   const alto = ancha ? 300 : 250;
-  const izq = ancha ? 56 : 44;
   const der = ancha ? 30 : 18;
   const arriba = 38;
   const abajo = ancha ? 64 : 54;
@@ -142,6 +161,9 @@ export function geometriaGrafico(opts: {
     ? [...finitos, opts.referencia]
     : finitos;
   const escala = escalaEje(Math.max(0, ...candidatos), opts.base);
+  const { formato } = opts;
+  const rotulos = formato ? escala.marcas.map((m) => anchoRotulo(String(formato(m)))) : [];
+  const izq = Math.max(ancha ? 56 : 44, Math.ceil(Math.max(0, ...rotulos) + AIRE_EJE));
   // Se DIBUJA acotado a 0: un negativo no cae bajo la línea base. El texto conserva el número.
   const Y = (v: number) => redondear(arriba + (yBase - arriba) * (1 - Math.max(0, v) / escala.tope));
   const n = opts.valores.length;
@@ -395,7 +417,7 @@ export function GraficoTendencia({
   const animar = hay && !animado;
 
   const geo = geometriaGrafico({
-    ancho: medida ?? 0, valores: puntos.map((p) => p.valor), base, referencia: referencia?.valor,
+    ancho: medida ?? 0, valores: puntos.map((p) => p.valor), base, referencia: referencia?.valor, formato,
   });
   const vivo = hay && activo >= 0 && activo < puntos.length ? activo : -1;
   const texto = (i: number) => textosPunto(i, puntos, formato, unidad);
@@ -491,7 +513,7 @@ export function GraficoTendencia({
             {geo.marcas.map((m, k) => (
               <g key={m.valor}>
                 <line className={k === 0 ? 'graf-base' : 'graf-rej'} x1={geo.izq} x2={geo.ancho - geo.der} y1={m.y} y2={m.y} />
-                <text className="graf-eje" x={geo.izq - 8} y={m.y + 4} textAnchor="end">{formato(m.valor)}</text>
+                <text className="graf-eje" x={geo.izq - AIRE_EJE} y={m.y + 4} textAnchor="end">{formato(m.valor)}</text>
               </g>
             ))}
 
