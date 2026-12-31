@@ -3447,16 +3447,19 @@ const grEtiqueta = ({ W, der, izq, yBase, ancha, yr, P, etiqueta, formato }) => 
   return mejor;
 };
 
+/* Lo que ocupa un rótulo del eje: réplica de `anchoRotulo` (R185). */
+const grAnchoRotulo = (t) => [...t].reduce((s, c) => s + (/\d/.test(c) ? 7.6 : /[:.,\s]/.test(c) ? 5.5 : 11), 0);
+
 const graficoEj = ({ id, titulo, unidad, formato, puntos, base = 1, referencia, columna, chip, activo = -1, ancho = 600 }) => {
   const W = Math.max(280, ancho);
   const ancha = W >= 520;
   const alto = ancha ? 300 : 250;
-  const izq = ancha ? 56 : 44;
   const der = ancha ? 30 : 18;
   const arriba = 38;
   const yBase = alto - (ancha ? 64 : 54);
   const valores = puntos.map((p) => p.valor);
   const esc = grEscala(Math.max(0, ...valores, ...(referencia ? [referencia.valor] : [])), base);
+  const izq = Math.max(ancha ? 56 : 44, Math.ceil(Math.max(...esc.marcas.map((m) => grAnchoRotulo(formato(m)))) + 8));
   const Y = (v) => grRed(arriba + (yBase - arriba) * (1 - v / esc.tope));
   const paso = valores.length > 1 ? (W - izq - der - 16) / (valores.length - 1) : 0;
   const P = valores.map((v, i) => ({ x: grRed(izq + 16 + i * paso), y: Y(v), v }));
@@ -3552,6 +3555,7 @@ valor con su unidad y la diferencia frente a esta semana.</p>
     <tr><td class="num">14</td><td><strong>Se exportan</strong> la pieza, <code>escalaEje</code>, <code>geometriaGrafico</code>, <code>puntoMasCercano</code>, <code>tramosVisibles</code>, <code>textosPunto</code>, <code>nombreSemana</code> y <code>posicionEtiquetaReferencia</code>, con sus tipos.</td></tr>
     <tr><td class="num">15</td><td><strong>Lo que no se puede dibujar se acota:</strong> un valor no finito no se dibuja ni se conecta (el trazo se parte), un negativo se dibuja en 0; el texto escribe lo que <code>formato</code> dé.</td></tr>
     <tr><td class="num">16</td><td><strong>La etiqueta de la referencia no tapa nada:</strong> se prueba derecha-encima, derecha-debajo, izquierda-encima e izquierda-debajo de la línea punteada y se queda con el primer lugar que no toca el trazo, un punto ni un valor; solo sobresale del gráfico si, por larga, la etiqueta no cabe entre el eje y el margen. La elige <code>posicionEtiquetaReferencia</code>, que solo depende de la geometría.</td></tr>
+    <tr><td class="num">17</td><td><strong>El margen del eje crece con el rótulo más largo:</strong> 44&nbsp;px en estrecho y 56 en ancho como mínimo, y lo que haga falta para que «2000:00» se lea entero.</td></tr>
   </tbody>
 </table>
 
@@ -5151,13 +5155,12 @@ en curso, este control <strong>no tiene</strong> esa variante &mdash; y se dice 
 <code>maxDias={7}</code>, del 8 en adelante no se puede elegir: van <code>aria-disabled</code> y
 <strong>no <code>disabled</code></strong>, porque apagado de verdad el d&iacute;a sale del recorrido
 del teclado y quien navega con tabulador se queda sin saber por qu&eacute; no responde.</p>
-<p class="seccion-sub"><strong>Y guarda los dos extremos.</strong> Hasta la v1.124.0 solo miraba el
-final: eligiendo primero «Hasta» y despu&eacute;s «Desde» sal&iacute;an <strong>treinta d&iacute;as
-con <code>maxDias={7}</code></strong> y el calendario no apagaba <strong>ni un solo d&iacute;a</strong>.
-El tope <strong>nunca bloquea el gesto que lo arregla</strong>, y por eso el suelo se calcula contra
-el final que hay: con inicio 01/03, final 14/03 y tope 7, <strong>del 8 al 14 se arregla</strong> y
-<strong>del 15 en adelante se reinicia</strong> el rango — que es c&oacute;mo se mueve un periodo
-hacia delante—. «Limpiar» es la tercera salida.</p>
+<p class="seccion-sub"><strong>El tope no apaga ning&uacute;n inicio.</strong> Con «Hasta» en ayer, un
+clic en un lunes de hace dos meses deja <strong>esa semana</strong>: el inicio que no cabe con el final
+puesto trae el suyo, <code>maxDias</code> d&iacute;as cont&aacute;ndolo y sin pasar de
+<code>fechaMaxima</code>, y el calendario pasa a elegir el final. Un inicio que s&iacute; cabe conserva
+el final que hab&iacute;a, y uno posterior al final reinicia el rango. Nunca sale un rango m&aacute;s largo
+que el tope.</p>
 <div class="bloque">
   <div class="fc-cal" role="dialog" aria-label="Elegir rango de fechas" aria-modal="false"
        style="position:static;box-shadow:none">
@@ -5292,7 +5295,7 @@ const [r, setR] = useState<{ desde: string | null; hasta: string | null }>({
   desde={r.desde}
   hasta={r.hasta}
   onCambio={setR}
-  maxDias={7}                  // el calendario IMPIDE pasar de ahi
+  maxDias={7}                  // tope del rango; un inicio que no cabe trae su final
   fechaMaxima={new Date()}      // ultimo dia elegible: la app pasa «hoy»
   atajos={atajosDeDias(1, 3, 7)}   // con tope, los de meses no caben y no se pintan
   error={sinSede ? 'Seleccione sede' : undefined}

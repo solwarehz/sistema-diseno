@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.158.0";
+export const VERSION = "1.159.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,22 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.159.0', fecha: '2026-12-30',
+    que: 'RangoFecha con maxDias deja elegir una semana antigua de un clic: el inicio que no cabe trae su propio final (R184). GraficoTendencia: el margen del eje crece con el rotulo mas largo (R185)',
+    porque:
+      'R184: con maxDias={7} y Hasta en ayer, Desde apagaba todo dia de hace mas de una semana. El tope ya no apaga '
+      + 'inicios: el que no cabe con el final puesto deja maxDias dias desde el, sin pasar de fechaMaxima, y el '
+      + 'calendario pasa a elegir el final, donde lo que pasa del tope sale apagado. Ningun camino deja un rango mas '
+      + 'largo que el tope. Un inicio que cabe conserva el final y uno posterior al final reinicia, como antes. '
+      + 'R185: el margen era fijo, 44 px en estrecho y 56 en ancho, y 1000:00 se leia 000:00. Ahora esos son el minimo y '
+      + 'crece con el rotulo mas largo; geometriaGrafico acepta formato, opcional. Sin tokens ni CSS nuevos.',
+    tokens: { alta: [], baja: [] },
+    rompe: [
+      'RangoFecha con maxDias cambia de comportamiento sin cambiar la API: al elegir un inicio que no cabe con el final '
+      + 'puesto, onCambio recibe tambien un final nuevo. Quien guarde solo desde al elegir el inicio debe guardar los dos.',
+    ],
+  },
   {
     v: '1.158.0', fecha: '2026-12-26',
     que: 'Segmentado: una opcion puede llevar tono destructiva y se pinta en rojo al elegirla; valor vacio, ninguna elegida, queda escrito como valido (R181)',

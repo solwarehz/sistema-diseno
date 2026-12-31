@@ -107,6 +107,8 @@ describe('GraficoTendencia · el catálogo y el componente coinciden a cualquier
   const casos = [
     { id: 'gr-ej-1', titulo: 'Tardanzas', unidad: 'min', formato: String, valores: TARDANZA, base: 1, ref: 603, etiqueta: 'Promedio: 603', columna: 'Minutos' },
     { id: 'gr-ej-2', titulo: 'Faltas', unidad: 'hrs', formato: hm, valores: FALTA, base: 60, ref: 2642, etiqueta: `Promedio: ${hm(2642)}`, columna: 'Horas' },
+    // R185 · rótulos largos («2000:00»): el margen crece igual en los dos.
+    { id: 'gr-ej-3', titulo: 'Horas', unidad: 'hrs', formato: hm, valores: FALTA.map((v) => v * 32), base: 60, ref: 84544, etiqueta: `Promedio: ${hm(84544)}`, columna: 'Horas' },
   ];
   // Además de las etiquetas reales, etiquetas de otros largos: el ancho estimado del texto decide el lado.
   const variantes = casos.flatMap((c) => [0, 6, 12, 18, 24].map((n) => ({

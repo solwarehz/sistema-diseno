@@ -148,6 +148,29 @@ describe('GraficoTendencia · la geometría (R169)', () => {
     expect(uno.puntos).toHaveLength(1);
   });
 
+  it('[17] (R185) el margen crece con el rótulo más largo, y los que ya cabían no lo mueven', () => {
+    /* Anchos MEDIDOS en Chrome a 12 px, con la fuente más ancha de las seis probadas. */
+    const casos: [number, number][] = [[24000, 43.6], [100000, 51.3]]; // «500:00», «2000:00»
+    for (const w of ANCHOS) {
+      const minimo = w >= 520 ? 56 : 44;
+      expect(geometriaGrafico({ ancho: w, valores: FALTA, base: 60, formato: hm }).izq).toBe(minimo);
+      expect(geometriaGrafico({ ancho: w, valores: [100000], base: 60 }).izq, 'sin formato, el mínimo').toBe(minimo);
+      for (const [max, ancho] of casos) {
+        const g = geometriaGrafico({ ancho: w, valores: [max, 0, 0], base: 60, formato: hm });
+        expect(g.izq - 8, `a ${w} px`).toBeGreaterThanOrEqual(ancho - 0.3);
+        expect(g.puntos[2].x).toBeLessThanOrEqual(g.ancho - g.der);
+      }
+    }
+    expect(escalaEje(100000, 60).marcas.map(hm)).toEqual(['0:00', '500:00', '1000:00', '1500:00', '2000:00']);
+  });
+
+  it('[17] (R185) el componente mide sus rótulos con el mismo `formato` que los escribe', () => {
+    const { container } = pintar({ puntos: pts([100000, 90000]), formato: hm, base: 60 });
+    const ejes = [...container.querySelectorAll('.graf-eje')];
+    expect(ejes.at(-1)!.textContent).toBe('2000:00');
+    expect(Number(ejes[0].getAttribute('x'))).toBeGreaterThanOrEqual(51);
+  });
+
   it('[3] (R169) el tope se redondea HACIA ARRIBA a un número «bonito» y nunca queda por debajo del máximo', () => {
     expect(escalaEje(702, 1).tope).toBe(800);
     expect(escalaEje(100, 1).tope).toBe(200);

@@ -12,7 +12,7 @@ La implementación ejecutable de `SISTEMA-DE-DISENO.md` (**MMI-DS**), el sistema
 Colegio Albert Einstein, Huaraz. El documento es la **especificación**; esto es el **código**. Si
 discrepan, gana el de versión más alta y se corrige el otro en el mismo commit.
 
-**Estado actual: v1.158.0** — R181: `Segmentado` admite `tono: 'destructiva'` por opción (la elegida, en rojo); sobre la v1.157.0 (R180: `TarjetaRetrato` y `CuadriculaRetratos`, elegir a una persona por la cara).
+**Estado actual: v1.159.0** — R184: `RangoFecha` con `maxDias` deja elegir una semana antigua de un clic; R185: el margen del eje de `GraficoTendencia` crece con el rótulo más largo; sobre la v1.158.0 (R181: `Segmentado` admite `tono: 'destructiva'`).
 El detalle vive en [`memoria/01-estado.md`](memoria/01-estado.md); **este número es lo único que se toca aquí**.
 
 ## 2 · Lo primero al abrir sesión

@@ -3,9 +3,15 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 
-## Estado actual (2026-12-26)
+## Estado actual (2026-12-30)
 
-- **v1.158.0 EN `main` (PR #22; el anillo del deshabilitado, PR aparte), SIN PUBLICAR** (R181, Talleres «Cambios»): `OpcionSegmento.tono` (`'accion'` | `'destructiva'`): la
+- **v1.159.0 EN `work`, SIN PR NI PUBLICAR** (R184 y R185, 26 pasos en verde, 1795 pruebas). `RangoFecha` con `maxDias` ya no apaga
+  inicios: el que no cabe con el final puesto trae el suyo (regla 33); el que cabe conserva el final y el posterior al final
+  reinicia, como antes. Margen del eje de `GraficoTendencia`: 44/56 px son el mínimo y crece con el rótulo (regla 17), estimado
+  por carácter para que `geometriaGrafico` siga pura; espejo en `grAnchoRotulo` del catálogo. Medido en Chrome de 360 a 1440 px.
+  - Montar React real en Chrome: `esbuild` del contenedor por stdin, salida al scratchpad, `playwright-cli run-code`. Tras un clic
+    que cierra el calendario, esperar ~150 ms antes de contar nodos.
+- **v1.158.0 PUBLICADA (PR #22 y #23, etiqueta y ZIP) Y VERIFICADA INSTALANDO LA ETIQUETA CON TS 5.9 Y 7.1** (R181, Talleres «Cambios»): `OpcionSegmento.tono` (`'accion'` | `'destructiva'`): la
   elegida en rojo con los tokens de `.btn-destr`, clase `sg-op-destr`; `valor=""` es válido (reglas 9 a 11). Medido en Chrome a
   360 px: rótulo y ejemplo 5,52 claro y 6,50 oscuro. El anillo de foco de la
   elegida (azul y roja) toma el color de su texto: el ámbar daba 1,64 / 1,31 sobre el azul (aprobado por el responsable, 2026-12-26).
@@ -41,6 +47,8 @@ aporte.
 
 - El candado de eslint escanea TODO el repo, incluido `.playwright-cli/`: un arnés de prueba con
   `style` en línea dejado ahí tumbó la publicación («eslint en rojo»). Los temporales van fuera del repo.
+- «N archivos de prueba NO llegaron a correr» al publicar es memoria: otros proyectos llenan los 4,9 GB de Docker. Se repite; no se paran
+  sus contenedores (pasó dos veces el 2026-12-26).
 - `npm run publicar` en seco tarda ~4 min (corre las pruebas); salida en segundo plano.
 
 - `componentes.css` es DERIVADO: lo regenera `extraer.mjs` desde `cascaron/index.html`. El CSS se

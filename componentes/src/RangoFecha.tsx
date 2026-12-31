@@ -67,10 +67,12 @@ export type RangoFechaProps = {
    * de 48 h, que es **semanal**; sobre nueve días esa columna no significa
    * nada. Antes solo podían avisar **después** de que alguien eligiera catorce.
    *
-   * IMPIDE mientras se elige el final —los días de más no se pueden elegir— y
-   * AVISA cuando el rango **llega ya puesto** desde fuera: el componente no
-   * reescribe un valor que le dieron. Recortarlo sería cambiar el dato de
-   * alguien en silencio; rechazarlo, negarse a pintar un rango que ya está
+   * IMPIDE mientras se elige el final —los días de más no se pueden elegir—.
+   * Eligiendo el INICIO no apaga nada (R184): un inicio que no cabe con el final
+   * puesto trae su propio final, `maxDias` días contándolo y sin pasar de
+   * `fechaMaxima`, y `onCambio` recibe los dos. Y AVISA cuando el rango **llega
+   * ya puesto** desde fuera: el componente no reescribe un valor que le dieron.
+   * Recortarlo sería cambiar el dato de alguien en silencio; rechazarlo, negarse a pintar un rango que ya está
    * guardado. Es lo mismo que hace `maximo` en `EditorTexto`, que cuenta «N de
    * más» y no trunca una letra.
    */
@@ -443,12 +445,10 @@ export function RangoFecha({
     // aquí, así que un simple Shift+Tab de vuelta destruía la selección sin
     // avisar. Abrir es abrir.
     setModo(cual);
-    /* LA VENTANA SE COLOCA DONDE SE PUEDE ELEGIR, no donde suele estar.
-       Con un final en agosto y `maxDias={7}`, abrir «Desde» dejaba la ventana en
-       marzo —`desde ? … : hoy`, sin mirar `hasta`— y los SESENTA Y UN dias
-       visibles salian apagados, sin una sola pista de donde mirar ni por que.
-       Lo cazo una auditoria. Ahora, eligiendo el inicio sin inicio puesto, la
-       ventana va al final que hay: ahi es donde estan los dias validos. */
+    /* LA VENTANA SE COLOCA DONDE ESTÁ EL RANGO, no donde está hoy. Con un final
+       en agosto, abrir «Desde» dejaba la ventana en marzo —`desde ? … : hoy`,
+       sin mirar `hasta`—. Lo cazó una auditoría. Eligiendo el inicio sin inicio
+       puesto, la ventana va al final que hay. */
     const pedido = cual === 'hasta'
       ? (hasta ? deIso(hasta) : desde ? deIso(desde) : hoy)
       : (desde ? deIso(desde) : hasta ? deIso(hasta) : hoy);
@@ -583,32 +583,28 @@ export function RangoFecha({
   /** El último día que se puede elegir como final, con el inicio ya puesto. */
   const techo = tope && dDesde ? sumarDias(dDesde, tope - 1) : null;
   /**
-   * R139 (continuación) · Y EL PRIMERO QUE SE PUEDE ELEGIR COMO INICIO, con el
-   * final ya puesto.
+   * R184 · EL FINAL QUE QUEDA SI EL RANGO EMPIEZA EN `d`.
    *
-   * **EL TOPE GUARDABA UN SOLO EXTREMO Y ERA UN AGUJERO.** La primera versión
-   * decía «un día queda fuera SOLO mientras se elige el FINAL», y el argumento
-   * —que si no, un rango que ya se pasó no se podría arreglar moviendo su
-   * inicio— era correcto en su caso y falso como regla. Lo reprodujo el
-   * responsable: con `maxDias={7}`, eligiendo primero «Hasta» y después
-   * «Desde» salían **treinta días** y el calendario no apagaba **ni un solo
-   * día**. Por ahí se colaba cualquier periodo, y el producto tuvo que volver a
-   * poner su red —error en el campo y «Consultar» apagado— para tapar lo que el
-   * componente prometía impedir.
+   * Hasta la v1.158.0 el tope apagaba también los inicios: con `maxDias={7}` y
+   * «Hasta» en ayer, todo día de hace más de una semana salía apagado y no había
+   * forma directa de ir a una semana antigua. Ahora ningún inicio se apaga por el
+   * tope, y el tope se cumple igual: el inicio que no cabe con el final puesto
+   * trae el suyo, `maxDias` días contándolo y sin pasar de la máxima. Así no
+   * vuelve el agujero del R139, un rango de treinta días con tope de siete.
    *
-   * El argumento del encierro sigue en pie y por eso el suelo se calcula
-   * **contra el final que hay**, no contra nada más: los días **posteriores** a
-   * `hasta` siguen eligiéndose —reinician el rango, que es cómo se mueve un
-   * periodo hacia delante— y «Limpiar» sigue vivo. Lo único que se apaga es lo
-   * que produciría un rango más largo que el tope, que es literalmente lo que
-   * `maxDias` promete.
+   * Lo demás no cambia: un inicio que cabe conserva el final, y uno posterior al
+   * final lo suelta y reinicia el rango.
    */
-  const suelo = tope && dHasta ? sumarDias(dHasta, -(tope - 1)) : null;
+  const finSiEmpiezaEn = (d: Date): Date | null => {
+    if (!dHasta || dHasta < d) return null;
+    if (!tope || diasEntre(d, dHasta) <= tope) return dHasta;
+    const lleno = sumarDias(d, tope - 1);
+    return max && lleno > max ? max : lleno;
+  };
   /** R166 · posterior a la máxima: vale en los DOS extremos. */
   const pasaDeLaMaxima = (d: Date) => !!(max && aDia(d) > max);
-  /** El límite de `maxDias`, que depende del extremo que se está eligiendo. */
-  const pasaDelTope = (d: Date) =>
-    modo === 'hasta' ? !!(techo && d > techo) : !!(suelo && d < suelo);
+  /** El límite de `maxDias`: solo eligiendo el final (R184). */
+  const pasaDelTope = (d: Date) => modo === 'hasta' && !!(techo && d > techo);
   /** Valen los dos topes a la vez; en «Hasta», el techo es el menor. */
   const fueraDeAlcance = (d: Date) => pasaDeLaMaxima(d) || pasaDelTope(d);
   /** Un rango que LLEGA ya pasado no se recorta ni se rechaza: se pinta y se dice. */
@@ -660,7 +656,8 @@ export function RangoFecha({
        significar nada. */
     setAvisoTope(null);
     if (modo === 'desde') {
-      const nuevoHasta = hasta && deIso(hasta) < d ? null : hasta;
+      const fin = finSiEmpiezaEn(d);
+      const nuevoHasta = fin === dHasta ? hasta : fin && iso(fin);
       // Encadena al segundo extremo sin cerrar —es lo que se espera al elegir
       // un rango— PERO solo si el cambio quedó: ver `pedirRango`.
       pedirRango(s, nuevoHasta, () => setModo('hasta'));
@@ -767,7 +764,10 @@ export function RangoFecha({
     : modo === 'hasta'
       ? (dDesde && !dHasta && sobreElegible > dDesde ? sobreElegible : null)
       : (dHasta && !dDesde && sobreElegible < dHasta ? sobreElegible : null);
-  const finEfectivo = dHasta ?? (modo === 'hasta' ? previo : null);
+  /* Con un inicio que no cabe, el final que se ve es el que traería (R184), no el
+     que está puesto: el tramo pintado es el que dejaría el clic. */
+  const finEfectivo = modo === 'hasta' ? dHasta ?? previo
+    : previo ? finSiEmpiezaEn(previo) : dHasta;
   const inicioEfectivo = dDesde ?? (modo === 'desde' ? previo : null);
 
   const dentroDelRango = (d: Date) =>
@@ -1033,8 +1033,7 @@ export function RangoFecha({
                                        extremo. Sin mezclarlos. */
                                     ? `, posterior al máximo del ${enPalabras(max!)}`
                                     : lejos
-                                    ? `, fuera del máximo de ${tope} ${tope === 1 ? 'día' : 'días'}`
-                                      + (modo === 'desde' ? ' desde el final elegido' : ' desde el inicio elegido')
+                                    ? `, fuera del máximo de ${tope} ${tope === 1 ? 'día' : 'días'} desde el inicio elegido`
                                     : '')}
                                 onMouseEnter={() => setSobre(d)}
                                 onFocus={() => setSobre(d)}
