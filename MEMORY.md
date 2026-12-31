@@ -5,7 +5,7 @@ aporte.
 
 ## Estado actual (2026-12-30)
 
-- **v1.159.0 EN `work`, SIN PR NI PUBLICAR** (R184 y R185, 26 pasos en verde, 1795 pruebas). `RangoFecha` con `maxDias` ya no apaga
+- **v1.159.0 PUBLICADA (PR #24, `main` = `c1132a2`, etiqueta y ZIP; retirado el ZIP de la v1.158.0) Y VERIFICADA INSTALANDO LA ETIQUETA CON TS 5.9.3 Y 7.0.2** (R184 y R185, 26 pasos en verde, 1795 pruebas; ZIP descargado = el local, 69 archivos). `RangoFecha` con `maxDias` ya no apaga
   inicios: el que no cabe con el final puesto trae el suyo (regla 33); el que cabe conserva el final y el posterior al final
   reinicia, como antes. Margen del eje de `GraficoTendencia`: 44/56 px son el mínimo y crece con el rótulo (regla 17), estimado
   por carácter para que `geometriaGrafico` siga pura; espejo en `grAnchoRotulo` del catálogo. Medido en Chrome de 360 a 1440 px.
