@@ -11,7 +11,7 @@
  * Cambiar un valor aquí obliga a regenerar y a subir versión (§2.5 regla 8).
  */
 
-export const VERSION = "1.159.0";
+export const VERSION = "1.160.0";
 export const NORMA = 'WCAG 2.2 AA';
 
 /**
@@ -70,6 +70,19 @@ export const correcciones = [
  * deberían haber sido mayor. Se dejan escritos en vez de disimularlos.
  */
 export const CAMBIOS = [
+  {
+    v: '1.160.0', fecha: '2027-01-01',
+    que: 'Arbol desplegable: ramas que se abren y, dentro, hojas y mas ramas, con teclado y semantica de arbol (R187)',
+    porque:
+      'R187 (Control Administrativos, Organigrama): el paquete no tenia ningun arbol y el organigrama se pintaba con '
+      + 'listas anidadas a mano. Arbol, RamaArbol y HojaArbol: la rama lleva codigo, titulo, resumen, chips y una accion; '
+      + 'la hoja, titulo, chips y un valor, y se abre para ensenar contenido libre. Que esta abierto lo decide la '
+      + 'pantalla (abiertos y onCambio) y lo cerrado no se pinta, asi que un arbol de quinientas hojas arranca con su '
+      + 'primer nivel. Flechas, Inicio, Fin, Enter y espacio; tree, treeitem, aria-level y aria-expanded. Movil primero: '
+      + 'a 360 px la cabecera de la rama parte en dos lineas y cinco niveles caben sin desborde. Sin tokens nuevos.',
+    tokens: { alta: [], baja: [] },
+    rompe: false,
+  },
   {
     v: '1.159.0', fecha: '2026-12-30',
     que: 'RangoFecha con maxDias deja elegir una semana antigua de un clic: el inicio que no cabe trae su propio final (R184). GraficoTendencia: el margen del eje crece con el rotulo mas largo (R185)',

@@ -48,6 +48,10 @@ export {
 } from './tablero';
 export { Avatar, colorIdentidad, iniciales, type TamanoAvatar, type EstadoAvatar, type AvatarProps } from './Avatar';
 export { FranjaCifras, CifraConDiferencia, type DiferenciaCifra, type CifraConDiferenciaProps, type FranjaCifrasProps } from './FranjaCifras';
+export {
+  Arbol, RamaArbol, HojaArbol,
+  type ChipArbol, type ArbolProps, type RamaArbolProps, type HojaArbolProps,
+} from './Arbol';
 export { ListaRanking, porcentajeBarra, type FilaRanking, type ListaRankingProps } from './ListaRanking';
 export { MapaCalor, pasoMapa, pasosDelMapa, PASOS_MAPA, type CeldaMapaCalor, type MapaCalorProps } from './MapaCalor';
 export {

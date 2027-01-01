@@ -139,6 +139,7 @@ const PAGINA_DE = new Map([
   // SPEC 07 (R169) · las dos piezas se enseñan juntas: la cifra suelta no existe sin su franja.
   ['FranjaCifras', 'Franja de cifras'], ['CifraConDiferencia', 'Franja de cifras'],
   ['MapaCalor', 'Mapa de calor'], ['ListaRanking', 'Lista de ranking'],
+  ['Arbol', 'Árbol desplegable'], ['RamaArbol', 'Árbol desplegable'], ['HojaArbol', 'Árbol desplegable'],
   ['GraficoTendencia', 'Gráfico de tendencia'],
   ['VistaPreviaCorreo', 'Vista previa de correo'],
   ['TablaDatos', 'Tabla de datos'], ['Paginacion', 'Paginación'],
