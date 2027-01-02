@@ -417,7 +417,11 @@ describe('Reglas transversales · las que el comodín daba por probadas', () => 
       /* …o si lo pone OTRA regla del mismo selector: `.tna-disparo:focus-visible`
          apaga el suyo y lo dibuja en su `::after`, que es legítimo y frecuente
          cuando el anillo tiene que rodear algo más que la caja. */
-      if (new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(::?[a-z-]+)?\\s*\\{[^}]*outline:\\s*\\d`)
+      /* …o en un HIJO DIRECTO del mismo selector: un nodo de árbol (R187) contiene
+         a todo su subárbol, y el anillo alrededor de eso no dice dónde estás. Lo
+         apaga en el nodo y lo dibuja en su cabecera, `.arb-nodo:focus-visible >
+         .arb-cab`. */
+      if (new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(::?[a-z-]+|\\s*>\\s*\\.[a-z-]+)?\\s*\\{[^}]*outline:\\s*\\d`)
         .test(hoja)) continue;
       /* Y `:focus` a secas sobre algo que solo recibe foco POR PROGRAMA
          —`tabindex="-1"`, como el título de un diálogo al abrirse— no es una

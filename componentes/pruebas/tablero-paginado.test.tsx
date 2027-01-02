@@ -71,7 +71,9 @@ describe('R159 · la capacidad la calcula el sistema', () => {
        dejan de coincidir. Sin RegExp construida: se compara el texto. */
     expect(regla('.tn-densa'), 'el hueco estrecho de la hoja no es el de la cuenta')
       .toContain(`gap: ${HUECO_TABLERO}px`);
-    const ancho = css.slice(css.indexOf('@media (min-width: 768px)'));
+    // Anclado a SU regla: el árbol (R187) trajo otro `min-width: 768px` a la
+    // hoja, y «el primero» dejó de ser el del tablero.
+    const ancho = css.slice(css.indexOf('@media (min-width: 768px) {\n  .tn-densa{'));
     expect(ancho.slice(0, 400), 'el hueco ancho de la hoja no es el de la cuenta')
       .toContain(`gap: ${HUECO_TABLERO_ANCHO}px`);
   });

@@ -3379,6 +3379,172 @@ export function RankingTardanzas() {
   </tbody>
 </table>`;
 
+// ── Elemento: Árbol desplegable (R187) ──────────────────────────────────────
+
+/* El marcado de Arbol, RamaArbol y HojaArbol, letra por letra: lo compara la
+   prueba arbol. Lo cerrado no se pinta, igual que en el componente. */
+const ARB_CHEV = '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg>';
+const arbNodo = (n, nivel, activo) => {
+  const hoja = n.tipo === 'hoja';
+  const chips = (n.chips ?? []).map((c) => '<span class="chip chip-' + (c.tono ?? 'info') + '">' + c.texto + '</span>').join('');
+  const textos = (n.chips ?? []).map((c) => c.texto);
+  const desplegable = hoja ? Boolean(n.contenido) : Boolean(n.hijos?.length);
+  const abierto = desplegable && Boolean(n.abierto);
+  const nombre = (hoja ? [n.titulo, ...textos, n.valor] : [n.codigo, n.titulo, n.resumen, ...textos]).filter(Boolean).join(', ');
+  const tab = n.id === activo ? '0' : '-1';
+  const cab = hoja
+    ? '<span class="arb-nombre"><span class="arb-titulo">' + n.titulo + '</span>' + chips + '</span>'
+      + (n.valor ? '<span class="arb-datos"><span class="arb-valor">' + n.valor + '</span></span>' : '')
+    : '<span class="arb-nombre">' + (n.codigo ? '<span class="arb-codigo">' + n.codigo + '</span>' : '') + '<span class="arb-titulo">' + n.titulo + '</span></span>'
+      + (n.resumen || chips ? '<span class="arb-datos">' + (n.resumen ? '<span class="arb-resumen">' + n.resumen + '</span>' : '') + chips + '</span>' : '')
+      + (n.accion ? '<span class="arb-accion"><button type="button" class="btn btn-terc btn-mini" tabindex="' + tab + '">' + n.accion + '</button></span>' : '');
+  const dentro = !abierto ? '' : hoja
+    ? '<div class="arb-contenido">' + n.contenido + '</div>'
+    : '<ul class="arb-grupo" role="group">' + n.hijos.map((h) => arbNodo(h, nivel + 1, activo)).join('') + '</ul>';
+  return '<li class="arb-nodo arb-' + (hoja ? 'hoja' : 'rama') + '" role="treeitem" aria-level="' + nivel + '"'
+    + (desplegable ? ' aria-expanded="' + abierto + '"' : '') + ' aria-label="' + nombre + '" tabindex="' + tab + '" data-nodo="' + n.id + '">'
+    + '<div class="arb-cab"><span class="arb-chev" aria-hidden="true">' + (desplegable ? ARB_CHEV : '') + '</span>' + cab + '</div>' + dentro + '</li>';
+};
+const arbolEj = (etiqueta, nodos) => '<ul class="arb" role="tree" aria-label="' + etiqueta + '">' + nodos.map((n) => arbNodo(n, 1, nodos[0].id)).join('') + '</ul>';
+
+const arbPersona = (id, nombre) => '<p><span class="avatar avatar-m avatar-' + rankColor(id) + '" title="' + nombre + '">' + rankIniciales(nombre) + '</span> ' + nombre + '</p>';
+const ARB_PERSONAS = '<p>Reporta a: Jefe de almacén</p>' + arbPersona('40111222', 'ALARCÓN RIVAS, Marta Inés') + arbPersona('40333444', 'HUAMÁN RÍOS, Luis');
+const ARB_OTRAS = '<p>Reporta a: Director</p>';
+// Lo que hay dentro de un nodo cerrado no se pinta: basta con que exista.
+const ARB_CERRADO = [{ tipo: 'hoja', id: 'sin-pintar', titulo: 'Sin pintar' }];
+
+// Datos inventados. Cinco niveles: Dirección › Jefatura › Logística › Almacén › plaza.
+const ARBOL_ABIERTO = [
+  { id: '01', codigo: '01', titulo: 'Dirección', resumen: '28 plazas · 84 personas', chips: [{ tono: 'aviso', texto: '5 vacantes' }], accion: 'Agregar', abierto: true, hijos: [
+    { tipo: 'hoja', id: 'p-director', titulo: 'Director', chips: [{ texto: 'Toda la empresa' }], valor: '1 de 1', contenido: ARB_OTRAS },
+    { id: '0101', codigo: '0101', titulo: 'Jefatura Administrativa', resumen: '12 plazas · 39 personas', chips: [{ tono: 'aviso', texto: '2 vacantes' }], abierto: true, hijos: [
+      { id: '010101', codigo: '010101', titulo: 'Logística y Mantenimiento', resumen: '6 plazas · 21 personas', abierto: true, hijos: [
+        { id: '01010101', codigo: '01010101', titulo: 'Almacén', resumen: '2 plazas · 9 personas', chips: [{ tono: 'aviso', texto: '2 vacantes' }], accion: 'Agregar', abierto: true, hijos: [
+          { tipo: 'hoja', id: 'p-auxiliar', titulo: 'Auxiliar de almacén', chips: [{ texto: 'Sede 1' }, { tono: 'aviso', texto: 'Incompleta' }], valor: '8 de 10', abierto: true, contenido: ARB_PERSONAS },
+          { tipo: 'hoja', id: 'p-jefe-almacen', titulo: 'Jefe de almacén', chips: [{ texto: 'Sede 1' }, { tono: 'exito', texto: 'Completa' }], valor: '1 de 1', contenido: ARB_OTRAS },
+        ] },
+        { id: '01010102', codigo: '01010102', titulo: 'Limpieza', resumen: '4 plazas · 12 personas', hijos: ARB_CERRADO },
+      ] },
+      { id: '010102', codigo: '010102', titulo: 'Contabilidad', resumen: 'Sin plazas' },
+    ] },
+    { id: '0102', codigo: '0102', titulo: 'Jefatura Académica', resumen: '11 plazas · 40 personas', chips: [{ tono: 'aviso', texto: '3 vacantes' }], hijos: ARB_CERRADO },
+    { id: '0103', codigo: '0103', titulo: 'Jefatura de Recursos Humanos', resumen: '1 plaza · 1 persona', hijos: ARB_CERRADO },
+  ] },
+];
+const ARBOL_CERRADO = [
+  { id: '01', codigo: '01', titulo: 'Dirección', resumen: '28 plazas · 84 personas', chips: [{ tono: 'aviso', texto: '5 vacantes' }], hijos: ARB_CERRADO },
+  { id: '02', codigo: '02', titulo: 'Promotoría', resumen: '3 plazas · 3 personas', hijos: ARB_CERRADO },
+  { id: '03', codigo: '03', titulo: 'Asesoría externa', resumen: 'Sin plazas' },
+];
+
+const pagArbol = `
+<p class="pag-intro">Un <strong>árbol que se abre por partes</strong>: ramas que contienen hojas y más ramas, sin
+límite de niveles. Nació para el organigrama —un área es una rama, una plaza es una hoja— y sirve para cualquier
+jerarquía que no cabe abierta entera. La pantalla decide qué está abierto.</p>
+
+<h3 class="sub-seccion">Al llegar: solo el primer nivel</h3>
+<p class="seccion-sub">Con <code>abiertos</code> vacío se ve el primer nivel y nada más: lo cerrado no se pinta, así
+que un árbol de quinientas hojas pesa lo mismo que uno de tres. La rama sin hijos <strong>no muestra el control de
+abrir</strong>.</p>
+<div class="bloque">
+  ${arbolEj('Organigrama, al llegar', ARBOL_CERRADO)}
+</div>
+
+<h3 class="sub-seccion">Cinco niveles abiertos</h3>
+<p class="seccion-sub">La <strong>rama</strong> va sobre el gris de encabezado, con su código en monoespaciado, el
+resumen, hasta dos chips y una acción. La <strong>hoja</strong> va sobre blanco, con sus chips junto al título y un
+valor a la derecha; abierta, enseña contenido libre. Cada nivel se reconoce por su sangría: 12&nbsp;px en un
+teléfono, 24 con sitio. Esta estampa no responde al clic: el catálogo no ejecuta el componente.</p>
+<div class="bloque">
+  ${arbolEj('Organigrama', ARBOL_ABIERTO)}
+</div>
+
+<h3 class="sub-seccion">Reglas</h3>
+<table class="tabla-simple">
+  <tbody>
+    <tr><td class="num">1</td><td><strong>Es un árbol para el lector de pantalla:</strong> <code>tree</code>, <code>treeitem</code>, <code>group</code>, con <code>aria-level</code> y <code>aria-expanded</code> en cada nodo que se abre.</td></tr>
+    <tr><td class="num">2</td><td><strong>Cada nodo se abre y se cierra solo.</strong> Abrir uno no cierra los demás.</td></tr>
+    <tr><td class="num">3</td><td><strong>El estado es de la pantalla:</strong> <code>abiertos</code> entra y <code>onCambio</code> devuelve la lista entera. La pieza no lo guarda.</td></tr>
+    <tr><td class="num">4</td><td><strong>Lo cerrado no está en el documento.</strong></td></tr>
+    <tr><td class="num">5</td><td><strong>Un nodo sin hijos no muestra el control de abrir</strong> ni anuncia estado.</td></tr>
+    <tr><td class="num">6</td><td><strong>Teclado:</strong> un solo nodo en el tabulador; flechas arriba y abajo recorren lo visible; derecha abre y luego entra; izquierda cierra y luego sube al padre; Inicio y Fin; Enter y espacio abren y cierran.</td></tr>
+    <tr><td class="num">7</td><td><strong>Cada nodo se nombra con lo que muestra su cabecera</strong> —código, título, resumen, chips, valor—, no con su subárbol.</td></tr>
+    <tr><td class="num">8</td><td><strong>La acción de una rama no la abre ni la cierra</strong>, y solo la del nodo activo está en el tabulador.</td></tr>
+    <tr><td class="num">9</td><td><strong>Móvil primero:</strong> en estrecho la cabecera de la rama parte en dos líneas (código y título arriba; resumen y chips abajo) y todo texto envuelve. Cinco niveles caben a 360&nbsp;px.</td></tr>
+    <tr><td class="num">10</td><td><strong>Rama y hoja se distinguen</strong> por el fondo y el peso del título, en claro y en oscuro; colores solo de tokens.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-seccion">Cómo se usa</h3>
+<p class="seccion-sub">Lo que se copia es la importación y las props. El contenido de una hoja es libre: aquí, las
+personas con su <code>Avatar</code>.</p>
+${verCodigo(
+  'Uso de Arbol',
+  `import { useState } from 'react';
+import { Arbol, Avatar, HojaArbol, RamaArbol } from 'sistema-diseno-ae/componentes';
+
+export function Organigrama({ onAgregar }: { onAgregar: (area: string) => void }) {
+  // Vacío: al llegar solo se ve el primer nivel.
+  const [abiertos, setAbiertos] = useState<string[]>([]);
+  return (
+    <Arbol etiqueta="Organigrama" abiertos={abiertos} onCambio={setAbiertos}>
+      <RamaArbol
+        id="0104"
+        codigo="0104"
+        titulo="Jefatura de Calidad Educativa"
+        resumen="3 plazas · 3 personas"
+        chips={[{ tono: 'aviso', texto: '1 vacante' }]}
+        accion={{ texto: 'Agregar', onClick: () => onAgregar('0104') }}
+      >
+        <HojaArbol id="plaza-17" titulo="Responsable de Calidad de Sede" chips={[{ texto: 'Sede 1' }]} valor="1 de 1">
+          <p>
+            <Avatar id="40111222" nombre="ALARCÓN RIVAS, Marta Inés" tamano="m" /> ALARCÓN RIVAS, Marta Inés
+          </p>
+        </HojaArbol>
+        <RamaArbol id="010401" codigo="010401" titulo="Evaluación" resumen="Sin plazas" />
+      </RamaArbol>
+    </Arbol>
+  );
+}`
+)}
+
+<h3 class="sub-seccion">Cómo se configura</h3>
+<h4 class="sub-seccion">El árbol</h4>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>etiqueta</code><br><span class="seccion-sub">string</span></td><td>El nombre del árbol para el lector de pantalla. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>abiertos</code><br><span class="seccion-sub">string[]</span></td><td>Los <code>id</code> de los nodos abiertos. Vacío: solo el primer nivel. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>onCambio</code><br><span class="seccion-sub">(abiertos) =&gt; void</span></td><td>Recibe la lista nueva, entera, al abrir o cerrar un nodo. <strong>Obligatoria.</strong></td></tr>
+  </tbody>
+</table>
+
+<h4 class="sub-seccion">La rama</h4>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code><br><span class="seccion-sub">string</span></td><td>Único en el árbol: es el que viaja en <code>abiertos</code>. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>titulo</code><br><span class="seccion-sub">string</span></td><td>El nombre del área. Envuelve. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>codigo</code><br><span class="seccion-sub">string</span></td><td>Código corto, en monoespaciado, delante del título.</td></tr>
+    <tr><td><code>resumen</code><br><span class="seccion-sub">string</span></td><td>Texto gris a la derecha: «3 plazas · 3 personas».</td></tr>
+    <tr><td><code>chips</code><br><span class="seccion-sub">ChipArbol[]</span></td><td>Hasta dos, junto al resumen: <code>{ tono, texto }</code>, con los tonos de <code>Chip</code>.</td></tr>
+    <tr><td><code>accion</code><br><span class="seccion-sub">{ texto, onClick }</span></td><td>Un botón al final de la cabecera. Pulsarlo no abre ni cierra la rama.</td></tr>
+    <tr><td><code>children</code></td><td>Hojas y más ramas. Sin hijos no hay control de abrir.</td></tr>
+  </tbody>
+</table>
+
+<h4 class="sub-seccion">La hoja</h4>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code><br><span class="seccion-sub">string</span></td><td>Único en el árbol. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>titulo</code><br><span class="seccion-sub">string</span></td><td>El nombre de la plaza. Envuelve. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>chips</code><br><span class="seccion-sub">ChipArbol[]</span></td><td>Junto al título.</td></tr>
+    <tr><td><code>valor</code><br><span class="seccion-sub">string</span></td><td>Un valor corto a la derecha: «8 de 10».</td></tr>
+    <tr><td><code>children</code></td><td>Contenido libre que se ve al abrirla. Sin él, la hoja no se abre.</td></tr>
+  </tbody>
+</table>`;
+
 // ── Elemento: Gráfico de tendencia (SPEC 07, R169) ──────────────────────────
 
 /* Mismo marcado que emite el componente a un ancho dado, escrito a mano: el
@@ -10283,12 +10449,13 @@ const CATALOGO = [
       // +2 al entrar «Mapa de calor» y «Lista de ranking» (SPEC 07).
       // +1 en los dos cortes de detras al entrar «Gráfico de tendencia» (SPEC 07).
       // +1 en los dos cortes de detras al entrar «Vista previa de correo» (R172).
-      { t: 'Datos', desde: 14, hasta: 25 },
-      { t: 'Respuesta', desde: 25, hasta: 31 },
+      // +1 en los dos cortes de detras al entrar «Árbol desplegable» (R187).
+      { t: 'Datos', desde: 14, hasta: 26 },
+      { t: 'Respuesta', desde: 26, hasta: 32 },
       // `Infinity` y no un numero: el ULTIMO tramo llega siempre al final, asi
       // que meter un elemento al final deja de tener trampa. Los cortes de en
       // medio siguen siendo indices, y por eso existe `comprobarTramos`.
-      { t: 'Marco y navegación', desde: 31, hasta: Infinity },
+      { t: 'Marco y navegación', desde: 32, hasta: Infinity },
     ],
     items: [
       { id: 'boton', t: 'Botón', estado: 'listo', c: pagBoton },
@@ -10318,6 +10485,7 @@ const CATALOGO = [
       { id: 'listaranking', t: 'Lista de ranking', estado: 'listo', c: pagListaRanking },
       { id: 'graficotendencia', t: 'Gráfico de tendencia', estado: 'listo', c: pagGraficoTendencia },
       { id: 'vistacorreo', t: 'Vista previa de correo', estado: 'listo', c: pagVistaPreviaCorreo },
+      { id: 'arbol', t: 'Árbol desplegable', estado: 'listo', c: pagArbol },
       { id: 'tabla', t: 'Tabla de datos', estado: 'listo', c: pagTabla },
       { id: 'paginacion', t: 'Paginación', estado: 'listo', c: pagPaginacion },
       { id: 'progreso', t: 'Barra de progreso', estado: 'listo', c: pagProgreso },
@@ -12507,6 +12675,47 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
 .ranking-barra-relleno { fill: var(--barra-relleno); }
 .ranking-valor { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ranking-vacio { margin: 12px 0 0; font-size: 15px; color: var(--texto-secundario); }
+
+/* R187 · ARBOL DESPLEGABLE — ramas que se abren y, dentro, hojas y mas ramas.
+   La base es la estrecha: la cabecera de la rama en dos lineas y 12 px de
+   sangria por nivel, para que cinco niveles quepan a 360 px. Con sitio, una
+   linea y 24 px. Lo cerrado no esta en el documento. */
+.arb, .arb-grupo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.arb-grupo { margin-top: 8px; padding-left: 12px; }
+.arb-nodo { min-width: 0; }
+/* El nodo contiene a sus hijos: el anillo va en su cabecera, no en el subarbol. */
+.arb-nodo:focus-visible { outline: none; }
+.arb-nodo:focus-visible > .arb-cab { outline: 2px solid var(--foco); outline-offset: 2px; }
+.arb-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px;
+  padding: 8px 12px 8px 8px; border-radius: 6px; cursor: pointer; scroll-margin: 8px; }
+.arb-nodo:not([aria-expanded]) > .arb-cab { cursor: default; }
+.arb-rama > .arb-cab { background: var(--fondo-encabezado); border: 1px solid var(--borde); }
+.arb-hoja { background: var(--fondo-tarjeta); border: 1px solid var(--borde); border-radius: 6px; }
+.arb-chev { flex: 0 0 20px; display: grid; place-items: center; height: 20px; color: var(--texto-secundario); }
+.arb-cab:hover > .arb-chev { color: var(--texto-principal); }
+.arb-nodo[aria-expanded="true"] > .arb-cab > .arb-chev > .ic { transform: rotate(90deg); }
+.arb-nombre { flex: 1 1 calc(100% - 28px); min-width: 0; overflow-wrap: anywhere; }
+.arb-codigo { margin-right: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--texto-secundario); }
+.arb-titulo { font-size: 15px; font-weight: 500; line-height: 1.3; }
+.arb-rama > .arb-cab .arb-titulo { font-size: 16px; font-weight: 600; }
+.arb-datos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; margin-left: 28px; }
+.arb-resumen { font-size: 13px; color: var(--texto-secundario); }
+.arb-valor { font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap; }
+.arb-accion { margin-left: auto; }
+/* La hoja no parte: el valor es corto y se queda a la derecha del titulo. */
+.arb-hoja > .arb-cab > .arb-nombre { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.arb-hoja > .arb-cab > .arb-datos { margin-left: 0; }
+/* El contenido es libre y se apila. Un avatar va en linea con el nombre que
+   le sigue, sin que la pantalla tenga que maquetarlo. */
+.arb-contenido { display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border-top: 1px solid var(--borde); overflow-wrap: anywhere; }
+.arb-contenido > * { margin: 0; min-width: 0; }
+.arb-contenido .avatar { display: inline-grid; vertical-align: middle; }
+@media (min-width: 768px) {
+  .arb-grupo { padding-left: 24px; }
+  .arb-rama > .arb-cab > .arb-nombre { flex: 1 1 12em; }
+  .arb-rama > .arb-cab > .arb-datos { margin-left: 0; }
+}
 /* ───────────────────────────────────────────────────────────────────────────
    VISTA PREVIA DE CORREO · clases .correo*  (R172)
    El rotulo, la cabecera del sobre (De y Asunto, que siguen el tema) y el

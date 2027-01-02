@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cascarón · Sistema de diseño Colegio Albert Einstein v1.159.0</title>
+<title>Cascarón · Sistema de diseño Colegio Albert Einstein v1.160.0</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ───────────────────────────────────────────────────────────────────────────
-   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.159.0
+   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.160.0
    WCAG 2.2 AA · 184 pares verificados en los dos modos, 0 fallos
 
    ARCHIVO GENERADO. No editar a mano.
@@ -35,7 +35,7 @@
      DISCO, no lo que la aplicacion sirve, asi que pasaba en verde mientras el
      navegador recibia la version anterior. Y lo que cambio en R129 y R130 era
      CSS: desde JavaScript no habia forma de preguntarlo. Ahora si. */
-  --mmi-version: 1.159.0;
+  --mmi-version: 1.160.0;
   /* Superficies */
   --fondo-pagina: #F8F8F6;
   --fondo-tarjeta: #FFFFFF;
@@ -1626,7 +1626,7 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
    como cualquier otra regla, para que el catalogo y la entrega digan lo mismo:
    inyectarlo solo en la entrega dejaba una regla que el catalogo no tenia, y
    el candado de la promesa lo caza —con razon—. Los dos salen de VERSION. */
-:root { --mmi-componentes: 1.159.0; }
+:root { --mmi-componentes: 1.160.0; }
 
 .fc-zona { position: relative; }
 /* R129.2 · EL TOPE ERA MENOR QUE EL CONTENIDO. Con R129.1 puesto, lo que el
@@ -2762,6 +2762,47 @@ button.fc-campo { display: flex; align-items: center; justify-content: flex-star
 .ranking-barra-relleno { fill: var(--barra-relleno); }
 .ranking-valor { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ranking-vacio { margin: 12px 0 0; font-size: 15px; color: var(--texto-secundario); }
+
+/* R187 · ARBOL DESPLEGABLE — ramas que se abren y, dentro, hojas y mas ramas.
+   La base es la estrecha: la cabecera de la rama en dos lineas y 12 px de
+   sangria por nivel, para que cinco niveles quepan a 360 px. Con sitio, una
+   linea y 24 px. Lo cerrado no esta en el documento. */
+.arb, .arb-grupo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.arb-grupo { margin-top: 8px; padding-left: 12px; }
+.arb-nodo { min-width: 0; }
+/* El nodo contiene a sus hijos: el anillo va en su cabecera, no en el subarbol. */
+.arb-nodo:focus-visible { outline: none; }
+.arb-nodo:focus-visible > .arb-cab { outline: 2px solid var(--foco); outline-offset: 2px; }
+.arb-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px;
+  padding: 8px 12px 8px 8px; border-radius: 6px; cursor: pointer; scroll-margin: 8px; }
+.arb-nodo:not([aria-expanded]) > .arb-cab { cursor: default; }
+.arb-rama > .arb-cab { background: var(--fondo-encabezado); border: 1px solid var(--borde); }
+.arb-hoja { background: var(--fondo-tarjeta); border: 1px solid var(--borde); border-radius: 6px; }
+.arb-chev { flex: 0 0 20px; display: grid; place-items: center; height: 20px; color: var(--texto-secundario); }
+.arb-cab:hover > .arb-chev { color: var(--texto-principal); }
+.arb-nodo[aria-expanded="true"] > .arb-cab > .arb-chev > .ic { transform: rotate(90deg); }
+.arb-nombre { flex: 1 1 calc(100% - 28px); min-width: 0; overflow-wrap: anywhere; }
+.arb-codigo { margin-right: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--texto-secundario); }
+.arb-titulo { font-size: 15px; font-weight: 500; line-height: 1.3; }
+.arb-rama > .arb-cab .arb-titulo { font-size: 16px; font-weight: 600; }
+.arb-datos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; margin-left: 28px; }
+.arb-resumen { font-size: 13px; color: var(--texto-secundario); }
+.arb-valor { font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap; }
+.arb-accion { margin-left: auto; }
+/* La hoja no parte: el valor es corto y se queda a la derecha del titulo. */
+.arb-hoja > .arb-cab > .arb-nombre { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.arb-hoja > .arb-cab > .arb-datos { margin-left: 0; }
+/* El contenido es libre y se apila. Un avatar va en linea con el nombre que
+   le sigue, sin que la pantalla tenga que maquetarlo. */
+.arb-contenido { display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border-top: 1px solid var(--borde); overflow-wrap: anywhere; }
+.arb-contenido > * { margin: 0; min-width: 0; }
+.arb-contenido .avatar { display: inline-grid; vertical-align: middle; }
+@media (min-width: 768px) {
+  .arb-grupo { padding-left: 24px; }
+  .arb-rama > .arb-cab > .arb-nombre { flex: 1 1 12em; }
+  .arb-rama > .arb-cab > .arb-datos { margin-left: 0; }
+}
 /* ───────────────────────────────────────────────────────────────────────────
    VISTA PREVIA DE CORREO · clases .correo*  (R172)
    El rotulo, la cabecera del sobre (De y Asunto, que siguen el tema) y el
@@ -6123,7 +6164,8 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator { display: 
                           <span class="nav-txt">Mapa de calor</span></a><a class="nav-nieto" href="#listaranking" data-ir="listaranking" title="Lista de ranking">
                           <span class="nav-txt">Lista de ranking</span></a><a class="nav-nieto" href="#graficotendencia" data-ir="graficotendencia" title="Gráfico de tendencia">
                           <span class="nav-txt">Gráfico de tendencia</span></a><a class="nav-nieto" href="#vistacorreo" data-ir="vistacorreo" title="Vista previa de correo">
-                          <span class="nav-txt">Vista previa de correo</span></a>
+                          <span class="nav-txt">Vista previa de correo</span></a><a class="nav-nieto" href="#arbol" data-ir="arbol" title="Árbol desplegable">
+                          <span class="nav-txt">Árbol desplegable</span></a>
                   </div></div>
                 </div><div class="nav-rama" data-rama="2-3">
                   <!-- aria-controls e id, como los emite el componente: un
@@ -6390,7 +6432,7 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator { display: 
         <label class="cg"><span class="cg-et">Sistema</span>
           <select class="campo cg-in"><option>Colegio Albert Einstein</option></select></label>
         <label class="cg"><span class="cg-et">Versión</span>
-          <select class="campo cg-in"><option>v1.159.0</option></select></label>
+          <select class="campo cg-in"><option>v1.160.0</option></select></label>
         <label class="cg"><span class="cg-et">Modo</span>
           <select class="campo cg-in"><option>Catálogo</option><option>Producción</option></select></label>
       </div>
@@ -6478,8 +6520,8 @@ input[type='date'].campo:disabled::-webkit-calendar-picker-indicator { display: 
                  botón porque descargar un archivo es navegar a él: así funciona
                  con «guardar como», con el botón central y con teclado, sin
                  una línea de JavaScript. -->
-            <a class="us-op us-zip" role="menuitem" href="sistema-diseno-v1.159.0.zip" download
-               ><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Descargar el sistema <span class="us-zip-det">v1.159.0</span></span></a>
+            <a class="us-op us-zip" role="menuitem" href="sistema-diseno-v1.160.0.zip" download
+               ><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Descargar el sistema <span class="us-zip-det">v1.160.0</span></span></a>
 
             <button class="us-op us-salir" role="menuitem"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span>Salir del sistema</span></button>
           </div>
@@ -7038,7 +7080,7 @@ demostraciones de al lado. Y la hoja no es una copia: se inyecta desde
 vieja.</div>
 
 <script type="text/plain" id="tokens-entregados">/* ───────────────────────────────────────────────────────────────────────────
-   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.159.0
+   TOKENS DE COLOR — Colegio Albert Einstein · MMI-DS v1.160.0
    WCAG 2.2 AA · 184 pares verificados en los dos modos, 0 fallos
 
    ARCHIVO GENERADO. No editar a mano.
@@ -7066,7 +7108,7 @@ vieja.</div>
      DISCO, no lo que la aplicacion sirve, asi que pasaba en verde mientras el
      navegador recibia la version anterior. Y lo que cambio en R129 y R130 era
      CSS: desde JavaScript no habia forma de preguntarlo. Ahora si. */
-  --mmi-version: 1.159.0;
+  --mmi-version: 1.160.0;
   /* Superficies */
   --fondo-pagina: #F8F8F6;
   --fondo-tarjeta: #FFFFFF;
@@ -7781,7 +7823,7 @@ vieja.</div>
 </script>
 <script type="text/plain" id="hoja-entregada">
 /* ───────────────────────────────────────────────────────────────────────────
-   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.159.0
+   ESTILOS DE COMPONENTE — Colegio Albert Einstein · MMI-DS v1.160.0
 
    ARCHIVO GENERADO. No editar a mano.
    Se EXTRAE del catálogo con `node sistema/componentes/extraer.mjs`, así que
@@ -7887,7 +7929,7 @@ vieja.</div>
     --dur-trazo: 0.01ms;
   }
 }
-:root{ --mmi-componentes: 1.159.0; }
+:root{ --mmi-componentes: 1.160.0; }
 
 /* ───────────────────────────────────────────────────────────────────────────
    BOTÓN — 32 reglas · clases .btn-*
@@ -8717,6 +8759,43 @@ input[type='date'].campo, .fc-campo{ max-width: 172px; }
 .ranking-barra-relleno{ fill: var(--barra-relleno); }
 .ranking-valor{ font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ranking-vacio{ margin: 12px 0 0; font-size: 15px; color: var(--texto-secundario); }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   ÁRBOL DESPLEGABLE — 26 reglas · clases .arb-*
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.arb, .arb-grupo{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.arb-grupo{ margin-top: 8px; padding-left: 12px; }
+.arb-nodo{ min-width: 0; }
+.arb-nodo:focus-visible{ outline: none; }
+.arb-nodo:focus-visible > .arb-cab{ outline: 2px solid var(--foco); outline-offset: 2px; }
+.arb-cab{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px;
+  padding: 8px 12px 8px 8px; border-radius: 6px; cursor: pointer; scroll-margin: 8px; }
+.arb-nodo:not([aria-expanded]) > .arb-cab{ cursor: default; }
+.arb-rama > .arb-cab{ background: var(--fondo-encabezado); border: 1px solid var(--borde); }
+.arb-hoja{ background: var(--fondo-tarjeta); border: 1px solid var(--borde); border-radius: 6px; }
+.arb-chev{ flex: 0 0 20px; display: grid; place-items: center; height: 20px; color: var(--texto-secundario); }
+.arb-cab:hover > .arb-chev{ color: var(--texto-principal); }
+.arb-nodo[aria-expanded="true"] > .arb-cab > .arb-chev > .ic{ transform: rotate(90deg); }
+.arb-nombre{ flex: 1 1 calc(100% - 28px); min-width: 0; overflow-wrap: anywhere; }
+.arb-codigo{ margin-right: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--texto-secundario); }
+.arb-titulo{ font-size: 15px; font-weight: 500; line-height: 1.3; }
+.arb-rama > .arb-cab .arb-titulo{ font-size: 16px; font-weight: 600; }
+.arb-datos{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; margin-left: 28px; }
+.arb-resumen{ font-size: 13px; color: var(--texto-secundario); }
+.arb-valor{ font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap; }
+.arb-accion{ margin-left: auto; }
+.arb-hoja > .arb-cab > .arb-nombre{ flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.arb-hoja > .arb-cab > .arb-datos{ margin-left: 0; }
+.arb-contenido{ display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border-top: 1px solid var(--borde); overflow-wrap: anywhere; }
+.arb-contenido > *{ margin: 0; min-width: 0; }
+.arb-contenido .avatar{ display: inline-grid; vertical-align: middle; }
+@media (min-width: 768px) {
+  .arb-grupo{ padding-left: 24px; }
+  .arb-rama > .arb-cab > .arb-nombre{ flex: 1 1 12em; }
+  .arb-rama > .arb-cab > .arb-datos{ margin-left: 0; }
+}
 
 /* ───────────────────────────────────────────────────────────────────────────
    VISTA PREVIA DE CORREO — 9 reglas · clases .correo-*
@@ -13241,13 +13320,13 @@ Se detecta aunque el giro de la pantalla esté bloqueado.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod27" aria-expanded="false" aria-controls="cod27">
+      <button class="cod-ver" data-ver="cod28" aria-expanded="false" aria-controls="cod28">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso de FotoCarnet</span>
-      <button class="copiar" data-copiar-de="cod27">Copiar</button>
+      <button class="copiar" data-copiar-de="cod28">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod27" hidden>import { FotoCarnet } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod28" hidden>import { FotoCarnet } from 'sistema-diseno-ae/componentes';
 
 export function FotoDelAlumno({ alumno, subir }) {
   return (
@@ -13863,13 +13942,13 @@ engaña: la persona lo mueve, se va, y el cambio no se aplicó.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod19" aria-expanded="false" aria-controls="cod19">
+      <button class="cod-ver" data-ver="cod20" aria-expanded="false" aria-controls="cod20">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod19">Copiar</button>
+      <button class="copiar" data-copiar-de="cod20">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod19" hidden>import { Interruptor } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod20" hidden>import { Interruptor } from 'sistema-diseno-ae/componentes';
 
 &lt;Interruptor
   etiqueta="Notificar tardanzas por correo"
@@ -13967,13 +14046,13 @@ de las de abajo.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod20" aria-expanded="false" aria-controls="cod20">
+      <button class="cod-ver" data-ver="cod21" aria-expanded="false" aria-controls="cod21">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod20">Copiar</button>
+      <button class="copiar" data-copiar-de="cod21">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod20" hidden>import { SeleccionMultiple, GrupoOpcion } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod21" hidden>import { SeleccionMultiple, GrupoOpcion } from 'sistema-diseno-ae/componentes';
 
 &lt;SeleccionMultiple
   leyenda="Aspectos observados en la visita de aula"
@@ -14244,13 +14323,13 @@ ejemplo. Y elegir no ejecuta: la acción la confirma un botón aparte.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod21" aria-expanded="false" aria-controls="cod21">
+      <button class="cod-ver" data-ver="cod22" aria-expanded="false" aria-controls="cod22">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod21">Copiar</button>
+      <button class="copiar" data-copiar-de="cod22">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod21" hidden>import { useState } from 'react';
+    <pre class="cod-pre" id="cod22" hidden>import { useState } from 'react';
 import { Segmentado } from 'sistema-diseno-ae/componentes';
 
 &lt;Segmentado
@@ -14552,13 +14631,13 @@ futuro por otro camino es cosa del producto.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod22" aria-expanded="false" aria-controls="cod22">
+      <button class="cod-ver" data-ver="cod23" aria-expanded="false" aria-controls="cod23">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod22">Copiar</button>
+      <button class="copiar" data-copiar-de="cod23">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod22" hidden>import { RangoFecha, atajosDeDias } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod23" hidden>import { RangoFecha, atajosDeDias } from 'sistema-diseno-ae/componentes';
 
 // Sin `desde`/`hasta` se gobierna solo.
 &lt;RangoFecha titulo="Rango de fechas" /&gt;
@@ -15919,13 +15998,13 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod13" aria-expanded="false" aria-controls="cod13">
+      <button class="cod-ver" data-ver="cod14" aria-expanded="false" aria-controls="cod14">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Tarjeta de persona</span>
-      <button class="copiar" data-copiar-de="cod13">Copiar</button>
+      <button class="copiar" data-copiar-de="cod14">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod13" hidden>import { TarjetaPersona } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod14" hidden>import { TarjetaPersona } from 'sistema-diseno-ae/componentes';
 
 &lt;TarjetaPersona
   nombre="Álvarez Ponce, Rosa"
@@ -15939,13 +16018,13 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod14" aria-expanded="false" aria-controls="cod14">
+      <button class="cod-ver" data-ver="cod15" aria-expanded="false" aria-controls="cod15">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Tarjeta normal</span>
-      <button class="copiar" data-copiar-de="cod14">Copiar</button>
+      <button class="copiar" data-copiar-de="cod15">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod14" hidden>import { Tarjeta } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod15" hidden>import { Tarjeta } from 'sistema-diseno-ae/componentes';
 
 &lt;Tarjeta titulo="Resumen del mes"&gt;
   &lt;p&gt;Contenido&lt;/p&gt;
@@ -15964,13 +16043,13 @@ identifican, la silueta no. La foto es un lujo; las iniciales son el suelo. Y el
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod15" aria-expanded="false" aria-controls="cod15">
+      <button class="cod-ver" data-ver="cod16" aria-expanded="false" aria-controls="cod16">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Tarjeta de retrato</span>
-      <button class="copiar" data-copiar-de="cod15">Copiar</button>
+      <button class="copiar" data-copiar-de="cod16">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod15" hidden>import { CuadriculaRetratos, TarjetaRetrato } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod16" hidden>import { CuadriculaRetratos, TarjetaRetrato } from 'sistema-diseno-ae/componentes';
 
 type Alumno = { id: string; nombre: string; foto?: string };
 
@@ -16349,13 +16428,13 @@ y arma los chips; la pieza no calcula nada de negocio.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod12" aria-expanded="false" aria-controls="cod12">
+      <button class="cod-ver" data-ver="cod13" aria-expanded="false" aria-controls="cod13">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso de GraficoTendencia</span>
-      <button class="copiar" data-copiar-de="cod12">Copiar</button>
+      <button class="copiar" data-copiar-de="cod13">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod12" hidden>import { GraficoTendencia, Chip } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod13" hidden>import { GraficoTendencia, Chip } from 'sistema-diseno-ae/componentes';
 
 const minutosAHoraMinuto = (m: number) =&gt; `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
@@ -16466,13 +16545,13 @@ papel. El remitente y el asunto ya se ven.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod26" aria-expanded="false" aria-controls="cod26">
+      <button class="cod-ver" data-ver="cod27" aria-expanded="false" aria-controls="cod27">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso de VistaPreviaCorreo</span>
-      <button class="copiar" data-copiar-de="cod26">Copiar</button>
+      <button class="copiar" data-copiar-de="cod27">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod26" hidden>import { VistaPreviaCorreo } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod27" hidden>import { VistaPreviaCorreo } from 'sistema-diseno-ae/componentes';
 
 export function VistaPlantilla({ vista, reintentar }) {
   return (
@@ -16497,6 +16576,129 @@ export function VistaPlantilla({ vista, reintentar }) {
     <tr><td><code>estado</code><br><span class="seccion-sub">'listo' | 'cargando' | 'error'</span></td><td><code>'listo'</code> por omisión.</td></tr>
     <tr><td><code>rotulo</code><br><span class="seccion-sub">string</span></td><td>El rótulo visible. «Así lo recibe la familia» por omisión.</td></tr>
     <tr><td><code>onReintentar</code><br><span class="seccion-sub">() =&gt; void</span></td><td>Con él, el error ofrece «Reintentar».</td></tr>
+  </tbody>
+</table>
+    </section><section class="pagina" id="pg-arbol" hidden>
+      <nav class="migas" aria-label="Ubicación">
+        <a href="#inicio" data-ir="inicio">Sistema de diseño</a>
+        <span class="migas-sep" aria-hidden="true">/</span>
+        <a href="#boton" data-ir="boton" class="migas-grupo">Elementos</a>
+        <span class="migas-sep" aria-hidden="true">/</span>
+        <a href="#arbol" data-ir="arbol" class="migas-actual" aria-current="page">Árbol desplegable</a>
+      </nav>
+      <div class="pant-cab"><h1>Árbol desplegable</h1></div>
+      
+<p class="pag-intro">Un <strong>árbol que se abre por partes</strong>: ramas que contienen hojas y más ramas, sin
+límite de niveles. Nació para el organigrama —un área es una rama, una plaza es una hoja— y sirve para cualquier
+jerarquía que no cabe abierta entera. La pantalla decide qué está abierto.</p>
+
+<h3 class="sub-seccion">Al llegar: solo el primer nivel</h3>
+<p class="seccion-sub">Con <code>abiertos</code> vacío se ve el primer nivel y nada más: lo cerrado no se pinta, así
+que un árbol de quinientas hojas pesa lo mismo que uno de tres. La rama sin hijos <strong>no muestra el control de
+abrir</strong>.</p>
+<div class="bloque">
+  <ul class="arb" role="tree" aria-label="Organigrama, al llegar"><li class="arb-nodo arb-rama" role="treeitem" aria-level="1" aria-expanded="false" aria-label="01, Dirección, 28 plazas · 84 personas, 5 vacantes" tabindex="0" data-nodo="01"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">01</span><span class="arb-titulo">Dirección</span></span><span class="arb-datos"><span class="arb-resumen">28 plazas · 84 personas</span><span class="chip chip-aviso">5 vacantes</span></span></div></li><li class="arb-nodo arb-rama" role="treeitem" aria-level="1" aria-expanded="false" aria-label="02, Promotoría, 3 plazas · 3 personas" tabindex="-1" data-nodo="02"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">02</span><span class="arb-titulo">Promotoría</span></span><span class="arb-datos"><span class="arb-resumen">3 plazas · 3 personas</span></span></div></li><li class="arb-nodo arb-rama" role="treeitem" aria-level="1" aria-label="03, Asesoría externa, Sin plazas" tabindex="-1" data-nodo="03"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"></span><span class="arb-nombre"><span class="arb-codigo">03</span><span class="arb-titulo">Asesoría externa</span></span><span class="arb-datos"><span class="arb-resumen">Sin plazas</span></span></div></li></ul>
+</div>
+
+<h3 class="sub-seccion">Cinco niveles abiertos</h3>
+<p class="seccion-sub">La <strong>rama</strong> va sobre el gris de encabezado, con su código en monoespaciado, el
+resumen, hasta dos chips y una acción. La <strong>hoja</strong> va sobre blanco, con sus chips junto al título y un
+valor a la derecha; abierta, enseña contenido libre. Cada nivel se reconoce por su sangría: 12&nbsp;px en un
+teléfono, 24 con sitio. Esta estampa no responde al clic: el catálogo no ejecuta el componente.</p>
+<div class="bloque">
+  <ul class="arb" role="tree" aria-label="Organigrama"><li class="arb-nodo arb-rama" role="treeitem" aria-level="1" aria-expanded="true" aria-label="01, Dirección, 28 plazas · 84 personas, 5 vacantes" tabindex="0" data-nodo="01"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">01</span><span class="arb-titulo">Dirección</span></span><span class="arb-datos"><span class="arb-resumen">28 plazas · 84 personas</span><span class="chip chip-aviso">5 vacantes</span></span><span class="arb-accion"><button type="button" class="btn btn-terc btn-mini" tabindex="0">Agregar</button></span></div><ul class="arb-grupo" role="group"><li class="arb-nodo arb-hoja" role="treeitem" aria-level="2" aria-expanded="false" aria-label="Director, Toda la empresa, 1 de 1" tabindex="-1" data-nodo="p-director"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-titulo">Director</span><span class="chip chip-info">Toda la empresa</span></span><span class="arb-datos"><span class="arb-valor">1 de 1</span></span></div></li><li class="arb-nodo arb-rama" role="treeitem" aria-level="2" aria-expanded="true" aria-label="0101, Jefatura Administrativa, 12 plazas · 39 personas, 2 vacantes" tabindex="-1" data-nodo="0101"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">0101</span><span class="arb-titulo">Jefatura Administrativa</span></span><span class="arb-datos"><span class="arb-resumen">12 plazas · 39 personas</span><span class="chip chip-aviso">2 vacantes</span></span></div><ul class="arb-grupo" role="group"><li class="arb-nodo arb-rama" role="treeitem" aria-level="3" aria-expanded="true" aria-label="010101, Logística y Mantenimiento, 6 plazas · 21 personas" tabindex="-1" data-nodo="010101"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">010101</span><span class="arb-titulo">Logística y Mantenimiento</span></span><span class="arb-datos"><span class="arb-resumen">6 plazas · 21 personas</span></span></div><ul class="arb-grupo" role="group"><li class="arb-nodo arb-rama" role="treeitem" aria-level="4" aria-expanded="true" aria-label="01010101, Almacén, 2 plazas · 9 personas, 2 vacantes" tabindex="-1" data-nodo="01010101"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">01010101</span><span class="arb-titulo">Almacén</span></span><span class="arb-datos"><span class="arb-resumen">2 plazas · 9 personas</span><span class="chip chip-aviso">2 vacantes</span></span><span class="arb-accion"><button type="button" class="btn btn-terc btn-mini" tabindex="-1">Agregar</button></span></div><ul class="arb-grupo" role="group"><li class="arb-nodo arb-hoja" role="treeitem" aria-level="5" aria-expanded="true" aria-label="Auxiliar de almacén, Sede 1, Incompleta, 8 de 10" tabindex="-1" data-nodo="p-auxiliar"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-titulo">Auxiliar de almacén</span><span class="chip chip-info">Sede 1</span><span class="chip chip-aviso">Incompleta</span></span><span class="arb-datos"><span class="arb-valor">8 de 10</span></span></div><div class="arb-contenido"><p>Reporta a: Jefe de almacén</p><p><span class="avatar avatar-m avatar-2" title="ALARCÓN RIVAS, Marta Inés">AM</span> ALARCÓN RIVAS, Marta Inés</p><p><span class="avatar avatar-m avatar-2" title="HUAMÁN RÍOS, Luis">HL</span> HUAMÁN RÍOS, Luis</p></div></li><li class="arb-nodo arb-hoja" role="treeitem" aria-level="5" aria-expanded="false" aria-label="Jefe de almacén, Sede 1, Completa, 1 de 1" tabindex="-1" data-nodo="p-jefe-almacen"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-titulo">Jefe de almacén</span><span class="chip chip-info">Sede 1</span><span class="chip chip-exito">Completa</span></span><span class="arb-datos"><span class="arb-valor">1 de 1</span></span></div></li></ul></li><li class="arb-nodo arb-rama" role="treeitem" aria-level="4" aria-expanded="false" aria-label="01010102, Limpieza, 4 plazas · 12 personas" tabindex="-1" data-nodo="01010102"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">01010102</span><span class="arb-titulo">Limpieza</span></span><span class="arb-datos"><span class="arb-resumen">4 plazas · 12 personas</span></span></div></li></ul></li><li class="arb-nodo arb-rama" role="treeitem" aria-level="3" aria-label="010102, Contabilidad, Sin plazas" tabindex="-1" data-nodo="010102"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"></span><span class="arb-nombre"><span class="arb-codigo">010102</span><span class="arb-titulo">Contabilidad</span></span><span class="arb-datos"><span class="arb-resumen">Sin plazas</span></span></div></li></ul></li><li class="arb-nodo arb-rama" role="treeitem" aria-level="2" aria-expanded="false" aria-label="0102, Jefatura Académica, 11 plazas · 40 personas, 3 vacantes" tabindex="-1" data-nodo="0102"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">0102</span><span class="arb-titulo">Jefatura Académica</span></span><span class="arb-datos"><span class="arb-resumen">11 plazas · 40 personas</span><span class="chip chip-aviso">3 vacantes</span></span></div></li><li class="arb-nodo arb-rama" role="treeitem" aria-level="2" aria-expanded="false" aria-label="0103, Jefatura de Recursos Humanos, 1 plaza · 1 persona" tabindex="-1" data-nodo="0103"><div class="arb-cab"><span class="arb-chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg></span><span class="arb-nombre"><span class="arb-codigo">0103</span><span class="arb-titulo">Jefatura de Recursos Humanos</span></span><span class="arb-datos"><span class="arb-resumen">1 plaza · 1 persona</span></span></div></li></ul></li></ul>
+</div>
+
+<h3 class="sub-seccion">Reglas</h3>
+<table class="tabla-simple">
+  <tbody>
+    <tr><td class="num">1</td><td><strong>Es un árbol para el lector de pantalla:</strong> <code>tree</code>, <code>treeitem</code>, <code>group</code>, con <code>aria-level</code> y <code>aria-expanded</code> en cada nodo que se abre.</td></tr>
+    <tr><td class="num">2</td><td><strong>Cada nodo se abre y se cierra solo.</strong> Abrir uno no cierra los demás.</td></tr>
+    <tr><td class="num">3</td><td><strong>El estado es de la pantalla:</strong> <code>abiertos</code> entra y <code>onCambio</code> devuelve la lista entera. La pieza no lo guarda.</td></tr>
+    <tr><td class="num">4</td><td><strong>Lo cerrado no está en el documento.</strong></td></tr>
+    <tr><td class="num">5</td><td><strong>Un nodo sin hijos no muestra el control de abrir</strong> ni anuncia estado.</td></tr>
+    <tr><td class="num">6</td><td><strong>Teclado:</strong> un solo nodo en el tabulador; flechas arriba y abajo recorren lo visible; derecha abre y luego entra; izquierda cierra y luego sube al padre; Inicio y Fin; Enter y espacio abren y cierran.</td></tr>
+    <tr><td class="num">7</td><td><strong>Cada nodo se nombra con lo que muestra su cabecera</strong> —código, título, resumen, chips, valor—, no con su subárbol.</td></tr>
+    <tr><td class="num">8</td><td><strong>La acción de una rama no la abre ni la cierra</strong>, y solo la del nodo activo está en el tabulador.</td></tr>
+    <tr><td class="num">9</td><td><strong>Móvil primero:</strong> en estrecho la cabecera de la rama parte en dos líneas (código y título arriba; resumen y chips abajo) y todo texto envuelve. Cinco niveles caben a 360&nbsp;px.</td></tr>
+    <tr><td class="num">10</td><td><strong>Rama y hoja se distinguen</strong> por el fondo y el peso del título, en claro y en oscuro; colores solo de tokens.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-seccion">Cómo se usa</h3>
+<p class="seccion-sub">Lo que se copia es la importación y las props. El contenido de una hoja es libre: aquí, las
+personas con su <code>Avatar</code>.</p>
+
+  <div class="cod-bloque">
+    <div class="cod-cab">
+      <button class="cod-ver" data-ver="cod12" aria-expanded="false" aria-controls="cod12">
+        <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
+      </button>
+      <span class="cod-tit">Uso de Arbol</span>
+      <button class="copiar" data-copiar-de="cod12">Copiar</button>
+    </div>
+    <pre class="cod-pre" id="cod12" hidden>import { useState } from 'react';
+import { Arbol, Avatar, HojaArbol, RamaArbol } from 'sistema-diseno-ae/componentes';
+
+export function Organigrama({ onAgregar }: { onAgregar: (area: string) =&gt; void }) {
+  // Vacío: al llegar solo se ve el primer nivel.
+  const [abiertos, setAbiertos] = useState&lt;string[]&gt;([]);
+  return (
+    &lt;Arbol etiqueta="Organigrama" abiertos={abiertos} onCambio={setAbiertos}&gt;
+      &lt;RamaArbol
+        id="0104"
+        codigo="0104"
+        titulo="Jefatura de Calidad Educativa"
+        resumen="3 plazas · 3 personas"
+        chips={[{ tono: 'aviso', texto: '1 vacante' }]}
+        accion={{ texto: 'Agregar', onClick: () =&gt; onAgregar('0104') }}
+      &gt;
+        &lt;HojaArbol id="plaza-17" titulo="Responsable de Calidad de Sede" chips={[{ texto: 'Sede 1' }]} valor="1 de 1"&gt;
+          &lt;p&gt;
+            &lt;Avatar id="40111222" nombre="ALARCÓN RIVAS, Marta Inés" tamano="m" /&gt; ALARCÓN RIVAS, Marta Inés
+          &lt;/p&gt;
+        &lt;/HojaArbol&gt;
+        &lt;RamaArbol id="010401" codigo="010401" titulo="Evaluación" resumen="Sin plazas" /&gt;
+      &lt;/RamaArbol&gt;
+    &lt;/Arbol&gt;
+  );
+}</pre>
+  </div>
+
+<h3 class="sub-seccion">Cómo se configura</h3>
+<h4 class="sub-seccion">El árbol</h4>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>etiqueta</code><br><span class="seccion-sub">string</span></td><td>El nombre del árbol para el lector de pantalla. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>abiertos</code><br><span class="seccion-sub">string[]</span></td><td>Los <code>id</code> de los nodos abiertos. Vacío: solo el primer nivel. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>onCambio</code><br><span class="seccion-sub">(abiertos) =&gt; void</span></td><td>Recibe la lista nueva, entera, al abrir o cerrar un nodo. <strong>Obligatoria.</strong></td></tr>
+  </tbody>
+</table>
+
+<h4 class="sub-seccion">La rama</h4>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code><br><span class="seccion-sub">string</span></td><td>Único en el árbol: es el que viaja en <code>abiertos</code>. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>titulo</code><br><span class="seccion-sub">string</span></td><td>El nombre del área. Envuelve. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>codigo</code><br><span class="seccion-sub">string</span></td><td>Código corto, en monoespaciado, delante del título.</td></tr>
+    <tr><td><code>resumen</code><br><span class="seccion-sub">string</span></td><td>Texto gris a la derecha: «3 plazas · 3 personas».</td></tr>
+    <tr><td><code>chips</code><br><span class="seccion-sub">ChipArbol[]</span></td><td>Hasta dos, junto al resumen: <code>{ tono, texto }</code>, con los tonos de <code>Chip</code>.</td></tr>
+    <tr><td><code>accion</code><br><span class="seccion-sub">{ texto, onClick }</span></td><td>Un botón al final de la cabecera. Pulsarlo no abre ni cierra la rama.</td></tr>
+    <tr><td><code>children</code></td><td>Hojas y más ramas. Sin hijos no hay control de abrir.</td></tr>
+  </tbody>
+</table>
+
+<h4 class="sub-seccion">La hoja</h4>
+<table class="tabla-simple tabla-libre">
+  <thead><tr><th>Propiedad</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code><br><span class="seccion-sub">string</span></td><td>Único en el árbol. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>titulo</code><br><span class="seccion-sub">string</span></td><td>El nombre de la plaza. Envuelve. <strong>Obligatoria.</strong></td></tr>
+    <tr><td><code>chips</code><br><span class="seccion-sub">ChipArbol[]</span></td><td>Junto al título.</td></tr>
+    <tr><td><code>valor</code><br><span class="seccion-sub">string</span></td><td>Un valor corto a la derecha: «8 de 10».</td></tr>
+    <tr><td><code>children</code></td><td>Contenido libre que se ve al abrirla. Sin él, la hoja no se abre.</td></tr>
   </tbody>
 </table>
     </section><section class="pagina" id="pg-tabla" hidden>
@@ -16985,13 +17187,13 @@ comportamiento de siempre y <strong>no cambia para nadie que no pida el anclaje<
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod16" aria-expanded="false" aria-controls="cod16">
+      <button class="cod-ver" data-ver="cod17" aria-expanded="false" aria-controls="cod17">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod16">Copiar</button>
+      <button class="copiar" data-copiar-de="cod17">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod16" hidden>import { TablaDatos, Enlace } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod17" hidden>import { TablaDatos, Enlace } from 'sistema-diseno-ae/componentes';
 
 &lt;TablaDatos
   titulo="Personal"               // obligatorio: nombra la tabla para el lector
@@ -17126,13 +17328,13 @@ cualquier otro listado: no tiene paginación propia.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod17" aria-expanded="false" aria-controls="cod17">
+      <button class="cod-ver" data-ver="cod18" aria-expanded="false" aria-controls="cod18">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod17">Copiar</button>
+      <button class="copiar" data-copiar-de="cod18">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod17" hidden>import { Paginacion } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod18" hidden>import { Paginacion } from 'sistema-diseno-ae/componentes';
 
 &lt;Paginacion
   total={1240}
@@ -17249,13 +17451,13 @@ no aportan nada sobre una barra.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod23" aria-expanded="false" aria-controls="cod23">
+      <button class="cod-ver" data-ver="cod24" aria-expanded="false" aria-controls="cod24">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod23">Copiar</button>
+      <button class="copiar" data-copiar-de="cod24">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod23" hidden>import { Progreso, ProgresoPasos } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod24" hidden>import { Progreso, ProgresoPasos } from 'sistema-diseno-ae/componentes';
 
 &lt;Progreso
   etiqueta="Importando trabajadores"
@@ -17400,13 +17602,13 @@ dato</strong>; el detalle vive en la pantalla, no en algo que se va en cuatro se
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod24" aria-expanded="false" aria-controls="cod24">
+      <button class="cod-ver" data-ver="cod25" aria-expanded="false" aria-controls="cod25">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod24">Copiar</button>
+      <button class="copiar" data-copiar-de="cod25">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod24" hidden>import { avisar } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod25" hidden>import { avisar } from 'sistema-diseno-ae/componentes';
 
 avisar.exito('Se guardó la asistencia de marzo');
 avisar.info('Se exportaron 38 filas a CSV');
@@ -17538,13 +17740,13 @@ se pliega y el contenido vuelve a subir.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod25" aria-expanded="false" aria-controls="cod25">
+      <button class="cod-ver" data-ver="cod26" aria-expanded="false" aria-controls="cod26">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod25">Copiar</button>
+      <button class="copiar" data-copiar-de="cod26">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod25" hidden>import { useConfirmar } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod26" hidden>import { useConfirmar } from 'sistema-diseno-ae/componentes';
 
 const confirmar = useConfirmar();
 
@@ -17787,13 +17989,13 @@ antes que la causa técnica.</p>
 
   <div class="cod-bloque">
     <div class="cod-cab">
-      <button class="cod-ver" data-ver="cod18" aria-expanded="false" aria-controls="cod18">
+      <button class="cod-ver" data-ver="cod19" aria-expanded="false" aria-controls="cod19">
         <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Ver código</span>
       </button>
       <span class="cod-tit">Uso del componente</span>
-      <button class="copiar" data-copiar-de="cod18">Copiar</button>
+      <button class="copiar" data-copiar-de="cod19">Copiar</button>
     </div>
-    <pre class="cod-pre" id="cod18" hidden>import { EstadoPantalla } from 'sistema-diseno-ae/componentes';
+    <pre class="cod-pre" id="cod19" hidden>import { EstadoPantalla } from 'sistema-diseno-ae/componentes';
 
 // El componente elige el estado; la pantalla no lo decide a mano
 &lt;EstadoPantalla
@@ -18024,7 +18226,7 @@ telefono lo que se busca es <strong>volver</strong>, no situarse.</p>
       <div class="pant-cab"><h1>Cabecera de pantalla</h1></div>
       
 <p class="pag-intro">Migas, titulo, accion y descripcion. El bloque con el que abre
-<strong>toda</strong> pantalla, y con el que abren las 77 paginas de este catalogo.</p>
+<strong>toda</strong> pantalla, y con el que abren las 78 paginas de este catalogo.</p>
 
 <h3 class="sub-seccion">Por que es componente y no una convencion</h3>
 <p class="seccion-sub">El titulo de pantalla es el <code>&lt;h1&gt;</code> del documento, y
@@ -22549,6 +22751,11 @@ repositorio; el porqué es lo único escrito a mano.</p>
 
 <div class="aviso"><strong>En ocho versiones no se ha retirado ni renombrado ningún token.</strong>
 Solo altas. Lo que sí se rompió dos veces fue otra cosa, y está declarado abajo.</div>
+
+
+<h3 class="sub-seccion">v1.160.0 <span class="cam-fecha">2027-01-01</span></h3>
+<p class="pag-intro"><strong>Arbol desplegable: ramas que se abren y, dentro, hojas y mas ramas, con teclado y semantica de arbol (R187).</strong> R187 (Control Administrativos, Organigrama): el paquete no tenia ningun arbol y el organigrama se pintaba con listas anidadas a mano. Arbol, RamaArbol y HojaArbol: la rama lleva codigo, titulo, resumen, chips y una accion; la hoja, titulo, chips y un valor, y se abre para ensenar contenido libre. Que esta abierto lo decide la pantalla (abiertos y onCambio) y lo cerrado no se pinta, asi que un arbol de quinientas hojas arranca con su primer nivel. Flechas, Inicio, Fin, Enter y espacio; tree, treeitem, aria-level y aria-expanded. Movil primero: a 360 px la cabecera de la rama parte en dos lineas y cinco niveles caben sin desborde. Sin tokens nuevos.</p>
+
 
 
 <h3 class="sub-seccion">v1.159.0 <span class="cam-fecha">2026-12-30</span></h3>

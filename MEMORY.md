@@ -3,14 +3,19 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
 aporte.
 
-## Estado actual (2026-12-30)
+## Estado actual (2027-01-01)
 
-- **v1.159.0 EN `work`, SIN PR NI PUBLICAR** (R184 y R185, 26 pasos en verde, 1795 pruebas). `RangoFecha` con `maxDias` ya no apaga
-  inicios: el que no cabe con el final puesto trae el suyo (regla 33); el que cabe conserva el final y el posterior al final
-  reinicia, como antes. Margen del eje de `GraficoTendencia`: 44/56 px son el mínimo y crece con el rótulo (regla 17), estimado
-  por carácter para que `geometriaGrafico` siga pura; espejo en `grAnchoRotulo` del catálogo. Medido en Chrome de 360 a 1440 px.
-  - Montar React real en Chrome: `esbuild` del contenedor por stdin, salida al scratchpad, `playwright-cli run-code`. Tras un clic
-    que cierra el calendario, esperar ~150 ms antes de contar nodos.
+- **v1.160.0 EN `work`, SIN PR NI PUBLICAR** (R187, 2027-01-01): `Arbol`, `RamaArbol`, `HojaArbol` (prefijo `arb-`). Estado controlado
+  (`abiertos`/`onCambio`), lo cerrado no se pinta, el `li` es el `treeitem` y se nombra con `aria-label` (contiene a sus hijos).
+  Datos de cabecera como texto, no nodos, para poder nombrar y calcar el marcado. Medido en Chrome con 5 niveles y 60 hojas a 360,
+  768 y 1280 px, claro y oscuro. Sin lector de pantalla real, Safari ni teléfono. La maqueta del equipo NO estaba aprobada.
+  - Un `treeitem` abierto es más alto que la pantalla: al enfocarlo hay que traer su CABECERA a la vista (`scrollIntoView` + `scroll-margin`).
+  - `auditar-cascaron`: tamaños de letra solo de la escala (14 px no) y márgenes múltiplos de 4.
+  - En la hoja que viaja el selector va pegado a la llave (`.arb-cab{`): las pruebas buscan `'\n' + sel + '{'`.
+- **v1.159.0 PUBLICADA (PR #24, etiqueta y ZIP) Y VERIFICADA INSTALANDO LA ETIQUETA CON TS 5.9.3 Y 7.0.2** (R184 y R185): `RangoFecha`
+  con `maxDias` ya no apaga inicios (regla 33); margen del eje de `GraficoTendencia` crece con el rótulo (regla 17).
+  - Montar React real en Chrome: `esbuild` del contenedor por stdin, salida al scratchpad, `python3 -m http.server` en loopback y
+    `playwright-cli run-code` desde el scratchpad. Tras un clic que cierra el calendario, esperar ~150 ms antes de contar nodos.
 - **v1.158.0 PUBLICADA (PR #22 y #23, etiqueta y ZIP) Y VERIFICADA INSTALANDO LA ETIQUETA CON TS 5.9 Y 7.1** (R181, Talleres «Cambios»): `OpcionSegmento.tono` (`'accion'` | `'destructiva'`): la
   elegida en rojo con los tokens de `.btn-destr`, clase `sg-op-destr`; `valor=""` es válido (reglas 9 a 11). Medido en Chrome a
   360 px: rótulo y ejemplo 5,52 claro y 6,50 oscuro. El anillo de foco de la

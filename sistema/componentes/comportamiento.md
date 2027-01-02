@@ -1025,6 +1025,39 @@ entrega las filas ya ordenadas; la pieza solo las dibuja.
 
 ---
 
+## Árbol desplegable
+
+<!-- pruebas: arbol.test.tsx -->
+
+Ramas que se abren y, dentro, hojas y más ramas, sin límite de niveles
+(`Arbol`, `RamaArbol`, `HojaArbol`). Nació para el organigrama: un área es una
+rama y una plaza es una hoja, que también se abre para enseñar contenido libre.
+Qué está abierto lo decide la pantalla.
+
+| | Regla |
+|---|---|
+| **1** | **Obligatorio.** (R187, v1.160.0) **Es un árbol para el lector de pantalla**: una lista con `role="tree"` y nombre (`etiqueta`), cada nodo un `treeitem` con `aria-level` —1 en el primer nivel— y los hijos de una rama en una lista con `role="group"` dentro de su nodo. |
+| **2** | **Obligatorio.** (R187, v1.160.0) **Cada nodo se abre y se cierra solo.** Abrir uno no cierra los demás, ni hermanos ni de otras ramas. |
+| **3** | **Obligatorio.** (R187, v1.160.0) **El estado es de la pantalla.** `abiertos` es la lista de `id` abiertos y `onCambio` devuelve la lista nueva, entera, en cada gesto. La pieza no guarda nada: si la pantalla no actualiza `abiertos`, el nodo sigue como estaba. Así una búsqueda abre la rama de su resultado y lo abierto se puede recordar. |
+| **4** | **Obligatorio.** (R187, v1.160.0) **Lo cerrado no está en el documento.** Los hijos de un nodo cerrado no se pintan: con `abiertos` vacío solo existe el primer nivel, tenga el árbol sesenta hojas o quinientas. |
+| **5** | **Obligatorio.** (R187, v1.160.0) **Un nodo sin hijos no muestra el control de abrir**, no lleva `aria-expanded` y pulsarlo no llama a `onCambio`. Vale para la rama sin nodos dentro y para la hoja sin contenido. El hueco del control se conserva para que los títulos sigan alineados. |
+| **6** | **Obligatorio.** (R187, v1.160.0) **Teclado.** Un solo nodo está en el tabulador: el primero al llegar y, después, el último que tuvo el foco. Abajo y arriba recorren los nodos visibles; derecha abre el nodo cerrado y, si ya está abierto, entra en su primer hijo; izquierda cierra el abierto y, si ya está cerrado, sube a su padre; Inicio y Fin van al primero y al último; Enter y espacio abren y cierran. Las teclas pulsadas dentro del contenido libre de una hoja o sobre la acción de una rama son suyas: el árbol no las toca. |
+| **7** | **Obligatorio.** (R187, v1.160.0) **Cada nodo se nombra con lo que muestra su cabecera**, en `aria-label`: código, título, resumen y chips en la rama; título, chips y valor en la hoja. No se deja al contenido porque un `treeitem` contiene a sus hijos y se llamaría como todo su subárbol. |
+| **8** | **Obligatorio.** (R187, v1.160.0) **La acción de una rama no la abre ni la cierra.** Es un `Boton` terciario mini al final de la cabecera, y solo la del nodo activo está en el tabulador: con sesenta ramas serían sesenta paradas para salir del árbol. `RamaArbol` y `HojaArbol` fuera de un `Arbol` lanzan un error que lo dice. |
+| **9** | **Obligatorio.** (R187, v1.160.0) **La rama lleva código (monoespaciado), título, resumen, chips y acción; la hoja, título, chips junto a él y un valor a la derecha.** Todo salvo `id` y `titulo` es opcional y lo que no se pasa no deja caja vacía. Los chips son `{ tono, texto }` y se pintan con `Chip`. Al abrirse, la hoja enseña sus `children` tal cual, apilados, bajo una línea. |
+| **10** | **Obligatorio.** (R187, v1.160.0) **Móvil primero.** La regla base es la estrecha: la cabecera de la rama parte en dos líneas —código y título arriba; resumen y chips debajo—, la sangría es de 12 px por nivel y todo texto envuelve, sin recortes. Desde 768 px de ventana la cabecera va en una línea si cabe y la sangría es de 24 px. Medido en Chrome con cinco niveles y sesenta hojas: sin desborde a 360, 768 y 1280 px. |
+| **11** | **Obligatorio.** (R187, v1.160.0) **Rama y hoja se distinguen sin depender del color**: la rama va sobre `fondo-encabezado`, con el título en 600 y su código delante; la hoja sobre `fondo-tarjeta`, con el título en 500. Colores solo de tokens, en claro y en oscuro. |
+| **12** | **Obligatorio.** (R187, v1.160.0) **El anillo de foco va en la cabecera del nodo**, no alrededor de su subárbol, y al recibir el foco la cabecera se trae a la vista: un nodo abierto puede ser más alto que la pantalla. La cabecera mide 44 px como mínimo (`min-height: 44px`). |
+| **13** | **Obligatorio.** (R187, v1.160.0) **`index.ts` exporta `Arbol`, `RamaArbol`, `HojaArbol`** y los tipos `ArbolProps`, `RamaArbolProps`, `HojaArbolProps` y `ChipArbol`. |
+| **14** | **Obligatorio.** (R187, v1.160.0) **El catálogo pinta el mismo marcado que el componente**, letra por letra, en sus dos estampas: al llegar y con cinco niveles abiertos. |
+| **15** | **Del proyecto.** Cuántos chips lleva una rama (el requerimiento pide hasta dos), qué se escribe en el resumen y en el valor, y qué contenido enseña una hoja. El `id` de cada nodo tiene que ser único en el árbol. |
+
+No cubierto: no hay búsqueda por letra inicial, ni selección de nodos
+(`aria-selected`), ni líneas que unan las cajas; el requerimiento no las pide.
+La sangría mira el ancho de la ventana, no el del contenedor.
+
+---
+
 ## Gráfico de tendencia
 
 <!-- pruebas: grafico-tendencia.test.tsx, grafico-tendencia-catalogo.test.tsx, grafico-tendencia-etiqueta.test.tsx -->
